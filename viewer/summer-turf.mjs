@@ -16,6 +16,7 @@ const exclude = new Set([
   // These final draped surfaces can cross a mapped lawn. Keep blades
   // off the paving, including the bends at Brattle Circle.
   "Illustrated house walks", "Illustrated entrance paving", "Illustrated gravel",
+  "Sacramento Field ground", "Sacramento Field pavers",
 ]);
 const empty = -10000, margin = .35;
 const modulo = (i, n) => ((i % n) + n) % n;
