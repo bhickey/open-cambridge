@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { gunzipSync } from "node:zlib";
-import { Box3, Color, Group, MeshBasicMaterial, Ray, Triangle, Vector3 } from "three";
+import { Box3, Group, MeshBasicMaterial, Ray, Triangle, Vector3 } from "three";
 import index from "../walk/house-details/index.json" with { type: "json" };
 import houses from "../walk/house-models/index.json" with { type: "json" };
 import { courtPaving, courtTree, detailFor, detailsNear, drawDetail, drawDetailSteps, fitCogswellBed, houseCourt, houseSeats, houseStreetView, isMeasured, measuredApproach, modeledFence, readDetail } from "./house-details.mjs";
@@ -1213,26 +1213,30 @@ test("an interrupted paint pass never publishes partial arrays", () => {
   assert.equal(painted.xyz.length, count * 9);
 });
 
-test("the mansards beside Sacramento Field are shingled in their own color, and other roofs are left alone", () => {
-  const entries = [[10350, "#66686b"], [10490, "#77808a"], [10493, "#77808a"],
-    [10376, "#4d5058"], [10355, "#4f4f55"], [10665, "#66604f"], [10907, "#6c6c70"], [10774, "#76766f"]];
-  for (const [row, hex] of entries) {
-    const entry = index.rows[row], bytes = readFileSync(new URL(`walk/house-details/${row}.bin`, root));
-    const data = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-    const draw = (e) => {
-      const drawn = {}, batch = (name) => ({ mat: { uuid: name }, extend: (list) => { drawn[name] = list; } });
-      const surfaces = Object.fromEntries(["roof", "wall", "brick", "paint"].map((k) => [k, { batch: batch(k), tint: [1, 1, 1] }]));
-      drawDetail(readDetail(data, e), row, { surfaces, linear: (v) => new Color(v).toArray(), pane() {} });
-      return drawn;
-    };
-    const color = new Color(hex).toArray(), slate = draw(entry), other = draw({ ...entry, id: "another building" });
-    const colored = ({ roof }) => roof.cols.filter((v, i) => v === color[i % 3]).length / 9;
-    assert.ok(colored(slate) >= 12, row + " mansard faces");
-    assert.equal(colored(other), 0);
-    assert.ok(slate.roof.uv.every(Number.isFinite));
-    assert.deepEqual(slate.wall, other.wall);
-    // The faces the other drawing leaves painted are now shingled.
-    assert.ok(slate.roof.xyz.length > other.roof.xyz.length, row + " steep faces");
+test("only the listed mansards around Sacramento Field are shingled on their steep sides, and their upright edges stay painted", () => {
+  const s = index.scale ?? 200;
+  // A side rising 7 in 1, as at 20 Sacramento St, and an upright fascia below it.
+  const shape = new Int16Array([[0, 0, 10], [0, 20, 10], [1, 20, 17], [0, 0, 9], [0, 20, 9]].flat().map((v) => v * s));
+  const corners = new Uint32Array([0, 1, 2, 3, 4, 1]);
+  const start = Math.ceil(shape.byteLength / 4) * 4, data = new Uint8Array(start + corners.byteLength);
+  data.set(new Uint8Array(shape.buffer));
+  data.set(new Uint8Array(corners.buffer), start);
+  const steep = (entry) => {
+    const detail = readDetail(data.buffer, { bytes: data.length, origin: [0, 0], vertices: 5, panes: 0, groups: [["roof", "#66686b", 2]], ...entry });
+    const drawn = {}, batch = (name) => ({ extend: (list) => { drawn[name] = list.xyz.length / 9; }, mat: { uuid: name } });
+    const surfaces = Object.fromEntries(["roof", "wall", "brick", "paint"].map((k) => [k, { batch: batch(k), tint: [1, 1, 1] }]));
+    drawDetail(detail, 0, { surfaces, linear: () => [1, 1, 1], pane() {} });
+    return drawn;
+  };
+  const { file, id } = index.rows[10350];
+  assert.deepEqual(steep({ file, id }), { roof: 1, paint: 1 });
+  // Another building, or a repacked file, keeps the usual limit.
+  assert.deepEqual(steep({ file, id: "other" }), { paint: 2 });
+  assert.deepEqual(steep({ file: "10350.bin?v=other", id }), { paint: 2 });
+  for (const row of [10350, 10490, 10493, 10376, 10355, 10665, 10907, 10774]) {
+    const f = readFileSync(new URL(`walk/house-details/${row}.bin`, root));
+    const { groups } = readDetail(f.buffer.slice(f.byteOffset, f.byteOffset + f.length), index.rows[row]);
+    assert.equal(groups.filter((g) => g.steepest === .05).length, 1);
   }
 });
 

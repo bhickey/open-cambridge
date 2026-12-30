@@ -137,6 +137,8 @@ import { concordHiker, nearHiker } from "./concord-hiker.mjs";
 import { downeySquare } from "./downey-square.mjs";
 import { cambridgeCommon, nearCircle } from "./cambridge-common.mjs";
 import { jfkPark, nearPark } from "./jfk-park.mjs";
+import { aldenLift, aldenPark, nearAlden } from "./alden-park.mjs";
+import { fieldLift, nearField, sacramentoField } from "./sacramento-field.mjs";
 import { sheltersAt, railingRest, riverPath, matchingRailings } from "./river-path.mjs";
 import { buildingSite, createTerrain, drapeGeometry, drapeGeometrySteps, drapeGroundSteps, drapeDetails, drapeDetailsSteps, drapeSquareDetails, drapePropsSteps, drapeTreeSteps, seatBuildingsSteps } from "./terrain.js";
 import { materials, sky, clamp } from "./finishes.js";
@@ -2491,6 +2493,8 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
     frontages.hiker = nearHiker(x, y);
     frontages.common = nearCircle(x, y);
     frontages.park = nearPark(x, y);
+    frontages.alden = nearAlden(x, y);
+    frontages.field = nearField(x, y);
   }
   yield;
   const points = state.plain ? [] : blockTrees(x, y);
@@ -2670,6 +2674,8 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
     downeySquare(g, x, y, terrain);
     cambridgeCommon(g, x, y, terrain);
     jfkPark(g, x, y, terrain);
+    aldenPark(g, x, y, terrain);
+    sacramentoField(g, x, y, terrain);
   }
   if (deck) riverWall(g, x, y, terrain, basin);
   if (basin) {
@@ -4212,8 +4218,8 @@ function standingHeight(x, y) {
   if (boards !== null) return boards;
   const ground = ride?.trip ? tripGround(x, y) : terrain.elevationAt(x, y);
   return ground + (((riverDesign && !state.plain) || onRiverWalk()) ? walkingHeight(x, y)
-    : !state.plain && state.districts && district?.terraces?.length
-      ? terraceLift(district.terraces, x, y, ground) : 0);
+    : !state.plain && state.districts
+      ? Math.max(terraceLift(district?.terraces ?? [], x, y, ground), aldenLift(x, y, terrain, ground), fieldLift(x, y)) : 0);
 }
 let onCampus, costumed = false;
 function syncCostume() {
