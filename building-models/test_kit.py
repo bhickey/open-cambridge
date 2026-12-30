@@ -10,7 +10,7 @@ import numpy as np
 from shapely.geometry import Polygon
 
 sys.path.insert(0, str(Path(__file__).parent))
-import apply, build, check, draft, drape, gate, gather, identity, made, model, pack, paint, shorthand, solve, survey
+import apply, build, check, draft, drape, gate, gather, identity, look, made, model, pack, paint, shorthand, solve, survey
 
 
 def house(d):
@@ -320,6 +320,51 @@ class Kit(unittest.TestCase):
             with self.assertRaises(ValueError):
                 b.window(dict(p, box=[-0.4, 0.4, 10, 12]))
 
+    def test_octagonal_light_meets_the_flats_and_leaves_the_corners_intact(self):
+        for wall in build.SIDE:
+            b = build.Building.__new__(build.Building)
+            b.holes, b.out = [], []
+            p = dict(type="window", name="gable", wall=wall, at=4, style="octagonal",
+                     box=[-1.16, 1.16, 18, 20.52], **{"from": "photo"})
+            b.window(p)
+            self.assertEqual([m for _, m, _, _ in b.out], ["trim", "frame", "glass"])
+            hole = b.holes[0][1]
+            self.assertAlmostEqual(hole.volume(), 8 * np.tan(np.pi / 8) * 1 * 1.1 * .95, places=5)
+            def probe(u, z):
+                return b.on(wall, 4, u - .01, u + .01, -.21, -.11, z - .01, z + .01)
+            # The cut reaches the entire middle of each flat, beyond a round light.
+            for u, z in [(.37, 18.19), (-.37, 20.33), (.97, 19.64), (-.97, 18.88)]:
+                self.assertFalse((hole ^ probe(u, z)).is_empty())
+                self.assertFalse((b.out[1][3] ^ probe(u, z)).is_empty())
+            self.assertTrue((hole ^ probe(.81, 20.15)).is_empty())
+            self.assertTrue((b.out[1][3] ^ probe(0, 19.26)).is_empty())
+            with self.assertRaises(ValueError):
+                b.window(dict(p, box=[-.45, .45, 18, 20]))
+
+    def test_arched_window_keeps_a_square_sill_and_a_curved_head(self):
+        for wall in build.SIDE:
+            b = build.Building.__new__(build.Building)
+            b.holes, b.out = [], []
+            p = dict(type="window", name="loft", wall=wall, at=4, style="arched",
+                     box=[-1.3, 1.3, 21, 28.3], **{"from": "photo"})
+            b.window(p)
+            self.assertEqual([m for _, m, _, _ in b.out], ["trim", "frame", "glass"])
+            hole, frame = b.holes[0][1], b.out[1][3]
+            self.assertAlmostEqual(hole.volume(), (1.88 * 5.64 + np.pi * .94**2 / 2) * .95, delta=.01)
+
+            def probe(u, z):
+                return b.on(wall, 4, u - .025, u + .025, -.22, -.13, z - .025, z + .025)
+
+            self.assertFalse((hole ^ probe(.85, 21.44)).is_empty())
+            self.assertFalse((hole ^ probe(0, 27.87)).is_empty())
+            self.assertTrue((hole ^ probe(.8, 27.8)).is_empty())
+            for z in (24.18, 27):
+                self.assertFalse((frame ^ probe(0, z)).is_empty())
+                self.assertTrue((frame ^ probe(0, z + .35)).is_empty())
+            for box in ([-.5, .5, 15, 20], [-2, 2, 12, 15]):
+                with self.assertRaises(ValueError):
+                    b.window(dict(p, box=box))
+
     def test_openings_find_the_real_wall(self):
         """A front that steps by a foot, with a drafted bay that the photo shows is an open porch."""
         body = dict(type="mass", name="A", area=[[0, -12], [30, -12], [30, 12], [-1.2, 12], [-1.2, 0], [0, 0]], top=20, material="wood")
@@ -382,6 +427,67 @@ class Kit(unittest.TestCase):
                 self.assertGreater(glass, recess + 0.01)
                 self.assertLess(glass, front - 0.01)
 
+    def test_illustrated_shutter_panels_only_on_the_observed_faces(self):
+        import walk_details
+
+        shutter = build.box(-10.2, -10, 1, 2.4, 5, 10).to_mesh().vert_properties
+        self.assertFalse(list(walk_details.otis_panels("back B 1 1 shutters", shutter)))
+        for name, axis in [("shutter left", 0), ("right A window 1 shutters", 1)]:
+            boxes = list(walk_details.otis_panels(name, shutter))
+            self.assertEqual(len(boxes), 3)
+            for (v, f), height in zip(boxes, (6.25, 7.5, 8.75)):
+                self.assertEqual(f.shape, (12, 3))
+                self.assertAlmostEqual(v[:, 2].mean(), height, places=4)
+                self.assertAlmostEqual(v[:, axis].min(), shutter[:, axis].min() - .055, places=4)
+                self.assertTrue(np.allclose(np.ptp(v[:, [1 - axis, 2]], axis=0), np.ptp(v[:, 2])))
+
+    def test_illustrated_rake_keeps_its_top_and_has_a_closed_scalloped_edge(self):
+        import walk_details
+
+        top = [(-12, 19), (.2, 28), (12, 18)]
+        edge = np.array([[x, y, z - t] for x in (-22, -21.75) for y, z in top for t in (0, 1)])
+        v, f = walk_details.amory_rake(edge)
+        self.assertEqual(set(v[:, 0]), {-22, -21.75})
+        for y, z in top:
+            self.assertTrue(np.any(np.all(np.isclose(v, [-22, y, z]), axis=1)))
+        front = v[v[:, 0] == -22]
+        depth = np.interp(front[:, 1], *np.array(top).T) - front[:, 2]
+        self.assertEqual(np.count_nonzero(np.isclose(depth, .99)), 30)
+        self.assertTrue(np.isclose(depth.max(), 1.46))
+        directed = [(a, b) for face in f for a, b in zip(face, np.roll(face, 1))]
+        self.assertEqual(len(set(directed)), len(directed))
+        self.assertEqual(set(directed), {(b, a) for a, b in directed})
+        for angle in (-27.36, 19, 76):
+            points = walk_details.turn(v, {"x_axis_deg": angle, "origin": walk_details.ORIGIN})
+            rounded = np.rint(points * walk_details.SCALE).astype(np.int64)
+
+            def normals(coords):
+                a, b, c = coords[f].transpose(1, 0, 2)
+                return np.cross(b - a, c - a)
+
+            # Positive dot products rule out both collapsed and inverted triangles.
+            self.assertTrue(np.all((normals(points) * normals(rounded)).sum(axis=1) > 0))
+
+    def test_winter_metalwork_attaches_to_the_existing_hood(self):
+        import walk_details
+
+        hood = np.array([[-21, -9.3, 7.28], [-17.7, -2.6, 8.041]])
+        pieces = list(walk_details.winter_hood(hood))
+        self.assertEqual(len(pieces), 14)
+        for v, f in pieces:
+            self.assertTrue(np.all(v[:, 1] >= -9.301) and np.all(v[:, 1] <= -2.599))
+            # Each support reaches into both the wall and the inclined
+            # metal cap. The individual folds hang from the outer edge.
+            if v[:, 2].min() < 6:
+                self.assertGreater(v[:, 0].max(), -17.8)
+            else:
+                self.assertLess(v[:, 0].min(), -21)
+                self.assertGreater(v[:, 0].max(), -21)
+            inset = 11.05 + .17 * v[:, 0] - v[:, 2]
+            self.assertTrue(np.any((v[:, 0] > -21) & (inset > 0) & (inset < .2)))
+            a, b, c = v[f].astype(float).transpose(1, 0, 2)
+            self.assertGreater(np.sum(a * np.cross(b, c)), 0)
+
     def test_walk_packs_the_exposed_face_of_recessed_court_glass(self):
         import walk_details
         spec = dict(parts=[
@@ -401,6 +507,149 @@ class Kit(unittest.TestCase):
         for faces in (f, f[::-1]):
             pane = walk_details.pane(v, faces, np.zeros(2), normals["end glass"])
             np.testing.assert_allclose(pane, [-3, 3.5, 4, 1, 0, 5, 4])
+
+    def test_walk_trim_changes_a_folded_diagonal_but_not_a_crease(self):
+        import walk_details
+        # A thin triangle flips when its tip snaps to y=0.
+        v = np.array([[0, 0, 0], [200, 3.4, 0], [12.6, .34, 0], [185, -31, 0]]) / walk_details.SCALE
+        f = np.array([[0, 1, 2], [1, 0, 3]])
+        fixed = walk_details.stable_diagonals(v, f)
+        np.testing.assert_array_equal(fixed, [[2, 0, 3], [2, 3, 1]])
+        t = np.round(v[fixed] * walk_details.SCALE)
+        self.assertTrue((np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])[:, 2] > 0).all())
+        np.testing.assert_array_equal(walk_details.stable_diagonals(v, fixed), fixed)
+        np.testing.assert_array_equal(walk_details.stable_diagonals(v, f[:1]), f[:1])
+        v[3, 2] = .1
+        np.testing.assert_array_equal(walk_details.stable_diagonals(v, f), f)
+
+    def test_walk_preserves_the_solid_bars_of_long_and_sloping_rails(self):
+        import walk_details
+        for end in ([20, -48.4, 19.15], [-33.5, -48.4, 17.85]):
+            part = dict(type="rail", name="edge", line=[[-36, -48.4, 19.15], end], h=3.3)
+            saved = dict(building_id="464-7", spec=dict(parts=[part]))
+            self.assertEqual(walk_details.packed_rails(5722, saved, "other"), {})
+            self.assertEqual(walk_details.packed_rails(5721, saved, "18f38d1498bd"), {})
+            stale = dict(saved, building_id="other")
+            self.assertEqual(walk_details.packed_rails(5722, stale, "18f38d1498bd"), {})
+            self.assertEqual(walk_details.packed_rails(5722, saved, "18f38d1498bd"), {"edge": part})
+            v, f = walk_details.rail_mesh(part)
+            self.assertEqual(len(f), 12 * (1 + int((end[0] + 36) / .42)))
+            bars = build.rail_members(part)
+            solid = build.as_mesh(build.total(bars))
+            np.testing.assert_allclose([v.min(0), v.max(0)], solid.bounds, atol=.0001)
+            for angle in (0, 24.1, -156.35):
+                x = walk_details.turn(v, dict(origin=walk_details.ORIGIN, x_axis_deg=angle))
+                a = x[f]
+                b = np.round(a * walk_details.SCALE)
+                normal = lambda t: np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+                self.assertTrue(np.all((normal(a) * normal(b)).sum(1) > 0))
+
+    def test_norfolk_lower_flight_meets_the_flat_sidewalk_in_walk(self):
+        from walk_details import norfolk_grade
+
+        tread = np.array([[-49.9, 10.37, .92], [-46.6, 10.37, 1.1], [-49.9, 11.27, 1.1]])
+        original = tread.copy()
+        for step in range(1, 12):
+            drawn = norfolk_grade(f"lower tread {step}", tread)
+            np.testing.assert_allclose(drawn[:, :2], tread[:, :2])
+            np.testing.assert_allclose(drawn[:, 2], 8 - step * 8 / 12 + np.array([-.18, 0, 0]))
+        np.testing.assert_array_equal(tread, original)
+        edge = np.array([[-50, 2.2, 8], [-50, 11.6, .6]])
+        for name in ("lower stringer wall", "lower rail bar 2"):
+            np.testing.assert_allclose(norfolk_grade(name, edge)[:, 2], [8, .11])
+        np.testing.assert_allclose(norfolk_grade("end upright 4", edge)[:, 2], [7.51, .11])
+        for name in ("street door", "middle landing", "upper tread 1", "end upright 3"):
+            self.assertIs(norfolk_grade(name, edge), edge)
+
+    def test_compact_walk_layout(self):
+        import walk_details
+        # Same seven vertices and three triangles as the viewer's sample.
+        v = np.array([[0, 0, 0], [0, 20, 0], [0, 20, 9], [0, 0, 9], [-3, 4, .5], [-3, 8, .5], [0, 8, .5]]) * 200
+        f = np.array([0, 1, 2, 0, 2, 3, 4, 5, 6])
+        entry = dict(layout="delta16", vertices=7, groups=[["paint", "", 1], ["wall", "", 2]], panes=0)
+        data = walk_details.align(walk_details.deltas(v.T)) + walk_details.align(walk_details.deltas(f))
+        self.assertEqual(data.hex(), "00000000a8005800a00060202000000008005c000000000000fd0002000f00f003030000000700f900000000"
+                                    "000101fe0201010101000000ff00000000000000")
+        vertices, faces = walk_details.geometry(data, entry)
+        np.testing.assert_array_equal(vertices, v)
+        np.testing.assert_array_equal(faces.ravel(), f)
+        with self.assertRaisesRegex(ValueError, "padding"):
+            walk_details.geometry(data[:-1] + b"\x01", entry)
+        with self.assertRaisesRegex(ValueError, "index"):
+            walk_details.geometry(data[:44] + b"\x07" + data[45:], entry)
+        with self.assertRaisesRegex(ValueError, "layout"):
+            walk_details.geometry(data, dict(entry, layout="other"))
+
+    def test_walk_grid_failure_preserves_the_existing_batch(self):
+        import walk_details as w
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.json").write_text('{"rows": {"1": {}}}')
+            previous = (root / "index.json").read_bytes()
+            (root / "1.bin").write_bytes(b"previous")
+            trial = [(b"new", {"groups": []}), ValueError("ambiguous")]
+            with patch.object(w, "OUT", root), patch.object(w, "pack", side_effect=trial):
+                with self.assertRaisesRegex(SystemExit, "Row 2: ambiguous"):
+                    w.main(["--fit-grid", "1", "2"])
+            self.assertEqual((root / "index.json").read_bytes(), previous)
+            self.assertEqual((root / "1.bin").read_bytes(), b"previous")
+            self.assertFalse((root / "2.bin").exists())
+
+    def test_walk_fits_shared_vertices_only_within_their_grid_cells(self):
+        import walk_details as w
+
+        # A reversed tip at y=.34 is also a vertex of the next piece.
+        points = np.array([[0, 0, 0], [200, 3.4, 0], [12.6, .34, 0],
+                           [0, 100, 1], [13, 0, 2], [-12, 1, -2]], float)
+        triangles = points[[[0, 1, 2], [2, 3, 4], [0, 2, 5]]]
+        n = w.grid_normals(triangles)
+        before = (w.grid_normals(np.rint(triangles)) * n).sum(axis=1)
+        self.assertLess(before[0], 0)
+        self.assertTrue((before[1:] > 0).all())
+        q = w.fit_faces(triangles)
+        self.assertTrue(((w.grid_normals(q) * n).sum(axis=1) > 0).all())
+        for tip in (q[1, 0], q[2, 1]):
+            np.testing.assert_array_equal(q[0, 2], tip)
+        np.testing.assert_array_equal(q[0, 0], q[2, 0])
+        self.assertTrue(np.logical_or(q == np.floor(triangles), q == np.ceil(triangles)).all())
+        np.testing.assert_array_equal(w.fit_faces(triangles), q)
+        np.testing.assert_array_equal(w.fit_faces(q), q)
+
+    def test_walk_stops_on_impossible_grid_fits(self):
+        import walk_details as w
+
+        flat = np.array([[[0., 0, 0], [1, 0, 0], [2, 0, 0]]])
+        with self.assertRaisesRegex(ValueError, "collapsed or reversed"):
+            w.fit_faces(flat)
+        # A missing corner can be restored without changing adjacent edges.
+        thin = np.array([[[0., 0, 0], [1, 0, 0], [0, .2, 0]]])
+        np.testing.assert_array_equal(w.fit_faces(thin)[0, 2], [0, 1, 0])
+        with self.assertRaisesRegex(ValueError, "range"):
+            w.fit_faces(thin + 33000)
+        thin[0, 0, 1] = np.nan
+        with self.assertRaisesRegex(ValueError, "Non-finite"):
+            w.fit_faces(thin)
+
+    def test_walk_only_replaces_a_verified_rail_union_on_a_fold(self):
+        import walk_details as w
+
+        part = dict(name="slope", type="rail", line=[[0, 0, 10], [24, 0, 13]])
+        mesh = build.total(build.rail_members(part)).to_mesh()
+        v, f = mesh.vert_properties[:, :3], mesh.tri_verts
+        frame = dict(origin=w.ORIGIN.tolist(), x_axis_deg=26.5)
+        local = w.turn(v, frame)
+        source = local[f] * w.SCALE
+        self.assertTrue(((w.grid_normals(source) * w.grid_normals(np.rint(source))).sum(axis=1) <= 0).any())
+        checked = w.fit_rail(part, v, f, local)
+        for field, result in zip(w.rail_mesh(part), checked):
+            np.testing.assert_array_equal(field, result)
+        with self.assertRaisesRegex(ValueError, "slope"):
+            w.fit_rail(dict(part, h=5), v, f, local)
+        # A run that already fits needs no new geometry.
+        a, b = w.fit_rail(part, v, f, v)
+        self.assertIs(a, v)
+        self.assertIs(b, f)
 
     def test_walk_packs_a_model_with_or_without_glass(self):
         import walk_details
@@ -426,6 +675,16 @@ class Kit(unittest.TestCase):
                 (root / "work/1/parts.pkl").write_bytes(pickle.dumps(dict(colors={"stucco": plaster}, parts=parts)))
                 with patch.multiple(walk_details, HERE=root, ROOT=root):
                     data, entry = walk_details.pack(1)
+                    compact, small = walk_details.pack(1, compact=True)
+                self.assertNotIn("layout", entry)
+                self.assertEqual(small["layout"], "delta16")
+                self.assertLess(len(compact), len(data))
+                for key in ("groups", "origin", "vertices", "panes", "footing", "bbox"):
+                    self.assertEqual(entry[key], small[key])
+                for old, new in zip(walk_details.geometry(data, entry), walk_details.geometry(compact, small)):
+                    np.testing.assert_array_equal(old, new)
+                if entry["panes"]:
+                    self.assertEqual(data[-28*entry["panes"]:], compact[-28*entry["panes"]:])
                 corners = 12 * sum(g[2] for g in entry["groups"])
                 self.assertEqual(len(data), entry["bytes"])
                 self.assertEqual(len(data), -(-entry["vertices"] * 6 // 4) * 4 + corners + 28 * entry["panes"])
@@ -437,6 +696,23 @@ class Kit(unittest.TestCase):
             self.assertEqual(none["groups"], [["wall", build.COLORS["wood"], 2]])
             self.assertEqual((blank, none["groups"]), (data[:-28], one["groups"]))
             self.assertNotIn("siding", one)
+            # A refresh without the flag must keep a compact row compact.
+            out = root / "walk/house-details"
+            with patch.multiple(walk_details, HERE=root, ROOT=root, OUT=out), patch("builtins.print"):
+                walk_details.main(["1"])
+                self.assertEqual((out / "1.bin").read_bytes(), data)
+                walk_details.main(["--compact", "1"])
+                compact = (out / "1.bin").read_bytes()
+                self.assertEqual(walk_details.load()["1"]["layout"], "delta16")
+                self.assertLess(len(compact), len(data))
+                walk_details.main(["1"])
+                self.assertEqual((out / "1.bin").read_bytes(), compact)
+                self.assertNotIn("fitGrid", walk_details.load()["1"])
+                walk_details.main(["--fit-grid", "--compact", "1"])
+                self.assertTrue(walk_details.load()["1"]["fitGrid"])
+                walk_details.main(["1"])
+                self.assertTrue(walk_details.load()["1"]["fitGrid"])
+                self.assertEqual((out / "1.bin").read_bytes(), compact)
             # A larger stucco base can carry the same clapboards as the
             # next house. Only the explicitly retained boards get courses.
             base = ("base", "stucco", None, square, faces)
@@ -560,6 +836,24 @@ class Kit(unittest.TestCase):
             self.assertNotIn("photos", sparse)
             self.assertEqual(sparse["why"], ["almost no openings read"])
 
+    def test_comparison_keeps_photo_edges_and_render_aligned_across_camera_sizes(self):
+        def row(h, w):
+            image = np.arange(h * w * 3, dtype=np.uint8).reshape(h, w, 3)
+            return image, image[::-1], image[:, ::-1]
+
+        a, b = row(7, 9), row(4, 13)
+        np.testing.assert_array_equal(look.comparison([a]), np.hstack(a))
+        np.testing.assert_array_equal(look.comparison([a, a]), np.vstack([np.hstack(a)] * 2))
+        for first, second in ((a, b), (b, a)):
+            sheet = look.comparison([first, second])
+            self.assertEqual(sheet.shape, (11, 39, 3))
+            for y, group in ((0, first), (len(first[0]), second)):
+                for i, image in enumerate(group):
+                    h, w = image.shape[:2]
+                    x = 13 * i
+                    np.testing.assert_array_equal(sheet[y:y + h, x:x + w], image)
+                    self.assertTrue(np.all(sheet[y:y + h, x + w:x + 13] == 255))
+
     def test_drape_keeps_every_pixel_at_different_photo_aspects(self):
         widths = [96, 90, 90, 90, 97, 90, 90, 90]
         cells = [np.full((72, w, 3), i, np.uint8) for i, w in enumerate(widths)]
@@ -660,6 +954,107 @@ class Kit(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 gather.city(path)
         self.assertFalse([k for k in gather.KEEP if "owner" in k.lower()])
+
+    def test_build_extensions(self):
+        with self.assertRaises(SystemExit):
+            build.tints({"wood on A": "#112233"})
+        self.assertEqual(build.tints({"door on front*": "#112233"}), [("door on front*", "door", "front*")])
+        narrow = build.fitted_window({"name": "w", "trim": "casing"}, [0, 0.9, 0, 2.0])
+        self.assertEqual(narrow["trim"], "none")
+        with self.assertRaises(SystemExit):
+            build.fitted_window({"name": "w", "trim": "none"}, [0, 0.2, 0, 2.0])
+        low_glass = build.fitted_door({"name": "d", "glass_from": 0.99}, [0, 3.0, 0, 6.0])
+        self.assertLessEqual(low_glass["glass_from"], 0.9)
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            house(d)
+            survey.main(d)
+            draft.main(d)
+            spec = json.load(open(d / "spec.json"))
+            spec["colors"] = {"door on front door": "#7a2b22", "trim on front*": "#eeeeee"}
+            spec["parts"] += [
+                dict(type="door", name="front door", wall="front", at=0, box=[-1.5, 1.5, 0, 7], turn=[-20, 0, 15], **{"from": "photo"}),
+                dict(type="fence", name="front fence", style="picket", line=[[-24, -6], [-24, 6]], h=3.0, **{"from": "photo"}),
+                dict(type="fence", name="yard wall", style="wall", line=[[-24, 6], [-24, 12]], h=2.5, cap=dict(h=0.3, out=0.1), **{"from": "photo"}),
+            ]
+            json.dump(spec, open(d / "spec.json", "w"))
+            solve.main(d)
+            build.main(d)
+            built = pickle.load(open(d / "parts.pkl", "rb"))
+            mats = {n: m for n, m, *_ in built["parts"]}
+            self.assertEqual(mats["front door"], "door on front door")
+            self.assertIn("front fence", mats)
+            self.assertIn("yard wall cap", mats)
+
+    def test_radial_distortion_and_align_config(self):
+        import render
+
+        self.assertTrue(solve.AlignConfig.from_mode("all").enabled)
+        self.assertFalse(solve.AlignConfig.from_mode("baseline").enabled)
+        with self.assertRaises(ValueError):
+            solve.AlignConfig.from_mode("not-a-mode")
+
+        R = np.array([[0.6, -0.8, 0], [0, 0, -1], [0.8, 0.6, 0]])
+        eye = np.array([-60.0, -40.0, 6.0])
+        size = (1600, 1200)
+        cam_k1 = [*cv2.Rodrigues(R)[0][:, 0], *eye, 1200.0, -0.08]
+        X = np.array([[-20.0, 4.0, 9.0], [-20.0, -8.0, 18.0], [-20.0, 10.0, 22.0]])
+        uv, z = solve.project(cam_k1, X, size)
+        uv_r, z_r = render.project(cam_k1, X, size)
+        np.testing.assert_array_equal(uv, uv_r)
+        np.testing.assert_array_equal(z, z_r)
+        for pt, px in zip(X, uv):
+            got = solve.back(cam_k1, px, 0, -20.0, size)
+            np.testing.assert_allclose(got[1:], pt[1:], atol=1e-3)
+
+        # Extreme corners under strong barrel distortion must clamp without NaN/inf.
+        cam_strong = [*cam_k1[:7], -0.12]
+        U, V = np.meshgrid(np.array([0.0, 1599.0]), np.array([0.0, 1199.0]))
+        xn, yn = solve.undistort_xy(cam_strong, U, V, size)
+        self.assertTrue(np.isfinite(xn).all() and np.isfinite(yn).all())
+        r_peak = np.sqrt(-1.0 / (3.0 * -0.12))
+        self.assertTrue((np.hypot(xn, yn) <= r_peak).all())
+
+        # Rasterizing a box with k1 != 0 via look.raster delegates cleanly without crashing.
+        import trimesh
+        m = trimesh.creation.box((10, 10, 10))
+        P = [("box", "wall", "photo", np.array(m.vertices), np.array(m.faces))]
+        im = render.raster(P, build.COLORS, dict(cam=cam_k1, size=size), None, (160, 120))
+        self.assertEqual(im.shape, (120, 160, 3))
+
+    def test_preserve_measured_boxes_outside_the_straight_wall_frame(self):
+        parts = [dict(type="window", name="gable", px=["front", 2, 2, 8, 9], turn=[0, 0, 80], measure_turn=True),
+                 dict(type="window", name="light", px=["front", 1, 2, 5, 6], style="round"),
+                 dict(type="window", name="loft", px=["front", 2, 3, 5, 10], style="arched"),
+                 dict(type="window", name="vent", px=["front", 8, 3, 11, 6], style="octagonal")]
+        boxes = {"gable": [1, 3, 2, 5], "light": [2, 4, 6, 8], "loft": [3, 5, 8, 14], "vent": [6, 8, 9, 11]}
+        fitted, pixels, stats = solve.snap_opening_boxes(parts, boxes, {}, {}, {})
+        self.assertEqual(fitted, boxes)
+        self.assertEqual(pixels, {})
+        self.assertEqual(stats["total"], 0)
+        cam = {"cam": [0, 0, 0, -10, 0, 5, 800], "size": [600, 800]}
+        with patch("panes.corners", side_effect=AssertionError("requires straight edges")):
+            self.assertIsNone(gate._true_sides_score(None, cam, "front", parts, boxes))
+
+    def test_gate_scores_snapped_px(self):
+        with tempfile.TemporaryDirectory() as t, patch.object(gate, "outline", return_value=0.8):
+            d = Path(t)
+            house(d)
+            img = np.zeros((320, 640, 3), np.uint8)
+            for x in (60, 260, 460):
+                cv2.rectangle(img, (x, 80), (x + 100, 240), (255, 255, 255), -1)
+            cv2.imwrite(str(d / "photo-0.png"), img)
+            parts = [dict(name=f"w{i}", type="window", wall="front", at=-20, px=["photo-0", x - 20, 80, x + 80, 240]) for i, x in enumerate((60, 260, 460))]
+            boxes = {f"w{i}": [-2, 2, 4, 9] for i in range(3)}
+            snapped = {f"w{i}": [x, 80, x + 100, 240] for i, x in enumerate((60, 260, 460))}
+            (d / "spec.json").write_text(json.dumps(dict(parts=parts)))
+            (d / "check.json").write_text(json.dumps(dict(model=dict(returns=400, covered=1, median_ft=0.1))))
+            (d / "solved.json").write_text(json.dumps(dict(cameras={"photo-0": dict(median_px=4)}, boxes=boxes)))
+            gate.main(d)
+            self.assertFalse(json.loads((d / "gate.json").read_text())["pass"])
+            (d / "solved.json").write_text(json.dumps(dict(cameras={"photo-0": dict(median_px=4)}, boxes=boxes, snapped_px=snapped)))
+            gate.main(d)
+            self.assertTrue(json.loads((d / "gate.json").read_text())["pass"])
 
 
 if __name__ == "__main__":

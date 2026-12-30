@@ -49,6 +49,7 @@ import { elmwoodTrees } from "./homes/elmwood-trees.mjs";
 import { clearYardDoors } from "./outbuildings/crowns.mjs";
 import { fitCivicCrowns, squareLindens } from "./civic/yard-crowns.mjs";
 import { windsorElm } from "./neighborhood-east-windsor.mjs";
+import { auburnTree } from "./neighborhood-east-crowns.mjs";
 import { useHouseShell, studyRoofs } from "./residential-studies.mjs";
 import { projectSources } from "./commercial.mjs";
 import { exteriorSource } from "./district-sources.mjs";
@@ -83,6 +84,7 @@ import { rampGradeSteps } from "./ramp-grades.mjs";
 import { drawTactile } from "./tactile.mjs";
 import { drawApproachSigns } from "./approach-signs.mjs";
 import { afterRain, precipitation } from "./rain.js";
+import { createAtmosphere } from "./atmosphere.mjs";
 import { createLighting, lightName } from "./lighting.js";
 import { watchLiveWeather, resolveLiveLook } from "./live-weather.js";
 import { createSkyMenu } from "./sky-menu.mjs";
@@ -112,7 +114,7 @@ import * as T from "three";
 import earcut from "earcut";
 import { createNavigator } from "./navigation.mjs";
 import { faster, followTurn, turnLabel, walkRate } from "./walking.mjs";
-import { alongPath, bearing, createWalls, look, rejoin, pressMovement } from "./roam.mjs";
+import { alongPath, bearing, courtFoot, createWalls, look, rejoin, pressMovement } from "./roam.mjs";
 import {
   BIKE_EYE_HEIGHT,
   WALK_EYE_HEIGHT,
@@ -139,9 +141,10 @@ import { fieldLift, nearField, sacramentoField } from "./sacramento-field.mjs";
 import { sheltersAt, railingRest, riverPath, matchingRailings } from "./river-path.mjs";
 import { buildingSite, createTerrain, drapeGeometry, drapeGeometrySteps, drapeGroundSteps, drapeDetails, drapeDetailsSteps, drapeSquareDetails, drapePropsSteps, drapeTreeSteps, seatBuildingsSteps } from "./terrain.js";
 import { materials, sky, clamp } from "./finishes.js";
-import { modelNote } from "./house-models.mjs";
-import { courtPaving, courtTree, houseSeats } from "./house-details.mjs";
-import { housesSteps, ensureTiles, hasHouse, hasModel, hasOpenings, modelFor, skylinePaint, setFacadeSharpness, shellInputs } from "./houses.js";
+import { houseLook, modelNote } from "./house-models.mjs";
+import { courtPaving, courtTree, fitCogswellBed, houseCourt, houseSeats, houseStreetView } from "./house-details.mjs";
+import { photoGates } from "./photo-gates.mjs";
+import { housesSteps, ensureTiles, hasHouse, hasModel, hasOpenings, hasCloseDetail, modelFor, skylinePaint, setFacadeSharpness, shellInputs } from "./houses.js";
 import { art } from "./architecture.js";
 import { blockRetirement, dispose, disposeMaterials, publishReused } from "./dispose.js";
 import { addExtraTrees, treeIndex, treeCard, treeHit, yardTrees } from "./tree-records.mjs";
@@ -159,17 +162,21 @@ import { riverParkSteps, riverDistance, nearMemorial, memorialDistance, memorial
 import { selectPilot, buildPilot, mountPilot, cityShapes, walkPilot } from "./pilot.js";
 import { streetViewURL, gridHeading } from "./streetlinks.mjs";
 import { createTrips } from "./trips.js";
-import { frameBoat, frameResponse, frameRide, rideHeading, seatRide, setRiderView } from "./ride-camera.js";
+import { crownSize } from "./distant-trees.mjs";
+import { createCrowns, frameBoat, frameChase, frameResponse, frameRide, rideHeading, seatRide, setRiderView } from "./ride-camera.js";
+import { Held, rideControls } from "./ride-controls.js";
 import { airTraffic, flyby, frameFlight, presetStart } from "./walk-air.mjs";
 import { fleet } from "./flight-paths.mjs";
 import { AIR_CEILING, CEILING, column, droneCamera, flyDrone, GEAR, launch, mph, sticks } from "./drone.mjs";
 import { droneModel, roofMap } from "./drone-model.mjs";
 import { farGround } from "./drone-ground.mjs";
 import { farCitySteps } from "./far-city.mjs";
+import { aerialRoof } from "./aerial-roof.mjs";
+import { roofLevels } from "./roof-levels.mjs";
 import { bostonSteps } from "./boston.mjs";
 import { neighborhood, neighborSteps } from "./neighbors.mjs";
 import { clear, haze } from "./river-haze.mjs";
-import { isCharles } from "./memorial-water.mjs";
+import { isCharles, setWaterSurvey } from "./memorial-water.mjs";
 import { walkBikes, roadway, buildingObstacles } from "./walk-bikes.js";
 import { bikeCard } from "./bikes.js";
 import { walkTrains, CONSISTS } from "./walk-trains.js";
@@ -295,6 +302,7 @@ let dressing = null, // the wardrobe form
   orbitIdle = 0, // seconds since that last changed
   person = null,
   trunks = () => 1, // keeps the camera in front of trees
+  crownReach = () => 1, // and a car's camera out of their branches
   motion = createMotion(),
   walkerDt = 0,
   walkerZoom = 1,
@@ -315,7 +323,7 @@ let sharpness = 4,
   pendingCenter = null,
   dirty = true,
   lastDraw = 0,
-  held = new Set(),
+  held = new Held(),
   mapRoads = new Path2D(),
   mapShapes = new Path2D(),
   mapLots = new Map(),
@@ -1075,7 +1083,37 @@ function takeTheWheel() {
   document.body.dataset.driving = "";
   canvas.focus({ preventScroll: true });
   carsUI = 0;
+  if (thumbs.wants()) {
+    seatView(false);
+    return notice("The car drives on by itself. Slide to steer.", 4500);
+  }
   notice($("carPad").offsetWidth ? "Hold Go to drive. Steer with the arrows." : "W or ↑ to go, S or ↓ to brake and reverse, A and D or ← and → to steer, Space to boost.", 6500);
+}
+const PACE = 25 * 1.467, PUSH = 40 * 1.467; // ft/s a car keeps by itself on a phone, and with Boost held
+const thumbs = rideControls({ $, held, act: {
+  out() {
+    if (ride?.wheel) getOut("Back on foot.");
+    else setBike(false);
+  },
+  go(mode) {
+    if (ride?.wheel) getOut();
+    if (mode === "walk") setBike(false);
+    else $({ bike: "bike", car: "drive", drone: "flyDrone" }[mode]).click();
+  },
+  camera: () => (ride?.wheel ? ride.seat : walker.view === "first") ? (ride?.wheel ? "Driver's seat" : "First person") : "Behind",
+  turnCamera: () => $(ride?.wheel ? "carView" : "walkerView").click(),
+  music: () => $("music").toggle.click(),
+  photo: () => $("photos").click(),
+  atlas: () => $("atlas").click(),
+  roof() {
+    if (ride?.wheel) getOut();
+    $("roof").click();
+  },
+} });
+function showThumbs() {
+  const wheel = !!ride?.wheel && !!ride.pose;
+  thumbs.update(wheel ? { mode: "car", name: ride.target.route, mph: ride.pose.mph, waiting: ride.waiting }
+    : bikeActive() && $("carOffers").hidden ? { mode: "bike", name: lastStreet, mph: speedMph(bike.speed) } : null);
 }
 // Pavement affects traction only. Leave mapped roadways open through
 // building overhangs and across decks, even outside the traffic network.
@@ -1085,8 +1123,25 @@ function carBlocked(x, y) {
 }
 function steerCar(dt) {
   if (!ride?.wheel || !carsShown()) return;
-  const has = (...keys) => keys.some((k) => held.has(k));
-  const w = cars.steer({ gas: has("w", "ArrowUp"), brake: has("s", "ArrowDown"), left: has("a", "ArrowLeft"), right: has("d", "ArrowRight"), boost: has(" ") }, dt, carBlocked);
+  const has = (...keys) => keys.some((k) => held.has(k)), brake = has("s", "ArrowDown"), push = has(" ");
+  const input = { gas: has("w", "ArrowUp"), brake, left: has("a", "ArrowLeft"), right: has("d", "ArrowRight"), boost: push, steer: held.turn };
+  if (thumbs.wants()) {
+    // Brake to a stop and the car waits there. Keep holding a moment longer to back up.
+    const still = Math.abs(ride.pose?.mph ?? 0) < 1;
+    if (brake && still) ride.waiting = true;
+    ride.rest = brake && ride.waiting ? (ride.rest ?? 0) + dt : 0;
+    if (still && ride.rest < 0.7) input.brake = false;
+    const before = ride.stuck ?? 0;
+    ride.stuck = still && !brake && !ride.waiting && !thumbs.paused ? before + dt : 0;
+    if (before < 2.5 && ride.stuck >= 2.5) notice("Something is in the way. Hold Brake to back up.", 4000);
+    if (push || input.gas) ride.waiting = false;
+    Object.assign(input, { boost: false, pace: push ? PUSH : PACE, gas: !brake && !ride.waiting });
+    if (thumbs.paused) Object.assign(input, { gas: false, brake: !still });
+  }
+  const w = cars.steer(input, dt, carBlocked);
+  // The speed display updates before the next input frame. Remember a stop
+  // now, even when the driver releases Brake as soon as the display hits 0.
+  if (input.pace && brake && Math.abs(w.speed) < 1.467) ride.waiting = true;
   ride.steer = w.steer;
   const mph = Math.round(Math.abs(w.speed) / 1.467);
   const damage = Math.round(100 * Math.max(...Object.values(w.damage)));
@@ -1203,6 +1258,12 @@ function advanceDrive(dt) {
   const yaw = rideHeading(ride.yaw, pose.heading, dt), rate = dt ? Math.atan2(Math.sin(yaw - ride.yaw), Math.cos(yaw - ride.yaw)) / dt : 0;
   ride.turn += ((ride.wheel ? ride.steer * 110 : clamp(rate * 150, -200, 200)) - ride.turn) * Math.min(1, dt * 7);
   ride.pose = pose;
+  if (ride.wheel) {
+    // Fall back as the car speeds up, and look a little way into a turn.
+    const quick = reducedMotion.matches ? 0 : Math.min(1, Math.abs(pose.mph) / 40), ease = 1 - Math.exp(-2.5 * dt);
+    ride.pull = (ride.pull ?? 0) + (quick * 0.3 - (ride.pull ?? 0)) * ease;
+    ride.into = (ride.into ?? 0) + (ride.steer * quick * 0.3 - (ride.into ?? 0)) * ease;
+  }
   ride.yaw = ride.wheel && ride.seat ? pose.heading : yaw;
   ride.eye = pose.eye;
   if (pose.street || !ride.streetWait || performance.now() > ride.streetWait) {
@@ -1683,7 +1744,9 @@ function farCity(s) {
       range: flying ? droneRange() : streetRange(),
       settings: () => skylineStyle(state, terrain.enabled),
       onChange: () => { if (beyond.parent) dirty = true; },
+      roofProfileFor: (b, height) => !state.plain && roofLevels(b, height),
       heightOf: b => distantHeight(b, state, bankPeaks, terrain.enabled),
+      roofColorOf: b => state.textures && !state.plain ? aerialRoof(b) : undefined,
       colorOf: (b, h) => studyFor(b)?.[2] ?? skylinePaint(b, h, state.textures),
     }), () => true).catch(console.error);
   }
@@ -1705,7 +1768,11 @@ function farCity(s) {
 }
 const pads = {};
 const survey = (x, y) => {
-  const land = terrain.elevationAt(x, y);
+  let land = terrain.elevationAt(x, y);
+  // A fitted shoreline can lift the dry corners of a water cell. It
+  // isn't a bridge. Keep mapped decks, islands and dock boards intact.
+  const wet = terrain.waterAt?.(x, y) ?? land;
+  if (land !== wet && recovery?.open(x, y, !state.plain && state.districts)) land = wet;
   if (boston?.on(x, y)) {
     const ground = boston.groundAt(x, y);
     return neighbors.survey(x, y, { land: ground, water: ground, top: boston.topAt(x, y) });
@@ -2101,7 +2168,7 @@ function setup() {
   const fill = new T.HemisphereLight();
   city.add(sun, sun.target, fill);
   lighting = createLighting(sun, fill, skybox, city.fog, city.background,
-    summerPreview && summerSky(() => { dirty = true; }));
+    summerPreview && summerSky(() => { dirty = true; }), graphics === "full" ? createAtmosphere() : null);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(innerWidth < 700 ? 1024 : summerBudget && summerBudget.tier === 2 ? Math.min(4096, renderer.capabilities.maxTextureSize) : 2048);
   Object.assign(sun.shadow.camera, {
@@ -2201,8 +2268,11 @@ function sceneStatus() {
 function describeTree(p, level) {
   const record = treeRecords.get(p);
   let shape = record && treeShape(record[1]);
-  if (record?.[1] === 8683 && !state.plain && state.districts && byRow.has(5754))
-    shape = windsorElm(shape, p, districtStudy(byRow.get(5754), terrain.enabled));
+  if (shape && !state.plain && state.districts) {
+    if (record[1] === 8683 && byRow?.has(5754))
+      shape = windsorElm(shape, p, districtStudy(byRow.get(5754), terrain.enabled));
+    else shape = auburnTree(record[1], p, shape, byRow, terrain.enabled);
+  }
   return [p[0] / 10, -p[1] / 10, p[2] || 11, level === 2,
     record?.[0], record?.[1], shape, level];
 }
@@ -2477,7 +2547,8 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
   yield;
   const riverWork = riverDesign && !state.plain ? riverPatch(x,y) : null;
   const deck = !state.plain && state.avenue && nearDeck(x, y);
-  const drawnWater = summerPreview && illustratedStreet ? summerPonds(g,water,x,y,bank || deck, !!local.riverWater) : water;
+  const drawnWater = illustratedStreet ? summerPonds(g,water,x,y,bank || deck, !!local.riverWater,
+    summerPreview ? null : nextMats.solid.mat, terrain) : water;
   const fittings = yield* drawGroundSteps(g, local, drawnWater, x, y, nextMats, riverWork, along, bank || deck, false, harvard ? twinGlobe : undefined, finish, deck, basin ? terrain.basin : null, terrain.enabled);
   if (finish) {
     drawTactile(g, x, y);
@@ -2497,7 +2568,9 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
     serviceFinish(g, x, y, innerWidth < 700, () => { dirty = true; });
   // Capture only the pavement meshes. The shared AO canvas still belongs
   // to the visible block until this one is ready to take its place.
-  const pavement = { children: g.children.slice(), userData: g.userData };
+  // Keep the water in the scene and mirror pass, outside the moving
+  // pavement clip and the worker's local height window.
+  const pavement = { children: g.children.filter(mesh => !mesh.geometry?.userData.waterTiles), userData: g.userData };
   if (fittings) g.add(fittings);
   const surfaceCount = g.children.length;
   const foundry = !state.plain && hasModel(foundryRow) && group.find(isFoundry);
@@ -2505,7 +2578,11 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
   yield;
   const showHomes = !state.plain && new URLSearchParams(location.search).get("homes") !== "0";
   const districtGates = gateOpenings(frontages, gates);
-  const openings = showHomes ? houseOpenings(group, P, modelFor, frontages, districtGates) : districtGates;
+  const yardGates = showHomes ? houseOpenings(group, P, modelFor, frontages, districtGates) : districtGates;
+  const openings = state.plain ? yardGates : photoGates(row => {
+    const b = byRow.get(row);
+    return b && group.includes(b) && hasCloseDetail(b, x, y, walkDetail.entry, force ? undefined : solids);
+  }, yardGates);
   const railing = basin && matchingRailings(local.perimeters);
   if (!state.plain) yield* streetscapeSteps(g, local, x, y, fixtures,
     (...run) => (foundry && oldFence(...run)) || (west && replacedFence(...run)) || oldPlaza(...run) || stationWork(frontages, ...run),
@@ -2552,6 +2629,7 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
   const context = {
     all: nearby, near: loaded ? [...loaded] : group, x, y, group: h,
     mobile: innerWidth < 700, trimCell: walkDetail.facadeCell, skylineRange: walkDetail.skyline,
+    roofProfileFor: state.plain ? undefined : roofLevels,
     modelFor(row) {
       const b = byRow.get(row);
       if (state.districts && drawnOnFootprint(b, districtStudy(b, terrain.enabled))) return;
@@ -2560,6 +2638,7 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
       if (model || !state.memorial || !bankPeaks.has(row)) return model;
       return waterfrontProfile(records, byRow.get(row));
     },
+    roofColorOf: state.textures && !state.plain ? aerialRoof : undefined,
     displayColor(b, height) {
       const study = state.districts && districtStudy(b, terrain.enabled);
       // A color for one front must not cover the rest of the shell.
@@ -2640,8 +2719,9 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
   const houseDetail = keepFallback ? { ...walkDetail, keepFallback } : walkDetail;
   yield* housesSteps(h, mine, pilot, nextMats, state.plain, streets, x, y, study, street, prepared?.shells, nextDistrict, houseDetail, appearances, distantSites, homes, solids);
   if (terrain.enabled && !state.plain) {
-    seats = houseSeats(byRow, b => appearances.has(b) && hasHouse(b, h), terrain,
-      b => buildingSite(b, terrain, streets), seats);
+    seats = houseSeats(byRow, (b, closeOnly) =>
+      appearances.has(b) && hasHouse(b, h) && (!closeOnly || hasOpenings(b, h)),
+      terrain, b => buildingSite(b, terrain, streets), seats);
   }
   yield;
   if (!state.plain && (nextBankRows || pilot.size))
@@ -2650,7 +2730,7 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
   const paths = homes?.paving.finish();
   if (paths) paths.geometry = yield* drapeGeometrySteps(paths.geometry, terrain, [x, y]);
   const aprons = nextDistrict ? yield* nextDistrict.finishSteps() : null;
-  for (const mesh of [aprons, nextDistrict?.gravel])
+  for (const mesh of [aprons, nextDistrict?.gravel, homes?.paving.gravel])
     if (mesh) mesh.geometry = yield* drapeGeometrySteps(mesh.geometry, terrain, [x, y]);
   yield;
   if (street) yield* street.finishSteps();
@@ -3855,6 +3935,7 @@ function draw() {
     else if (ride.rider) seeTraveler(s, wet);
     else if (ride.seat) seatRide(cam, ride);
     else if (ride.pose.service) frameResponse(cam, ride, cameraReach, innerWidth, innerHeight);
+    else if (ride.wheel) frameChase(cam, ride, cameraReach, crownReach, innerWidth, innerHeight);
     else frameRide(cam, ride, null, innerWidth, innerHeight);
   } else if (ride?.pose) {
     cam.near = STREET_NEAR;
@@ -4538,7 +4619,7 @@ function setBike(on, announce = true) {
   if (on && state.roof) changeView(false);
   if (on) {
     setWalk(false);
-    if (!state.bike && Math.cos(ang(at().dx, at().dy) - state.yaw) < Math.cos(1.1)) turnToPath();
+    if (!state.bike && Math.cos(ang(at().dx, at().dy) - state.yaw) < Math.cos(thumbs.wants() ? 0.2 : 1.1)) turnToPath();
   }
   state.bike = on;
   orbit = 0;
@@ -4546,7 +4627,7 @@ function setBike(on, announce = true) {
   history.replaceState(null, "", bikeLink(location.href, on));
   if (on && announce) {
     canvas.focus({ preventScroll: true });
-    notice($("pedal").offsetWidth
+    notice(thumbs.wants() ? "Hold Pedal to ride. Slide to steer." : $("pedal").offsetWidth
       ? "Hold Pedal to ride · Drag to steer · Hold Brake to stop"
       : "W/S to pedal and brake · Shift to sprint · A/D to steer · " + (chasing() ? "Drag to look around" : "B for bell"), 4200);
   }
@@ -5048,6 +5129,7 @@ function frame() {
     }
   }
   moveWalker(dt);
+  showThumbs();
   checkWater(dt);
   if (meetup?.frame(dt)) dirty = true;
   const weatherFrame = liveLook && animateWeather(dt);
@@ -5391,10 +5473,15 @@ async function jump(i, initial = false, targetRow, address) {
   // Only a direct link to a drawn exterior needs this sight line.
   // Searches still approach from the named street. Keep the lot's
   // original focus for roof mode and the existing Geometry camera.
-  const exterior = initial && targetRow && !address && !state.envelope && !state.roof &&
-    !state.plain && state.districts && !hasHouse(targetRow) && districtStudy(targetRow);
-  const view = exterior?.streetView;
-  const court = terrain.enabled && exterior?.courtView;
+  const direct = initial && targetRow && !address && !state.envelope && !state.roof && !state.plain && state.districts;
+  // The street can face a different building on a shared lot. Pick the
+  // driveway from the ID-checked index and mapped paving, even if the
+  // shape tile is still in flight. Drawing still requires the loaded mesh.
+  const house = direct && terrain.enabled && houseLook(targetRow);
+  const driveway = house && houseCourt(targetRow, streets);
+  const exterior = direct && !driveway && !hasHouse(targetRow) && districtStudy(targetRow);
+  const view = (house && houseStreetView(targetRow, streets)) || exterior?.streetView;
+  const court = driveway || (terrain.enabled && exterior?.courtView);
   const street = view && nav.nearest(view[0], view[1], {
     dx: view[2] - view[0], dy: view[3] - view[1], maxDist: 4,
   });
@@ -5413,12 +5500,13 @@ async function jump(i, initial = false, targetRow, address) {
     x = view[2];
     y = view[3];
   } else if (court && !walls.inside(court[0], court[1])) {
-    // 51 Moulton faces a parking court over 300 feet from the road.
-    // Keep the nearest path for returning to street navigation.
+    // Some doors face a parking court well back from the road.
+    // At Pemberton the nearest point would lead back through a house.
     x = court[2];
     y = court[3];
-    pos = nav.nearest(court[0], court[1], { dx: x - court[0], dy: y - court[1] });
-    foot = court.slice(0, 2);
+    const [sx, sy] = driveway ? court.slice(4) : court;
+    pos = nav.nearest(sx, sy, { dx: x - court[0], dy: y - court[1] });
+    foot = courtFoot(court);
   } else {
     // A corner lot can have doors on two streets. Face the one that was searched.
     approach(x, y, address ? splitAddress(address).street : p[0]);
@@ -7165,8 +7253,12 @@ async function start() {
   onCampus = campusGate(P);
   distanceToWater = riverDistance(water);
   riverShape = water.find(isCharles) ?? null;
+  setWaterSurvey(water, streets.trees);
   addExtraTrees(streets.trees, inventory, shapeData, [...extraTrees.trees, ...yardTrees(yards)]);
-  if (new URLSearchParams(location.search).get("homes") !== "0") clearYardDoors(inventory, shapeData, yards, streets.trees);
+  if (new URLSearchParams(location.search).get("homes") !== "0") {
+    clearYardDoors(inventory, shapeData, yards, streets.trees);
+    fitCogswellBed(inventory, shapeData, yards, streets, B);
+  }
   fitCivicCrowns(inventory, shapeData, yards, streets.trees);
   treeRecords = treeIndex(streets.trees, inventory);
   trunks = createTrunks([...streets.trees, ...parkTrees]);
@@ -7175,6 +7267,7 @@ async function start() {
     courtTree(inventory, yards, elmwoodTrees(inventory, surveyed));
   const withLindens = squareLindens(inventory, illustrated);
   treeShape = i => state.plain ? surveyed(i) : state.districts ? withLindens(i) : illustrated(i);
+  crownReach = createCrowns([...streets.trees, ...parkTrees], (tree) => crownSize(tree, describeTree, clamp(5 + (tree[2] || 14) * 0.4, 7, 14)));
   const measured = await elevation;
   if (measured) {
     try {

@@ -8,6 +8,245 @@ Architectural illustrations for Walk Cambridge. Studies and references checked o
 - Observations below distinguish current or archival views from design documents. Some views were available only as descriptions of images or plan sheets. City property links identify the FY 2027 parcel records used on the study date. Their exterior photographs can be undated, show construction or depict another building on a large parcel. Photo-based notes below apply only to the visible building matched to the plan. No imagery or logos are embedded. Colors, bay counts, frame depths, sign placement, illuminated interiors, hidden sides and small roof details are reconstructions. A number above an entrance is an address cue. It does not certify a current plaque or tenant.
 - These studies affect illustration mode. Cornices, canopies, entrance paving and raised roof details have no collision geometry. The source terrain, public ways and cadastral outlines remain intact. Shadow and reflection cues use Walk's existing renderer. At distance and on phones, small trim and repetitive details are simplified. Movement, fire access and accessible routes cannot be inferred from these drawings.
 
+## Two approaches to the rear house on Columbia Street
+
+### 5904 / 434-22 · [299 Columbia Street](../walk.html?light=day#F_765292_2960312~row-5904)
+
+Checked December 30, 2026. [Point 6268](../data/addresses.csv) places 299 in the rear house on [79-17](https://gis.cambridgema.gov/blockmaps/Block_79.pdf). The [1964 inventory](https://cdash.cambridgema.gov/s/cdash/item/91672) identifies a two-story frame house with a front gable and a side entrance. The [City’s 2023 and 2024 views](https://experience.arcgis.com/experience/a787915721824e38bacf603ba05df035) show a second entry in the gable. Its blue door has two narrow lights. The steps turn across the wall and leave room for a low basement window.
+
+[The drawing](../viewer/neighborhood-east-columbia.mjs) keeps the four main corners of the 2010 solid. On the drive side, the short projection gives way to a covered platform about 15 ft long. The [2021 laser survey](https://www.fisheries.noaa.gov/inport/item/69417) locates the low pitch and the steps. The [2021](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2021/MapServer/export?bbox=765152,2960211,765388,2960447&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image), [2023](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Bluesky_2023/MapServer/export?bbox=765152,2960211,765388,2960447&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) and [2026](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=765152,2960211,765388,2960447&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) aerials help distinguish the two flights, the court and the small roof penetrations. The sheltered door and window, rear openings, posts, rails, finishes, vent sizes and paving edges are estimates. The number is a wayfinding cue.
+
+| Check | Result |
+| --- | --- |
+| Roof | Fitted the two pitches separately to 154 and 182 building returns. With one in three 3 ft squares reserved on a staggered grid, median absolute error against the main roof triangles falls from 0.31 to 0.06 ft for 192 reserved returns at least 1.25 ft inside the solid. The 95th percentile falls from 1.02 to 0.18 ft. |
+| Side porch | A robust fit used 58 returns, including one low outlier. The roof drops 0.86 ft over 6.71 ft. On 22 reserved returns, median absolute error is 0.04 ft and the maximum is 0.11 ft. Each flight ends at its own local grade. |
+| Openings | Used the visible wall spans, door sill and eaves to project the glass back onto the City views. Mean intersection over union for the two door lights, three front sashes and two side window groups was 0.79 in 2023 and 0.86 in 2024. Both views informed the placement. |
+| Clearance | New details stay at least 2.65 ft from the City solid at 303 and 6.66 ft from its replacement model (629). The court meets drive 1671 and stops short of 301 (15881). Geometry retains the original solid and approach. |
+
+## The house on Inman Place
+
+### 5654 / 473-8 · [7 Inman Place](../walk.html?light=day#F_763181_2960180~row-5654)
+
+Checked December 30, 2026. [Address point 6990](../data/addresses.csv) puts the door on the small blue house across the yard from 352–354 Broadway. The [lot](https://gis.cambridgema.gov/blockmaps/Block_108.pdf) reads 354 Broadway. Keep row 5742 on that lot and nearby 5674 separate.
+
+The [City’s 2023 and 2024 views](https://experience.arcgis.com/experience/a787915721824e38bacf603ba05df035) show two different window patterns. On the southeast wall a short pair sits over the return of the deck. The northwest wall has three sashes toward the back and a long stretch of uninterrupted boards. Trees obscure both gable ends. The [2023 aerial](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Bluesky_2023/MapServer/export?bbox=763050,2960034,763286,2960270&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) and [2026 aerial](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=763050,2960034,763286,2960270&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) help locate the small flue on the west pitch. The large block in the 2010 ridge is missing in the newer views.
+
+The [illustration](../viewer/neighborhood-east-place.mjs) uses the original plan corners and the two roof pitches from the [2021 laser scan](https://www.fisheries.noaa.gov/inport/item/69417). The scan puts both decks about 4½ ft above Walk’s building base. The front steps face out. The longer flight turns along the rear wall. Each uses its own surveyed outline and local ground level. The individual treads, rails, placement of the gable openings, brickwork and colors are estimates. Three yard trees have shorter illustrated branches beside the walls and decks. The roots stay put.
+
+| Check | Result |
+| --- | --- |
+| Roof fit | Fitted both pitches to 676 building returns, reserving every third 3 ft square on a staggered grid and leaving out the ridge strip. Compared the roof triangles at all 359 reserved building returns at least 1.25 ft inside the footprint, including the ridge. |
+| Absolute height difference | Median 0.90 to 0.12 ft and 95th percentile 16.19 to 15.60 ft. All 60 remaining differences over 5 ft are below the roof. Of those, 58 are within 2.4 ft of a side wall. The largest difference is 25.11 ft. |
+| Side windows | The eight glass outlines projected onto the two long walls average 0.90 intersection over union with marks in 2023 and 0.87 in 2024. These comparisons use the same views that guided placement. They exclude the obscured gable ends. |
+
+Geometry keeps the original surveyed roof, chimney and tree shapes. The Illustrated changes apply only to this building and its three yard tree drawings.
+
+## The Antrim side of the Broadway lot
+
+### 5903 / 368-7 · [14 Antrim Street](../walk.html?light=day#F_763374_2960287~row-5903)
+
+Checked December 30, 2026. [Address point 35419](../data/addresses.csv) puts 14 Antrim on the rear dwelling on [lot 114-97](https://gis.cambridgema.gov/blockmaps/Block_114.pdf). The driveway serves a second house at 347–349 Broadway, row 5827. The two street photographs looking between 12 and 16 Antrim show a salmon gable farther away on Inman. Their sight lines miss this house.
+
+The [City’s comparison viewer](https://experience.arcgis.com/experience/a787915721824e38bacf603ba05df035) shows the change from blue siding and a small door hood in 2023 to a dark exterior with a pair of upstairs windows by the tree in 2024. Look down the drive, then turn toward the long edge of the roof. The steps run along one end of the wood deck. [Permit 235152](https://data.cambridgema.gov/resource/qu2z-8suj.json?$select=id,issue_date,full_address,status,isd_approved_description,location_of_deck,exterior_stairs,openings_or_doors,exterior_change&$where=id%3D%27235152%27) identifies the rear dwelling, a first-floor deck and exterior stairs. Its status alone cannot establish that construction is complete. Compare the [2023 aerial](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Bluesky_2023/MapServer/export?bbox=763258,2960206,763494,2960442&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) and [2026 roof](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=763258,2960206,763494,2960442&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image). The two old stacks have disappeared. The two large roof lights beside the gable belong to 12 Antrim.
+
+The [illustration](../viewer/neighborhood-east-antrim.mjs) follows the two slopes in the [2021 laser scan](https://www.fisheries.noaa.gov/inport/item/69417). Each long wall steps in from the roof edge by about 1.3 ft. The projecting end stops under its own shallow roof. The door, lower windows screened by the deck, rail pattern, flashings and finishes are estimates. The single light at the south end follows the older view. Only the illustrated reach of yard tree 54493 changes. The close wall toward number 12 has no added windows.
+
+| Check | Result |
+| --- | --- |
+| Roof fit | The two main slopes use 866 building returns. I reserved every third 3 ft square in a staggered grid, then compared points at least 1.25 ft inside the original ring. Of 410 reserved returns, 408 lie under both roof surfaces. |
+| Absolute height difference | Median 1.29 to 0.10 ft and 95th percentile 7.47 to 5.89 ft from the previous Illustrated roof to this one. Some returns fall well below the roof, including at the walls. The largest remaining difference is 26.36 ft. |
+| Window placement | The five upstairs sashes, single lower sash and low divided light on the drive side average 0.81 intersection over union against marks on a front-facing view of the 2024 City scene. I used the same view to adjust those outlines. The shadows and distortion limit precision. |
+
+The City supplies a footprint and height for this building without a matched model. Geometry retains that extrusion. Switching the drawings off restores Walk’s earlier estimated gable.
+
+## The cottage on Mason Street
+
+### 1169 / 307-1 · [4 Mason Street](../walk.html?light=day#F_757760_2962252~row-1169)
+
+Checked December 30, 2026. [Point 10586](../data/addresses.csv) places the entrance at the north gable of the small house on the [85 Brattle lot](https://gis.cambridgema.gov/blockmaps/Block_170.pdf). Across the driveway and the rear yard, 8210 and 8155 keep their own drawings. The northeast corner of the cottage sits about half a foot from 8245 at 12 Mason.
+
+The [Commission inventory](https://cdash.cambridgema.gov/s/cdash/item/192065) shows an off-center door, two shuttered windows and a straight flight to the street. The [City views from 2023 and 2024](https://experience.arcgis.com/experience/a787915721824e38bacf603ba05df035) still show the shutters and the long dormer. The [2023](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Bluesky_2023/MapServer/export?bbox=757674,2962163,757910,2962399&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) and [2026 aerials](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=757674,2962163,757910,2962399&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) help place the capped chimney.
+
+[The drawing](../viewer/neighborhood-east-mason.mjs) keeps all four surveyed corners. The two pitches meet a little out of square. Above the drive, the upper roof projects beyond the dormer windows. A narrow strip of the lower roof continues beneath it. The concealed rear and lower side openings, trim, stair, materials and planting are estimates. The number is a wayfinding cue.
+
+| Check | Result |
+| --- | --- |
+| Roof | Fitted the two slopes and dormer to 65, 133 and 79 [2021 laser returns](https://www.fisheries.noaa.gov/inport/item/69417). Kept one in three 3 ft grid squares out of the plane fit. For 150 building returns in those squares at least 1.25 ft inside the solid, median absolute error fell from 1.31 ft to 0.05 ft and the 95th percentile from 2.22 to 0.41 ft. Reviewing those points helped identify the overhang. Two low returns below 6 ft differ by over 14 ft from the top surface. |
+| Front | Mapped the gable and the bottom of the siding onto the lower right street photograph in the inventory. Projecting the door panel and both glass outlines back into the same view gave areas of overlap divided by union of 0.88, 0.98 and 0.96. These are checks against a fitting image. |
+| Approach | The path follows walk 3851. Five risers meet local grade. The opening at the turn of fence 17759 leaves both existing gaps at 12 Mason intact. The east wall stays bare. Shortening branches on one illustrated yard tree (47394) clears the rear gable at all three detail levels. Geometry retains the survey. |
+
+## The low roof behind 102–104 Inman Street
+
+### 778 / 374-49 · [102-R Inman Street](../walk.html?light=day#F_763913_2960806~row-778)
+
+Checked December 30, 2026. [City address point 30946](../data/addresses.csv) identifies 102-R on [lot 110-6](https://gis.cambridgema.gov/blockmaps/Block_110.pdf). The [2009 commission minutes, MC-3536](https://www.cambridgema.gov/~/media/files/historicalcommission/pdf/meetingminutes/midcambridge/2009/minutes_mc_20091005.pdf#page=2) distinguish the rear house from the garage and describe a proposal to connect them. The proposal alone does not establish the finished design. The street building (6605) and adjoining 102-2 (16555, point 30947) retain their own drawings.
+
+The [City’s 2023 and 2024 views](https://experience.arcgis.com/experience/a787915721824e38bacf603ba05df035) show two pairs of tall windows in a yellow wall. Round the corner and a broader opening sits between two sidelights. The [illustration](../viewer/neighborhood-east-inman-rear.mjs) uses two glazed doors there, with the sill set to the local ground. Shadows obscure the lower panels. The hardware, lamps, trim, low planting and end window are estimates. A mapped stair behind the house descends below grade in the [2021 scan](https://www.fisheries.noaa.gov/inport/item/69417). Walk does not cut into the terrain there.
+
+The [2021](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2021/MapServer/export?bbox=763830,2960665,764066,2960901&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image), [2023](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Bluesky_2023/MapServer/export?bbox=763830,2960665,764066,2960901&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) and [2026](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=763830,2960665,764066,2960901&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) aerials show three square roof lights. A fourth belongs to 102-2. On the rear side, two short overhangs drop faster than the main roof.
+
+| Check | Result |
+| --- | --- |
+| Roof | Fitted the main slope to 499 building returns and checked the narrower wing separately with 28. The roof falls about 0.08 ft per foot of run. Only the ten upper vertex heights change in the Illustrated copy. |
+| Height check | Reserved one in three 3 ft squares on a staggered grid. At 258 reserved building returns at least 1.25 ft inside the plan, median absolute difference from the roof triangles falls from 0.28 to 0.09 ft. The 95th percentile falls from 0.84 to 0.65 ft. These figures exclude the added skylight caps. |
+| Wall check | Registered the two visible wall spans at their eaves in both City views. Mean intersection over union of drawn glass with four marked window groups in 2023 and six in 2024 is 0.90. Both views guided placement. This comparison excludes the doors and partly hidden returns. |
+| Shared corner | The two City outlines touch for about 11.2 and 6.2 ft along adjoining walls. Both runs stay blank. New trim stops at least 0.91 ft from 102-2. The direct Illustrated link faces the court. Geometry retains the original roof and approach. |
+
+## The rear courtyard on Elm Street
+
+### 5753 / 456-14 · [139–141 Elm Street](../walk.html?light=day#F_764996_2960223~row-5753)
+
+Checked December 29, 2026. The parcel card says 137 Elm. [City points 31649 and 31650](../data/addresses.csv) place both 139 and 141 in the rear building on 86-19. Keep the front house at 135–137, row 5720, separate. The Historical Commission's [courtyard view](https://cdash.cambridgema.gov/s/cdash/item/92162) shows the number 141 under a bay of alternating plum and green shingles. The [wider view](https://cdash.cambridgema.gov/s/cdash/item/92163) places that entrance to the right of the front house. The catalog gives an acceptance date of September 1, 2024. The photographs are undated.
+
+The [proposed site plan on PDF page 30](https://www.cambridgema.gov/-/media/files/inspectionalservicesdepartment/bzadocuments/135137elmstbza108723documents2.pdf#page=30) shows an angled wall and parking below the upper rooms. The [drawing](../viewer/neighborhood-east-elm.mjs) opens that space only in Illustrated. The bay above 141 begins 0.70 ft higher than the ceiling over the parking space. The apron meets mapped parking 445 and 446. The plan guides the second entrance and rear stair location. The visible step count, exposed rear landing, hidden openings, interior light, finishes and hardware are estimates. Walk keeps its original collision boundary under the overhang.
+
+| Commission view | Image size | Median and largest corner error | Mean glass overlap |
+| --- | --- | --- | --- |
+| 92162 | 1125 × 1500 | 3.72 and 6.51 px | 0.91 |
+| 92163 | 1500 × 1125 | 2.17 and 7.98 px | 0.82 |
+
+For each view I fit the camera to 11 control points and projected the glass emitted by Walk back onto the image. The last column averages intersection divided by union for 13 visible windows on the entrance wall, projecting bay and parking wing. Both views look into the same court and both guided the fitting.
+
+The lower decks, upper roof and two light objects are visible in the [2021](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2021/MapServer/export?bbox=764860,2960107,765096,2960343&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image), [2023](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Bluesky_2023/MapServer/export?bbox=764860,2960107,765096,2960343&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) and [2026](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=764860,2960107,765096,2960343&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) aerials. The 2021 USGS scan puts the roof and decks about 30.24 ft and 21.23 ft above the Walk base. A small group of returns classified as vegetation coincides with the taller rooftop unit. The Commission photographs show its grille. The precise housings, rails and service lines are illustrative. One supplemental yard crown, 55894, has shorter branches toward the west deck while this drawing is active.
+
+I compared both roof surfaces at 244 building returns in a systematic spatial sample at least 1.25 ft inside the City outline. The median absolute difference fell from 0.97 to 0.07 ft and the 95th percentile from 7.94 to 1.33 ft. This comparison helped locate the deck edges. Returns near those edges can still land on the other level, with a maximum error of 9.72 ft.
+
+## The even side of Mildred Hamilton Place
+
+### 4579 / 630-11 · [2–18 Mildred Hamilton Place](../walk.html?light=day#F_761249_2957706~row-4579)
+
+Checked December 30, 2026. One building on 126-173 contains all nine even-numbered [address points](../data/addresses.csv), including 26076 at No. 8. The parcel carries a River Street address. The odd numbers across the parking court and the model at 4591 keep their existing drawings.
+
+The [City’s 2023 and 2024 views](https://experience.arcgis.com/experience/a787915721824e38bacf603ba05df035) show grouped windows, white casings, red doors under projecting bays and a shallow hood over one central entrance. The [Housing Authority view](https://cambridge-housing.org/locations/river-howard-homes/) shows the other side of the court and helps identify shared finishes. The [drawing](../viewer/neighborhood-east-hamilton.mjs) includes the smaller garden roofs, four pale dividers on the surveyed fence lines and a low utility wing. The arrangement of the screened doors, exact partition heights, hidden windows and fittings are estimates. No apartment layout is inferred.
+
+| Check | Result |
+| --- | --- |
+| Roof | Fit the stepped ridges and eaves to [2021 laser returns](https://www.fisheries.noaa.gov/inport/item/69417). With one in three 3 ft squares held back on a staggered grid, 2,094 reserved building returns lie at least 1.25 ft inside the plan. Median absolute difference from the roof triangles fell from 2.50 to 0.05 ft. The 95th percentile fell from 4.15 to 0.18 ft. This includes large misses near vertical steps, up to 24.08 ft. |
+| Glazing | Projected five groups at the south end and four near the middle back onto both years of the City views. The 18 comparisons average 0.918 intersection over union. These same views guided placement. This checks nine of the 71 groups. |
+| Parking court | The connecting walk follows the edge of parking areas 1136 and 1138. The [2023](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Bluesky_2023/MapServer/export?bbox=761157,2957605,761393,2957841&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) and [2026](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=761157,2957605,761393,2957841&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) aerials also guide the garden paving and the small caps on the east pitches. |
+| Room to fit | The new details clear both versions of 4591 by at least 20 ft. Three generated tree crowns reach less far toward the walls. Each keeps its original position and height. The mapped hedge stays in place. |
+
+Geometry keeps the original roof, tree shapes and fence runs. The automatic house treatment remains available when districts or terrain are off. Only one façade draws at a time.
+
+## Brickworks garden and glass block
+
+### 2811 / 59-49 · [312 Rindge Avenue](../walk.html?light=day#F_754230_2968134~row-2811)
+
+Checked December 30, 2026. [Address point 31334](../data/addresses.csv) identifies the low brick building between 310 and 314. All three units at 312 share this footprint on lot 268A-40. The parcel label is 324 Rindge. The roll and block map are linked under 310 below.
+
+The [view from the drive](https://www.ddglistings.com/312-rindge-avenue) shows four slim posts, a square 312 plaque, a white door with two lights and greenish glass blocks in four columns and nine rows on each side. The [garden view](https://www.donaldsonrg.com/312rindgeave1) shows the lower roofs, white doors, a sash and downpipes beside the paths. Neither listing dates its photograph. The [City views](https://experience.arcgis.com/experience/a787915721824e38bacf603ba05df035) and [2021](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2021/MapServer/export?bbox=754186,2968134,754422,2968370&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) and [2026 aerials](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=754186,2968134,754422,2968370&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) help place the long wings and chimney. [The illustration](../viewer/neighborhood-east-brickworks.mjs) estimates the hidden windows, lower chimney profile, door panels, plantings, colors and trim depths.
+
+| Check | Result |
+| --- | --- |
+| Openings | Projecting the drawn glass back onto the two fitting views gives a mean intersection over union of 0.91 over the two lights, both glass-block panels and one garden sash. This checks those five rectangles only. The largest anchor misses are about 64 px in the 2,048 px drive view and 24 px in the 1,448 px garden view. |
+| Entrance | 52 [2021 laser returns](https://www.fisheries.noaa.gov/inport/item/69417) inform the fall of the canopy from 9.62 to 8.66 ft above the Walk base. Four posts meet the landing. Three separate approaches join walk 1357. |
+| Roof | Withholding one in three 3 ft squares and checking 1,132 building returns at least 1.25 ft inside the outline, the median absolute miss falls from 0.39 to 0.32 ft and the 95th percentile from 0.89 to 0.84 ft. The largest miss rises from 7.00 to 7.26 ft. |
+| Shared corner | The garden return follows the exposed edges of two overlapping City walls. All triangles against the 1.71 ft diagonal joint with 314 stay fixed. New trim clears 314 by at least 3.49 ft and 310 by 7.73 ft. |
+| Planting | Four estimated crowns reach less far toward the walls and two start higher over the rear roof. All retain their roots, heights and seeds. Checked against the roof, chimney and porch at all three detail levels. |
+
+## The north gable on the Brickworks drive
+
+### 2823 / 59-32 · [310 Rindge Avenue](../walk.html?light=day#F_754230_2968134~row-2823)
+
+Checked December 30, 2026. [Address point 31333](../data/addresses.csv) is just outside the north gable of this detached building. The parcel label says 324 Rindge. The [2027 assessment roll](https://data.cambridgema.gov/resource/eey2-rv59.json?$select=pid,address,unit,exterior_numstories,exterior_floorlocation,condition_yearbuilt&$where=gisid%3D%27268A-40%27%20AND%20yearofassessment%3D2027&$order=unit&$limit=180) distinguishes 310/1 from the three units at 312. [Block 268A](https://gis.cambridgema.gov/blockmaps/Block_268A.pdf) includes lot 40 and the sliver on 47.
+
+The [City’s 2023 and 2024 views](https://experience.arcgis.com/experience/a787915721824e38bacf603ba05df035) show red brick, three groups of four windows on the drive, a pair beside a cabinet on the south wall and a shallow entrance canopy. The [2021](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2021/MapServer/export?bbox=754134,2968211,754370,2968447&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) and [2026 aerials](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=754134,2968211,754370,2968447&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) show the chimney and its shadow. [The drawing](../viewer/neighborhood-east-rindge.mjs) estimates the door, east windows behind the trees, finishes and small fittings. The number helps locate the entrance.
+
+| Check | Result |
+| --- | --- |
+| Roof | Fitted east and west slopes to 466 and 629 [2021 laser returns](https://www.fisheries.noaa.gov/inport/item/69417), setting aside one in three 3 ft grid squares. At 508 building returns in those squares at least 1.25 ft inside the footprint, median absolute error fell from 0.66 to 0.05 ft and the 95th percentile from 1.26 to 0.25 ft. Eighteen low points near the west wall remain in those figures. The largest miss is 10.29 ft. |
+| West wall | Anchored each view to the eave and both wall ends. Projected the three actual glass rectangles and mullions back onto each view. The six rectangles had a mean overlap divided by union of 0.95 with the marked windows. Both views informed the drawing. |
+| Entrance | The hood falls from 9.54 to 8.87 ft above the Walk base. Both posts meet existing walk 1357. The nearest new trim is over 7.6 ft from the next City wall. |
+| Canopy | Two generated trees crossed the wall. The scan shows foliage high above the roof. The drawing raises their lowest branches and shortens one southwest reach, keeping both roots and heights. The roof, door hood and stack clear all three levels of branch and leaf detail. |
+
+## Broadway and Perry Street
+
+Checked December 29, 2026. The Cambridge Historical Commission lists September 5, 2019 as the acceptance date for the Broadway views. The catalog records do not give the dates of photography.
+
+### 5452 / 488-1 · [334 Broadway](../walk.html?light=day#F_763645_2959920~row-5452)
+
+The parcel label is 332 Broadway. [Address point](../data/addresses.csv) 6721 identifies the entrance tower at 334 on 108-32. The [overlap table](../data/building-parcel-overlaps.csv) places 0.36% of this footprint on 108-79. The [Historical Commission inventory](https://cdash.cambridgema.gov/s/cdash/item/10517) identifies the mansard, side entrance and gabled dormer. In the [joint photograph](https://cdash.cambridgema.gov/s/cdash/item/10532), look for the house on the right. The two narrow arched windows belong behind the edge of the gable. The [drawing](../viewer/neighborhood-east-mansard.mjs) sets the wall back 2.19 ft beneath that lip and fits the two polygonal bays separately below their eaves.
+
+The [side view](https://cdash.cambridgema.gov/s/cdash/item/10530) and [rear view](https://cdash.cambridgema.gov/s/cdash/item/10528) show the courtyard entrance, additional paired windows and roof terrace. Compare the [City aerial for 2026](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=763495,2959858,763731,2960094&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) for the extent of the flat roof. The curbside walk lines up with the gap between fences 1651 and 1652. Only the short right section gets a new illustrated railing. The colors, small brackets, arch moldings, railing profile, stair count, rear glazing and terrace details are estimates.
+
+I used three perspectives to check the same eight front openings. The fitted camera allows for a cropped photograph. Control errors below measure the projected building corners in pixels. The final column compares the rectangular part of Walk’s glass to the visible sash outlines. These are checks on the fitting views. They exclude the curved infill above the attic lights.
+
+| Historical Commission view | Image in pixels | Controls | Median / largest error | Mean intersection over union |
+| --- | ---: | ---: | ---: | ---: |
+| [Both houses](https://cdash.cambridgema.gov/s/cdash/item/10532) | 1500 × 1161 | 18 | 7.4 / 18.0 | 0.802 |
+| [Left oblique](https://cdash.cambridgema.gov/s/cdash/item/10526) | 1500 × 1081 | 24 | 14.4 / 27.1 | 0.895 |
+| [Right oblique](https://cdash.cambridgema.gov/s/cdash/item/10525) | 1068 × 1500 | 19 | 9.7 / 20.5 | 0.763 |
+
+### 4405 / 660-24 · [11 Perry Street, rear dwelling](../walk.html?light=day#F_762554_2957232~row-4405)
+
+Point 1661 belongs to 660-29 at the street. The [April 2023 survey](https://www.cambridgema.gov/-/media/files/inspectionalservicesdepartment/bzadocuments/11perrystbza223906documents1.pdf#page=22) shows a separate 964 sq ft barn at the back of 103-70, sharing the driveway. Its City footprint extends 1.29% onto 103-97. [A-101](https://www.cambridgema.gov/-/media/files/inspectionalservicesdepartment/bzadocuments/11perrystbza223906documents1.pdf#page=8) gives wall lengths of 47 ft 11 in and 20 ft 5½ in. [A-201](https://www.cambridgema.gov/-/media/files/inspectionalservicesdepartment/bzadocuments/11perrystbza223906documents1.pdf#page=15) shows the grouped upper windows and garage facing the court. The [January 2025 hearing](https://www.cambridgema.gov/~/media/files/inspectionalservicesdepartment/bza/2025transcripts/01925.pdf#page=78), pp. 78–83, confirms that the conversion was underway and records the vote on the window change. The [drawing](../viewer/neighborhood-east-perry.mjs) uses the lower elevation on [SK-05](https://www.cambridgema.gov/inspection/Calendar/-/media/036ECC89E04D4C1CA759C50E44A109F5.ashx#page=5). One upper opening moves to the lower right beside the utility unit.
+
+Compare the City aerials from [2021](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2021/MapServer/export?bbox=762467,2957150,762703,2957386&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image), [2023](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Bluesky_2023/MapServer/export?bbox=762467,2957150,762703,2957386&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image) and [2026](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=762467,2957150,762703,2957386&bboxSR=2249&imageSR=2249&size=1180,1180&format=jpg&f=image). The last shows the two shed dormers and three interruptions in the solar array. The skyline follows the two long slopes measured in 2021, with a fall of about 0.62 ft along the ridge. The window layout follows the plans. The photos and scan cannot confirm every proposed feature. The 23 panel divisions, skylight frames, door panels, equipment details, colors and connection from the garage apron to drive 444 are estimates.
+
+### Checks on these two buildings
+
+The [2021 laser scan](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json) predates the Perry conversion. I reserved one in three 3 ft grid cells, then compared class 6 returns at least 1.25 ft inside the original roof outline against the uppermost roof triangle at each point. The figures compare absolute height differences only where both roofs cover the point. Large differences remain near edges and on lower returns. The Perry comparison cannot validate the newer dormers.
+
+| Building | Shared points | Median in feet, City → illustration | 95th percentile in feet | Outside the common roof area |
+| --- | ---: | ---: | ---: | ---: |
+| 334 Broadway | 715 | 0.41 → 0.41 | 5.46 → 5.46 | 0 |
+| 11 Perry, rear | 530 | 2.26 → 0.16 | 2.77 → 2.52 | 3 |
+
+The [local checks](../viewer/neighborhood-east.test.mjs) cover the two original meshes, inserted seams, wall backing for 101 panes, the roof pitches, the approach and the direct views. The [five illustrated yard crowns](../viewer/neighborhood-east-crowns.mjs) clear the roofs at all three detail levels. Street trees, inventory, collision shapes, City Geometry, 330–332 and 336 Broadway, and both neighboring Perry models stay in place.
+
+## Fairmont and Franklin
+
+### 4317 / 682-9 · [25-A Fairmont Street](../walk.html?light=day#F_761481_2957059~row-4317)
+
+[City address point](../data/addresses.csv) 5501 identifies the rear house on 104-126. Point 5500 and the [street photograph](https://www.cambridgema.gov/Assess/PropertyDatabase/Photos/00/05/64/62.jpg) belong to 682-15. The undated [assessor view with 25A over the glass](https://www.cambridgema.gov/Assess/PropertyDatabase/Photos/00/05/64/63.jpg) shows three white sashes, a much narrower return, blue trim, the small bell and a pair of lights in the dormer. The mapped steps turn toward the porch door. A second stair runs along the back wall.
+
+The [illustration](../viewer/neighborhood-east-fairmont.mjs) splits the single 2010 attic extrusion into two shed dormers, about 9.2 and 18.9 feet wide. The [2021 scan](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json) puts the ridge 33.46 ft above the Walk base. Compare the [2021](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2021/MapServer/export?bbox=761399,2956982,761617,2957200&bboxSR=2249&imageSR=2249&size=1090,1090&format=jpg&f=image), [2023](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Bluesky_2023/MapServer/export?bbox=761399,2956982,761617,2957200&bboxSR=2249&imageSR=2249&size=1090,1090&format=jpg&f=image) and [2026](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=761399,2956982,761617,2957200&bboxSR=2249&imageSR=2249&size=1090,1090&format=jpg&f=image) City views for the two steep solar banks, the shallow one above the front dormer and the bend in the stepping stones. The 19 panel divisions, stones along the mapped drive, blind sides of the stairs, cellar hatch, door details and hidden windows are estimates.
+
+At a 1,600 px long edge, ten roof controls missed by a median of 10.4 px and a maximum of 23.9 px. Projecting Walk’s glass onto 21 visible openings in the same photograph gave a mean intersection over union of 0.866. The far attic opening was the weakest at 0.595. These figures describe the fitting view only.
+
+### 4878 / 594-2 · [340 Franklin Street](../walk.html?light=day#F_762207_2958532~row-4878)
+
+On 124-48, point 32306 identifies the gable beside the driveway. Point 561 identifies 332 Franklin, the brick building with a separate model. The [Historical Commission inventory](https://cdash.cambridgema.gov/s/cdash/item/96220) shows the side porch, tall lower sash and attic window. The photograph is tiny. Nine controls fit within four pixels at the scan’s native size, enough to check the arrangement. The older description gives six-over-six sash and boxed-in sidelights. The right edge of the upper [May 2019 photograph of 332](https://cdash.cambridgema.gov/s/cdash/item/96218) shows pale blue siding, white corner boards and porch trim. The drawing omits two older chimney stacks that I could not confirm in later views.
+
+The [Franklin drawing](../viewer/neighborhood-east-franklin.mjs) opens the long porch and returns it around the back. On the opposite wall the stair splits between landings at 3.68, 5.52 and 14.61 ft above the Walk base. The narrow kitchen porch has its own steps. Compare the three roof lights and the darker rear roof in [2021](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2021/MapServer/export?bbox=762057,2958452,762275,2958670&bboxSR=2249&imageSR=2249&size=1090,1090&format=jpg&f=image), [2023](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Bluesky_2023/MapServer/export?bbox=762057,2958452,762275,2958670&bboxSR=2249&imageSR=2249&size=1090,1090&format=jpg&f=image) and [2026](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=762057,2958452,762275,2958670&bboxSR=2249&imageSR=2249&size=1090,1090&format=jpg&f=image). The scan puts a second line of returns near 29 ft around three edges of the pale area behind the gable. The railing there is an interpretation. Current sash divisions, doors, rail profiles, back windows, roof fittings and colors are estimates.
+
+### Checks on both houses
+
+| Building | Shared laser points | Median roof error in feet, City → illustration | 95th percentile in feet | Outside the common roof area |
+| --- | ---: | ---: | ---: | ---: |
+| 25-A Fairmont | 323 | 4.18 → 0.12 | 11.99 → 7.31 | 3 |
+| 340 Franklin | 699 | 0.46 → 0.08 | 9.11 → 9.70 | 44 |
+
+One of every three 3 ft grid cells was reserved for these checks. They compare 2021 class 6 returns at least 1.25 ft inside the original roof outlines with a roof triangle in both versions. Large differences remain at dormer edges, open stairs, eaves and rooftop equipment. The check uses the shell alone and excludes separately drawn porch roofs, rails and equipment. Franklin’s 95th percentile increased.
+
+The [local tests](../viewer/neighborhood-east.test.mjs) check both source meshes, wall backing, roof angles, cameras, and the five nearby [yard crowns](../viewer/neighborhood-east-crowns.mjs). Only the illustrated branches change. The two nearer detail levels clear the walls and kitchen porch. The coarser leaf shapes at distance can still cross the Fairmont gable. Ground records, collisions and Geometry retain the surveyed outlines.
+
+## Auburn Court
+
+On the December 23 snapshot the same primary parcel, 92-130, gives all three buildings the display address 80 Auburn Pk. Its photograph shows another building. [City address points](../data/addresses.csv) 32920, 604 and the pair 602 and 13391 distinguish the four entrances below. The [overlap table](../data/building-parcel-overlaps.csv) puts 10.305% of 665-9 on 92-122, with the other two solids entirely on 92-130. The separate models and other buildings on those lots keep their existing drawings.
+
+### 4256 / 665-18 · [3 Brookline Place](../walk.html?light=day#F_763428_2957045~row-4256)
+
+The [2016 zoning testimony, p. 50](https://www.cambridgema.gov/~/media/files/inspectionalservicesdepartment/bza/bza22516.pdf#page=50) describes a four-story infill building with eight apartments and two corners trimmed for courtyard light. The [2019 project sheet, p. 8](https://builtenvironmentplus.org/wp-content/uploads/2026/02/Green_Building_of_the_Year_Showboard_Package_2019_compressed_compressed.pdf#page=8) shows the completed front, transparent stair tower, two-story passage and two banks of solar hot-water collectors. Walk draws four glazed landings, the recessed entrance and its canopy, two planted strips and the high opening under the projecting rooms. The passage is drawn about 9 ft wide and 19 ft tall. The inner stair, passage depth, colors, courtyard openings, shrubs and service details are estimates.
+
+The 2018 City model fills the collector slopes down to the roof. The illustration retains all eight upper corners and lifts the undersides. The division into five and three absorbers, yellow guards and supports follow the project views. Compare the [2021](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2021/MapServer/export?bbox=763288,2956809,763502,2957023&bboxSR=2249&imageSR=2249&size=968,968&format=jpg&f=image), [2023](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Bluesky_2023/MapServer/export?bbox=763288,2956809,763502,2957023&bboxSR=2249&imageSR=2249&size=968,968&format=jpg&f=image) and [2026 roof views](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=763288,2956809,763502,2957023&bboxSR=2249&imageSR=2249&size=968,968&format=jpg&f=image). The older 665-12 already occupies the last 3.2 ft behind one end of the bay. The new jamb and soffit stop short of it. Looking through the opening can select that neighboring building.
+
+### 4299 / 665-9 · [41 Pilgrim Street](../walk.html?light=day#F_763428_2957045~row-4299)
+
+The oblique view in [Architectural Record, July 1997, pp. 112–113](https://www.usmodernist.org/AR/AR-1997-07.pdf#page=83) places the number 41 on the right-hand entrance post. The two front stories have paired and single windows with blue sash. The top story sits back with four red-framed lights. The open white balconies above the steps belong to this building. The larger building farther along the street is separate. Current paint, the treads, rear openings and fine rail details are estimates.
+
+The two deck recesses, including the one on the courtyard, use the mapped deck lines. The illustration sets the front 1.82 ft back from the 2010 model and places the lower and upper roof surfaces at 23.39 and 31.69 ft above the seated base. The dark divisions on the L-shaped upper roof approximate 40 modules from the [2026 aerial](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=763391,2956946,763605,2957160&bboxSR=2249&imageSR=2249&size=968,968&format=jpg&f=image).
+
+### 4290 / 665-10 · [46–48 Pilgrim Street](../walk.html?light=day#F_763428_2957045~row-4290)
+
+The City places 46 and 48 under two different balcony stacks. A third opens to the court. The individual deck outlines, fence 15153 and laser returns put the front 1.68 ft closer to the street than the 2018 mesh and the courtyard wall 3.11 ft closer. The upper surface reaches 30.83 ft. The rear connector keeps its survey shape. Compare [2023](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Bluesky_2023/MapServer/export?bbox=763264,2956926,763478,2957140&bboxSR=2249&imageSR=2249&size=968,968&format=jpg&f=image) with [2026](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=763264,2956926,763478,2957140&bboxSR=2249&imageSR=2249&size=968,968&format=jpg&f=image). The roof drawing estimates 82 panel divisions. I could not verify a matching street photograph. The window layout, doors, siding, railings and colors are interpretations of the surrounding complex.
+
+### Checks and limits
+
+- The two photographs guide only the walls they show. At a 1,600 px long edge the median and largest control errors were 16 and 24 px for 11 marks at 3 Brookline, 18 and 34 px for nine marks in the Pilgrim photograph. The latter uses the next building for five of the marks. Projecting the drawn panes back onto the same views gave edge ranks of 0.885 and 0.813 over 29 and 13 panes. These are in-sample alignment checks. No source photographs are bundled.
+- Compare the two Pilgrim roof fits with the [2021 USGS scan](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json). In one of every three 3 ft grid cells reserved for checking, the median absolute vertical difference fell from 0.60 to 0.23 ft at 41 and from 1.09 to 0.13 ft at 46–48. Only class 6 returns 1.25 ft inside the original outlines with a roof triangle in both versions counted, 1,374 and 1,951 points respectively. This omits 34 and 146 near changed edges. Large residuals remain near steps in height and roof equipment.
+- The near illustration opens the five balcony stacks on copies of these exact City meshes. Ten nearby street trees have limited branch spread toward the illustrated walls, decks or passage. Their inventory, trunks, total heights and growth seeds are unchanged. The two closer levels check wood and foliage against the roof plans and decks. At a distance Walk uses broader leaf shapes that can overlap a wall. Geometry, collision, parcel links and the survey files retain the original outlines.
+
 ## Windsor Street
 
 ### 5754 / 459-11 · [376–378 Windsor Street](../walk.html?light=day#F_765888_2960224~row-5754)

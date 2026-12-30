@@ -17,6 +17,10 @@ from shapely.geometry import Polygon
 def raster(P, colors, cam=None, view=None, size=(1600, 1200), light=(-0.5, 0.45, 0.8), depth=False):
     """P: parts [(name, material, source, vertices, faces)]. cam: solved photo camera. view: (eye, target, zoom).
     With depth, also returns for each pixel its distance, the number of the part it shows, and which way that surface faces."""
+    if cam and len(cam["cam"]) > 7 and float(cam["cam"][7]) != 0.0:
+        from render import raster as fast_raster
+
+        return fast_raster(P, colors, cam, view, size, light, depth)
     W, H = size
     Zb = np.full((H, W), np.inf)
     part, face = np.full((H, W), -1), np.zeros((H, W, 3))
@@ -112,6 +116,20 @@ def city_mesh(d):  # the shape shown in Walk today
     return [("walls", "wall", "", v, t2[up <= 0.1]), ("roof", "roof", "", v, t2[up > 0.1])]
 
 
+def comparison(rows):
+    """One row per camera. Keep each view at its own scale in three aligned columns."""
+    width = max(ph.shape[1] for ph, _, _ in rows)
+    height = sum(ph.shape[0] for ph, _, _ in rows)
+    sheet = np.full((height, width * 3, 3), 255, np.uint8)
+    y = 0
+    for row in rows:
+        h, w = row[0].shape[:2]
+        for i, image in enumerate(row):
+            sheet[y:y + h, i * width:i * width + w] = image
+        y += h
+    return sheet
+
+
 def main(d, zoom=None):
     d = Path(d)
     K = pickle.load(open(d / "parts.pkl", "rb"))
@@ -137,13 +155,13 @@ def main(d, zoom=None):
         g = [p for p in P if p[1] == "ground"]
         q = {k: ex.submit(raster, old + g, col, None, v, (1400, 1000)) for k, v in V.items()} if old else {}
         rows = [
-            np.hstack([ph, edges(ph, im), im])
+            (ph, edges(ph, im), im)
             for k, r in a.items()
             for ph, im in [(cv2.imread(str(d / f"{k}.png")), r.result())]
         ]
         if rows:
             cv2.imwrite(
-                str(d / "compare.png"), cv2.resize(np.vstack(rows), None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+                str(d / "compare.png"), cv2.resize(comparison(rows), None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
             )
         N = [r.result() for r in n.values()]
         cv2.imwrite(str(d / "views.png"), np.vstack([np.hstack(N[:2]), np.hstack(N[2:])]))

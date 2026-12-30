@@ -52,13 +52,23 @@ With an AI assistant, ask for "a model of 55 Fayerweather St" and point it to [W
 | Pass, or the reasons a person or stronger model should look | `gate.py` | no |
 | Offline viewer and shareable record | `pack.py` | no |
 
-`batch.py` runs these for many buildings. `section.py`, `crop.py` and `probe.py` answer one question at a time: a slice through the laser, a zoomed photo with a pixel grid, and a pixel turned into feet.
+`model.py` runs these steps in one process through `render.py`, which vectorizes `look.raster`, `check.top` and `solve.project`, caches rendered views across steps, and caches `solve.camera` solutions in `work/<row>/cameras.json` with bit-identical output. `rebuild.py` regenerates GLB files directly from saved records created with `model.py save --with-build` (no photo, lidar file or work folder needed) and stops if the bounding box or material areas drift.
+
+`batch.py` runs these for many buildings. Additional single-question helpers all take a work folder `building-models/work/<row>`:
+
+- `section.py`, `crop.py`, `probe.py`: quick laser slice, gridded photo crop, and single-pixel back-projection.
+- `laser.py`: `box` (planes, levels and wall lines in a box or around a named part), `draw` (`laser.png` plan/front/side plot), and `score` (per-surface lidar report).
+- `low_roofs.py`: finds flat patches among non-building lidar classes (porch, bay and ell roofs often mislabeled as vegetation).
+- `photo.py`: `zoom` (up to six regions or named parts with model edges), `feet`, `wall` (projecting an opening onto any wall, including angled faces), `pixel`, and `marks` (leave-one-out camera refit).
+- `part.py`: inspects and edits `DIR/reading.json` (`list`, `show`, `set`, `add`, `drop`, `put`, `cut`).
+- `backs.py`: sanity-checks unphotographed walls, rear doors, decks, railings, steps and neighbor overlaps.
+- `review.py`: builds a combined `review.png` contact sheet and prints a one-page summary.
 
 ## How the geometry is decided
 
 - **Walls and roofs** come from the footprint and laser. Each wing gets the simplest of six roof shapes that fits.
-- **The camera** comes from roof corners marked in the photo. If they do not fit, the solver tries the neighboring corner names.
-- **Windows** are measured from their pixels on the wall that is really there. One that misses its wall is left out and listed.
+- **The camera** starts from roof corners marked in the photo (with automatic neighbor-corner renaming when they disagree), using class-2 lidar points in the street corridor as the default ground prior. `solve.py` then refines the pose (and optional bounded radial distortion `k1`, stored as an 8th entry `cam[7]`) at full photo resolution against oriented photo gradients on visible 3D wireframe edges of the coarse building shell, keeping the refinement only when it improves the outline-plus-wireframe objective. Set `ALIGN_MODE=baseline` to disable these alignment stages and run the plain pinhole solver.
+- **Windows** are measured from their pixels on the wall that is really there, then locally snapped onto oriented photo gradients with coherence, polarity, continuation (pole/clapboard), shutter, railing and overlap guards. One that misses its wall is left out and listed. Snapped pixel boxes are saved in `solved.json` (`snapped_px`) without mutating `spec.json`, and `gate.py` scores them using the same `rank` and 0.60 threshold (falling back to projected 3D perspective sides at 0.65 when a tilted photo or steep wall fails upright boxes).
 - **Walls no photo shows** get plain windows, always marked as guesses.
 
 `gate.py` flags readings for review when the corners, outline or openings miss the photo, or the median roof error exceeds half a foot. These are screening rules. The roof must also cover at least 90% of sampled lidar returns so a small well-fitted part cannot pass for a whole roof. This coverage threshold is a project choice. Review `compare.png` for omissions such as a missing dormer even if the gate passes.
@@ -83,6 +93,20 @@ To propose another collection, add an entry with its web address, a credit and a
 
 Buildings and scripts change separately. Buildings can be submitted singly or in small batches. Leave script and instruction changes to their own pull request.
 
+### Screen prepared models for close views
+
+Choose individual rows after checking current drawings, parcel overlaps, pending work and the source photos. The optional command below needs the saved specs, corresponding shapes in Walk and trusted local work folders prepared with the same sources. The usual viewer libraries are needed on the first build. To try it, replace the example rows with your prepared ones.
+
+```sh
+python building-models/close_review.py 6732 6741 --resume
+```
+
+The command runs one rebuild at a time using `model.py rebuild --reuse`, then makes the review sheet, runs the rear-wall checks and estimates the packed size in memory. It refreshes generated files inside each work folder. It stops for different local readings, credits, frames or photos. Keep the folders private. A first build can download the two pinned viewer libraries. There are no City page or photo requests.
+
+Each line of JSON identifies a row and returns `inspect`, `hold` or `error`. The command exits with a nonzero status if any row needs attention. Compare the saved and current camera errors in pixels in `camera_px`. The measured counts include only placed, visible photo boxes. Pane counts include repetitions and estimates. The timing and gzip figures describe a local run. Full diagnostics and the private checkpoint are in `work/<row>/close-review.log` and `close-review.json`. Resume rechecks the photos and requires matching inputs, scripts and review files. Omit `--resume` to retest after changing your environment.
+
+An `inspect` row still needs [the visual checks](WORKFLOW.md), especially unmatched windows, secondary photos, basement lights, rear access and guesses on visible walls. Compare the actual Walk drawing before and after, including neighbors, step heights, fences, phone views, selection and Geometry. No command here adds a building to Walk or reserves a row.
+
 ### How each one was made
 
 ```json
@@ -106,7 +130,7 @@ Photos, laser points and built models stay in `work/`, which Git ignores. The as
 - Owner names and mailing addresses are never requested from the open data table or saved from the page.
 - Every part of a model says where it came from: `laser`, `photo`, `record`, `reported` or `guess`. Walls nobody has seen are guesses, and the viewer's **Show sources** button colors them.
 
-The project check runs `python3 building-models/test_records.py` without additional packages. Run the modeling tests separately with `.venv/bin/python building-models/test_kit.py`.
+The project check runs `python3 building-models/test_records.py` without additional packages. Run the modeling tests separately with `.venv/bin/python building-models/test_kit.py` and `.venv/bin/python building-models/test_render.py`.
 
 ## Show the models in Walk
 
@@ -121,7 +145,10 @@ node viewer/coverage.cjs
 ```
 
 - Illustrated Street, Rooftops, the street scenes and the race add finishes like those on neighboring buildings. The [postcards](../postcards/index.html) use the shapes with their own palette. **Geometry** keeps the City mesh or the original footprint fallback, including when switching back from Illustrated.
-- Houses whose windows, doors and porches were measured from photos can be shown as modeled. With the work folder in place, run `python building-models/walk_details.py ROW` after `walk.py`, then rebuild the pages. Within about 450 ft Walk then draws the finished model from `walk/house-details/` instead of its own openings. Beyond that, and if the file cannot be loaded, it uses the plain shape. A model without glass is packed the same way, so walls the photo shows blank stay blank up close. Each file is about 400 KB, so choose houses worth it. If the saved model changes, the tests ask for the file to be packed again.
+- Houses whose windows, doors and porches were measured from photos can be shown as modeled. With the work folder in place, run `python building-models/walk_details.py ROW` after `walk.py`, then rebuild the pages. Within about 450 ft Walk then draws the finished model from `walk/house-details/` instead of its own openings. Beyond that, and if the file cannot be loaded, it uses the plain shape. A model without glass is packed the same way, so walls the photo shows blank stay blank up close. Check the reported size and inspect the finished house in Walk. If the saved model changes, the tests ask for the file to be packed again.
+  - For a new detail with at most 65,536 vertices, `python building-models/walk_details.py --compact ROW` can reduce both download size and memory use. The optional `delta16` layout keeps the same precision, face order and glass. Run `python building-models/walk_details.py --check` to check both layouts offline.
+  - Use `--fit-grid` with `close_review.py` to preview a model on the 1/200 ft display grid. If rounding collapses or reverses a triangle, the packer can try a different corner of the same grid cell. It moves each shared point together. A railing whose original solid matches the saved parts can use its separate bars. Unresolved faces stop the preview for review. Inspect the close view, then use the same option when packing, for example `python building-models/walk_details.py --fit-grid --compact ROW`. It does not change the source model or the glass measurements.
+  - An ordinary refresh keeps the existing layout and grid setting. Switching layouts changes the file hash. Check any version-specific stairs, finishes and entry paths against the actual drawing before changing a published file.
 - The City's shapes stay in `walk/tiles`. The heights and dates in Walk's building panel are still the City's, and the panel links to the saved record in Illustrated. It calls out a median roof discrepancy over 0.5 ft. Also inspect individual roof planes where they meet low walls. A small bad section may barely change the median, as at [35 Follen and 7 Foch](https://github.com/burhanazeem/open-cambridge/pull/179).
 - Walk adds its own windows, doors and front steps. Unless a house is packed by `walk_details.py`, the model's own openings and porches are left out. An upper floor standing on porch posts is carried down to the ground, so it does not float and the front door has a wall. Walls that stand on a separately modeled foundation are packed down to the ground too, because Walk leaves a wall blank if it starts more than 4 ft up.
 - Walls of brick, wood, metal and so on keep their own finish and color, up close and in the distance. Only the skyline past the loaded blocks, and the postcards, still show one color for the whole building. The part with the most volume is the main finish and decides the style of windows and trim. Another finish is kept when it covers at least 3% of the wall area. Smaller parts, trim, foundations and dormers without a wall material of their own take the finish of the walls they are built into. A dormer that names a wall material keeps it. A custom color name such as `red` says nothing about the material, so it is drawn in the main one. Use `wood` or `brick` in the spec when the material matters. `paint` over the full height of a part on every side counts as its color. Bands and single painted walls are left out.

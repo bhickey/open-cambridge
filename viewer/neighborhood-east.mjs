@@ -1,5 +1,7 @@
 // Illustrations on East Cambridge walls not already owned by a study.
 // See walk/NEIGHBORHOOD-EAST.md for sources, row identity and limitations.
+import { auburn, drawAuburn } from "./neighborhood-east-auburn.mjs";
+import { pilgrim, drawPilgrim } from "./neighborhood-east-pilgrim.mjs";
 import { maple, mobility } from "./neighborhood-east-hub.mjs";
 
 import { binney, drawBinney } from "./neighborhood-east-binney.mjs";
@@ -28,10 +30,36 @@ import { highway, drawHighway } from "./neighborhood-east-highway.mjs";
 import { sciarappa, drawSciarappa } from "./neighborhood-east-sciarappa.mjs";
 import { civic, drawCivic } from "./neighborhood-east-civic.mjs";
 import { sixth, drawSixth } from "./neighborhood-east-sixth.mjs";
+import { mason, drawMason } from "./neighborhood-east-mason.mjs";
+import { rear, drawRear } from "./neighborhood-east-inman-rear.mjs";
 import { inman, drawInman } from "./neighborhood-east-inman.mjs";
 import { windsor, drawWindsor } from "./neighborhood-east-windsor.mjs";
+import { hamilton, drawHamilton } from "./neighborhood-east-hamilton.mjs";
+import { brickworks, drawBrickworks } from "./neighborhood-east-brickworks.mjs";
+import { fairmont, drawFairmont } from "./neighborhood-east-fairmont.mjs";
+import { franklin, drawFranklin } from "./neighborhood-east-franklin.mjs";
+import { mansard, drawMansard } from "./neighborhood-east-mansard.mjs";
+import { rindge, drawRindge } from "./neighborhood-east-rindge.mjs";
+import { carriage, drawCarriage } from "./neighborhood-east-perry.mjs";
+import { elm, drawElm } from "./neighborhood-east-elm.mjs";
+import { columbia, drawColumbia } from "./neighborhood-east-columbia.mjs";
+import { place, drawPlace } from "./neighborhood-east-place.mjs";
+import { antrim, drawAntrim } from "./neighborhood-east-antrim.mjs";
 export const studies = {
+  ...antrim,
+  ...columbia,
+  ...place,
+  ...elm,
+  ...rindge,
+  ...carriage,
+  ...mansard,
+  ...franklin,
+  ...brickworks,
+  ...fairmont,
   ...windsor,
+  ...hamilton,
+  ...mason,
+  ...rear,
   ...inman,
   ...sixth,
   ...civic,
@@ -47,6 +75,8 @@ export const studies = {
   ...parkway,
   ...press,
   ...eastern,
+  ...auburn,
+  ...pilgrim,
   ...ames,
   ...towers,
   ...broadway,
@@ -59,7 +89,20 @@ export const studies = {
 };
 
 export function draw(f, pen, study) {
+  if (antrim[f.row]) return drawAntrim(f, pen);
+  if (columbia[f.row]) return drawColumbia(f, pen);
+  if (place[f.row]) return drawPlace(f, pen);
+  if (elm[f.row]) return drawElm(f, pen);
+  if (rindge[f.row]) return drawRindge(f, pen);
+  if (carriage[f.row]) return drawCarriage(f, pen);
+  if (mansard[f.row]) return drawMansard(f, pen);
+  if (franklin[f.row]) return drawFranklin(f, pen);
+  if (brickworks[f.row]) return drawBrickworks(f, pen);
+  if (fairmont[f.row]) return drawFairmont(f, pen);
   if (windsor[f.row]) return drawWindsor(f, pen);
+  if (hamilton[f.row]) return drawHamilton(f, pen);
+  if (mason[f.row]) return drawMason(f, pen);
+  if (rear[f.row]) return drawRear(f, pen);
   if (inman[f.row]) return drawInman(f, pen, study);
   if (sixth[f.row]) return drawSixth(f, pen, study);
   if (civic[f.row]) return drawCivic(f, pen, study);
@@ -75,6 +118,8 @@ export function draw(f, pen, study) {
   if (parkway[f.row]) return drawParkway(f, pen, study);
   if (press[f.row]) return drawPress(f, pen, study);
   if (eastern[f.row]) return drawEastern(f, pen, study);
+  if (auburn[f.row]) return drawAuburn(f, pen);
+  if (pilgrim[f.row]) return drawPilgrim(f, pen);
   if (ames[f.row]) return drawAmes(f, pen, study);
   if (towers[f.row]) return drawTowers(f, pen, study);
   if (broadway[f.row]) return drawBroadway(f, pen, study);

@@ -1,0 +1,137 @@
+// The ordinary eight-way reaches on these tight lots can
+// grow branches through these walls and the railings of the open balconies.
+// Check the inventory position, diameter, growth seed, species, size and
+// original crowding limits. After those come the new horizontal caps
+// in half feet, counterclockwise from east. Keep the eight shade heights.
+import { districtStudy } from "./districts.mjs";
+import { auburn } from "./neighborhood-east-auburn.mjs";
+import { mason } from "./neighborhood-east-mason.mjs";
+import { hamilton } from "./neighborhood-east-hamilton.mjs";
+import { brickworks } from "./neighborhood-east-brickworks.mjs";
+import { rindge } from "./neighborhood-east-rindge.mjs";
+import { place } from "./neighborhood-east-place.mjs";
+import { pilgrim } from "./neighborhood-east-pilgrim.mjs";
+import { fairmont } from "./neighborhood-east-fairmont.mjs";
+import { mansard } from "./neighborhood-east-mansard.mjs";
+import { carriage } from "./neighborhood-east-perry.mjs";
+import { franklin } from "./neighborhood-east-franklin.mjs";
+import { elm } from "./neighborhood-east-elm.mjs";
+import { antrim } from "./neighborhood-east-antrim.mjs";
+
+const fits = new Map([
+  // The east rooms, front decks and rear corner of 41 Pilgrim.
+  [5204, [4299, "24954,-59885,14", 7283, "Pyrus calleryana",
+    "140,44,16,29,23,26,13,10,11,11,24,9,8,13,20,17,16", "29,23,26,5,10,11,11,24,24,24,0,45,45,0,28,28", [29, 19, 16, 5, 10, 11, 11, 24]]],
+  [5205, [4299, "24849,-59783,14.2", 7284, "Pyrus calleryana",
+    "142,45,22,13,22,47,45,29,43,62,59,15,19,20,19,15,11", "13,22,47,23,25,43,62,23,44,0,0,45,45,42,36,44", [11, 9, 10, 23, 25, 43, 62, 23]]],
+  [5244, [4299, "25407,-59417,10.6", 7327, "Acer rubrum",
+    "106,38,5,38,38,34,8,10,14,15,32,16,20,10,7,7,4", "38,38,34,8,10,14,15,32,0,25,25,0,0,0,0,0", [38, 38, 34, 7, 7, 9, 15, 32]]],
+  // The two street balconies and northwest end of 46–48 Pilgrim.
+  [5215, [4290, "23751,-59286,12.5", 7294, "Pyrus calleryana",
+    "125,34,23", "21,23,23,17,21,23,23,17,31,0,0,40,40,0,0,31", [21, 23, 23, 17, 21, 15, 18, 17]]],
+  [5217, [4290, "24031,-59503,11.7", 7296, "Pyrus calleryana",
+    "117,41,21,14,19,25,33,40,29,30,12,15,16,20,16,14,10", "14,19,25,33,40,29,30,11,43,41,41,31,31,0,0,43", [14, 19, 25, 33, 26, 12, 21, 11]]],
+  [5218, [4290, "24155,-59606,13.4", 7297, "Pyrus calleryana",
+    "134,43,20,16,17,28,21,29,29,21,20,15,15,16,20,19,15", "16,17,23,20,29,29,21,20,31,48,48,41,41,0,0,31", [16, 17, 23, 20, 29, 24, 21, 20]]],
+  [5231, [4290, "23171,-59611,17.1", 7311, "Gleditsia triacanthos",
+    "171,46,18,19,15,55,53,55,39,30,24,19,16,19,20,15,9", "19,15,55,53,55,27,30,24,0,35,35,0,0,43,43,0", [11, 15, 55, 53, 55, 27, 30, 12]]],
+  [5232, [4290, "23261,-59479,13.8", 7312, "Gleditsia triacanthos",
+    "138,35,28", "21,13,16,28,17,10,12,28,0,37,37,0,0,46,46,0", [14, 13, 16, 28, 17, 10, 12, 13]]],
+  [5233, [4290, "23349,-59363,15.4", 7313, "Gleditsia triacanthos",
+    "154,37,31", "31,31,31,31,24,14,18,31,0,0,0,0,0,35,35,0", [9, 23, 31, 31, 24, 14, 14, 9]]],
+  // The end of the bridge at 3 Brookline Place.
+  [6020, [4256, "24444,-60643,9.8", 8425, "Acer rubrum",
+    "98,29,18", "18,17,18,18,18,18,18,18,0,23,23,0,0,0,0,0", [18, 17, 18, 18, 9, 18, 18, 18]]],
+  // The yard estimates have no species or neighbor limits. Keep their
+  // measured heights, origins and seeds. Restrict just the illustration.
+  // 312 Rindge. The two tall rear crowns spread over the roof. In
+  // front the compact garden trees leave the two walks and metal hood clear.
+  [40755, [2811, "-66817,52128,5.8", -40756, "",
+    "58,16,9,24,15,19,25,27,15,20,30,20,16,10,12,14,13", undefined, [11, 11, 11, 13, 14, 13, 13, 13]]],
+  [40756, [2811, "-66505,52130,3.8", -40757, "",
+    "38,17,4,10,13,13,8,11,12,14,7,20,18,17,16,15,13", undefined, [10, 12, 8, 7, 8, 11, 13, 7]]],
+  [40760, [2811, "-67064,52353,5.4", -40761, "",
+    "54,19,5,18,15,15,21,12,15,19,19,20,18,17,16,15,13", undefined, [7, 7, 8, 11, 12, 11, 10, 8]]],
+  [40761, [2811, "-66546,52389,18.9", -40762, "",
+    "189,51,9,35,51,32,28,30,45,35,34,20,13,12,16,16,14", undefined, [35, 51, 32, 28, 30, 45, 35, 34], undefined, 22]],
+  [40763, [2811, "-66821,52646,27.1", -40764, "",
+    "271,61,11,61,66,83,35,37,57,53,48,19,16,20,17,15,11", undefined, [61, 66, 83, 35, 37, 57, 53, 48], undefined, 21]],
+  [40764, [2811, "-67332,52657,4.1", -40765, "",
+    "41,15,8,17,13,9,16,16,10,13,16,20,15,0,0,0,0", undefined, [8, 7, 7, 10, 11, 10, 11, 10]]],
+  // At 310 Rindge the 2021 returns reach well over the roof. Raise
+  // the low sprays in the drawing instead of cutting off both crowns.
+  // The last value sets the local crown base, in feet above each root.
+  [40770, [2823, "-67246,53034,20.3", -40771, "",
+    "203,58,8,41,41,25,24,50,45,30,22,20,20,16,16,13,14", undefined, [41, 41, 25, 24, 50, 45, 30, 22], undefined, 22]],
+  [40771, [2823, "-67317,53443,24.5", -40772, "",
+    "245,55,8,52,54,59,61,44,55,60,56,20,14,14,16,14,12", undefined, [52, 54, 59, 61, 44, 50, 60, 56], undefined, 25.5]],
+  // Fairmont's gable end and the corner beside the front steps.
+  [51570, [4317, "5171,-59325,14.4", -51571, "",
+    "144,48,11,34,25,10,8,34,9,17,30,20,18,19,18,16,16", undefined, [31.5, 15, 2, 1, 5, 9, 16, 30]]],
+  [51572, [4317, "4675,-59195,16.8", -51573, "",
+    "168,47,11,21,44,35,29,29,38,44,27,20,16,18,16,11,9", undefined, [21, 40, 35, 29, 29, 38, 44, 27]]],
+  // Franklin's kitchen porch, rear windows and street gable.
+  [52816, [4878, "11600,-44775,5.6", -52817, "",
+    "56,19,5,18,19,20,16,16,20,19,16,20,18,17,16,15,13", undefined, [18, 19, 3, 10, 16, 20, 19, 16]]],
+  [52817, [4878, "11310,-44735,9.9", -52818, "",
+    "99,33,8,15,20,25,31,16,11,31,31,20,18,17,16,15,13", undefined, [15, 8, 12, 30, 16, 11, 31, 31]]],
+  [52824, [4878, "11749,-43803,12.3", -52825, "",
+    "123,30,11,31,37,46,36,26,36,49,33,19,20,19,18,15,15", undefined, [31, 37, 46, 36, 26, 36, 42, 33]]],
+  // Broadway's rear terrace, canted bay and entrance tower.
+  [54811, [5452, "26242,-30576,21", -54812, "",
+    "210,47,17,54,50,53,52,53,50,52,53,15,19,20,19,18,16", undefined, [50, 19, 18, 22, 26, 50, 50, 50]]],
+  [54815, [5452, "25805,-30282,18.2", -54816, "",
+    "182,55,15,30,39,29,30,32,35,35,26,20,20,19,16,13,9", undefined, [17, 23, 29, 30, 32, 35, 35, 16]]],
+  [54819, [5452, "25958,-30012,19.7", -54820, "",
+    "197,63,18,28,34,31,32,29,32,31,28,20,19,18,17,15,12", undefined, [10, 34, 31, 32, 29, 32, 25, 8]]],
+  // The two ends of the west gable at Perry.
+  [53670, [4405, "15562,-57358,7.8", -53671, "",
+    "78,23,12,26,19,23,29,25,20,23,26,19,20,17,17,16,14", undefined, [16, 9, 19, 29, 25, 20, 23, 26]]],
+  [53673, [4405, "15681,-57061,7.5", -53674, "",
+    "75,32,8,17,16,16,12,17,17,14,11,0,13,20,19,18,0", undefined, [9, 16, 16, 12, 17, 17, 4, 3]]],
+  // Mildred Hamilton Place. One compact crown in the return between
+  // the doors at 4 and 6. Two larger ones overhang the end at 18.
+  [51012, [4579, "2682,-53182,3.8", -51013, "",
+    "38,17,4,10,9,12,12,9,9,12,11,20,18,17,16,15,13", undefined, [2, 2, 2, 5, 7, 5, 7, 2]]],
+  [51014, [4579, "2126,-52453,14.7", -51015, "",
+    "147,37,6,38,42,38,36,41,35,40,37,20,13,15,15,13,8", undefined, [26, 30, 38, 36, 41, 35, 40, 31]]],
+  [51015, [4579, "2776,-51881,24.3", -51016, "",
+    "243,57,18,43,62,53,41,51,53,65,25,19,19,20,18,15,13", undefined, [43, 62, 53, 41, 29, 31, 43, 25]]],
+  // 4 Mason. Keep the low sprays out of the gable and away from
+  // the taller brick wall across the rear yard.
+  [47394, [1169, "-32055,-7428,17.5", -47395, "",
+    "175,67,17,23,18,9,33,33,13,16,27,20,18,17,16,15,13", undefined, [23, 9, 3, 18, 23, 13, 16, 19]]],
+  // The front step on Inman Place and the wraparound deck at the back.
+  // The last tuple leans the upper branches away from the gable.
+  [54484, [5654, "21540,-28672,12.9", -54485, "",
+    "129,38,8,42,20,22,33,32,29,23,29,20,20,14,13,12,8", undefined, [18, 12, 10, 18, 17, 19, 15, 19], [-0.9, -1.79, 11]]],
+  [54488, [5654, "21797,-28335,12.8", -54489, "",
+    "128,49,19,28,25,26,15,15,12,12,25,20,16,20,13,14,10", undefined, [28, 25, 26, 15, 13, 8, 9, 22], [1.91, 3.78, 20]]],
+  [54489, [5654, "21605,-28228,13.8", -54490, "",
+    "138,44,21,28,24,27,30,28,29,26,31,17,13,18,20,20,14", undefined, [28, 24, 27, 30, 28, 29, 16, 12]]],
+  // Keep the west deck and the wall beside it clear at Elm.
+  [55894, [5753, "39369,-27915,29.9", -55895, "",
+    "299,69,7,45,43,47,74,27,7,62,74,17,20,11,17,18,17", undefined, [30, 38, 47, 74, 27, 7, 62, 74]]],
+  // Only the three directions reaching the south gable of 14 Antrim.
+  [54493, [5903, "23550,-27046,25.7", -54494, "",
+    "257,66,15,50,43,48,42,51,45,43,44,19,7,20,20,18,14", undefined, [28, 13, 27, 42, 51, 45, 43, 44]]],
+]);
+
+export function auburnTree(i, point, shape, buildings, terrainEnabled) {
+  const fit = fits.get(i);
+  if (!fit) return shape;
+  const [row, position, seed, species, size, near, reach, lean, crownBase] = fit;
+  const b = buildings?.get(row);
+  const study = mason[row] ?? brickworks[row] ?? rindge[row] ?? place[row] ?? pilgrim[row] ?? auburn[row] ?? fairmont[row] ?? franklin[row] ?? mansard[row] ??
+    carriage[row] ?? elm[row] ?? antrim[row] ?? hamilton[row];
+  if (!b || !study || districtStudy(b, terrainEnabled) !== study ||
+      point.join() !== position || shape?.seed !== seed || shape.scientific !== species ||
+      shape.row?.join() !== size || shape.near?.join() !== near) return shape;
+  if (near === undefined) {
+    const fitted = { ...shape, near: [...reach, ...Array(8).fill(0)], variant: "rear-courts" };
+    if (crownBase !== undefined) fitted.row = shape.row.with(2, crownBase);
+    if (lean) fitted.lean = lean;
+    return fitted;
+  }
+  return { ...shape, near: [...reach, ...shape.near.slice(8)], variant: "auburn-court" };
+}

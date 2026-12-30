@@ -26,8 +26,9 @@ import {
 } from "./building-geometry.mjs";
 export { fallback };
 import { chimneyRow, finishParts, houseLook, paintOver, tiles as houseTiles } from "./house-models.mjs";
-import { detailFor, detailsNear, drawDetailSteps, isMeasured, porterApproach } from "./house-details.mjs";
+import { detailFor, detailsNear, drawDetailSteps, isMeasured, measuredApproach } from "./house-details.mjs";
 import { fieldFiles } from "./sacramento-field.mjs";
+import { prospectTiles } from "./prospect-tiles.mjs";
 import manifest from "../walk/tiles/index.json" with { type: "json" };
 const tiles = new Map(),
   models = new Map(),
@@ -114,7 +115,8 @@ function* wallMaterialSteps(key, variant, plain) {
   map.anisotropy = sharpness;
   const mat = new T.MeshLambertMaterial({ map, side: T.DoubleSide, vertexColors: true });
   mat.userData.shared = true;
-  shadeArchitecture(mat, plain ? "wall" : "facade");
+  const surface = key === "wood" ? "wood" : ["brick", "stone", "stucco"].includes(key) ? "masonry" : "";
+  shadeArchitecture(mat, plain ? "wall" : "facade", surface);
   cache.set(id, mat);
   return mat;
 }
@@ -225,6 +227,12 @@ function distanceTo(b, x, y) {
     Math.max(b.box[0] - x, x - b.box[2], 0),
     Math.max(b.box[1] - y, y - b.box[3], 0),
   );
+}
+
+// Mirror the close-detail choice for the gate pass, which runs before
+// the building meshes. A recovering tile keeps its previous fallback.
+export function hasCloseDetail(b, x, y, range, previous) {
+  return distanceTo(b, x, y) < range && hasHouse(b, previous) && hasOpenings(b);
 }
 
 const palette = new Map();
@@ -360,7 +368,17 @@ export function* housesSteps(group, near, skip, mats, plain, streets, x, y, stud
     const hold = look && detail.keepFallback?.has(row) && distance < detail.entry;
     const own = look && !hold ? drawn.get(row) : undefined;
     const distant = !plain && distantSites?.get(row);
-    const design = !plain && (district?.sites.get(row) ?? distant);
+    let design = !plain && (district?.sites.get(row) ?? distant);
+    // A separately mapped door hood can meet a particular packed wall.
+    // Never extend a return into a substitute wall or a recovered tile
+    // still being held on its fallback. Leave the host building untouched.
+    if (design?.backing) {
+      const { row: host, fits } = design.backing;
+      const other = near.find((item) => item[4] === host);
+      if (!other || skip.has(other[0]) || !houseLook(other) || isMeasured(other) ||
+          (detail.keepFallback?.has(host) && distanceTo(other, x, y) < detail.entry) ||
+          !fits(other, drawn.get(host))) design = undefined;
+    }
     const outlined = drawnOnFootprint(b, design) || (!plain && !design && avenue && estimatedHeight(b));
     const official = own ?? (outlined ? undefined : models.get(row));
     if (look && !own) (group.userData.fallbackHouses ??= new Set()).add(row);
@@ -492,7 +510,7 @@ export function* housesSteps(group, near, skip, mats, plain, streets, x, y, stud
     // The finished model has its own windows, doors, porches and chimney.
     const finished = own && !ready && distance < detail.entry && detailFor(b);
     if (finished) {
-      if (homes) porterApproach(b, homes);
+      if (homes) measuredApproach(b, homes);
       const shingle = paintOver(look.roof, mats.shingle.mat, .45).toArray();
       const surfaces = {
         wall: finished.siding
@@ -502,7 +520,18 @@ export function* housesSteps(group, near, skip, mats, plain, streets, x, y, stud
         brick: { batch: batch(mats.brick.mat), tint: paintOver(look.brick, mats.brick.mat).toArray() },
         paint: { batch: batch(neutral) },
       };
+      if (finished.materials?.has("stucco"))
+        surfaces.stucco = { batch: batch(yield* wallMaterialSteps("stucco", 0, true)) };
+      if (finished.materials?.has("boards")) surfaces.boards = { batch: batch(mats.boards.mat) };
+      if (finished.materials?.has("cedar")) surfaces.cedar = { batch: batch(cedarShingles()) };
+      if (finished.materials?.has("scallop") && homes?.fishScaleShingles)
+        surfaces.scallop = { batch: batch(homes.fishScaleShingles()) };
+      // The pale masonry on Seventh has little contrast between bricks.
+      if (finished.materials?.has("buffBrick"))
+        surfaces.buffBrick = { batch: batch(yield* wallMaterialSteps("brick", 3, true)) };
       const dark = paint("#374754").toArray();
+      const tiles = row === 5748 && prospectTiles(b);
+      if (tiles && typeof document !== "undefined") surfaces.tiles = { ...tiles, batch: batch(tiles.material()) };
       (group.userData.measuredHouses ??= new Set()).add(row);
       view.windows = yield* drawDetailSteps(finished, row, {
         surfaces, group, previous,

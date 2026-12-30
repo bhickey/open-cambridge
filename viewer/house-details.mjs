@@ -2,10 +2,15 @@
 // Up close, Illustrated draws the finished model from building-models/
 // instead of placing its own openings. See building-models/walk_details.py.
 import index from "../walk/house-details/index.json" with { type: "json" };
+import photoStairs from "./photo-stairs.json" with { type: "json" };
+import { photoPaths } from "./photo-paths.mjs";
 import { finishNow } from "./slices.mjs";
+import { paintOver } from "./house-models.mjs";
 import { wallTone } from "./building-geometry.mjs";
 import { residentialRoofUV } from "./residential-roofs.mjs";
 import { current } from "./homes/identity.mjs";
+import { pathHeight } from "./homes/grade.mjs";
+import { FACADE_SIZE } from "./facades.js";
 
 const loaded = new Map(), waiting = new Map();
 // The building ID must still match, as for the plain shapes.
@@ -34,14 +39,80 @@ const porter = [
   [18101, "8d074f709807", [[-2650.72, 4118.96, 3.1847]], .45],
   [18099, "3e1cb2095763", [[-2650.72, 4118.96, 4.8251]], .45],
 ];
+// The west Pemberton buildings meet along a stepped party wall. Use the
+// bottoms of the two flights at 203-5 in each model's survey frame.
+const pemberton = [
+  [18078, "7365c6b677de", [[-5481.043, 4642.806, .18], [-5503.208, 4634.130, .01]], pathHeight],
+  [18079, "6479eb9c36fc", [[-5481.043, 4642.806, -.14808], [-5503.208, 4634.130, -.31808]], pathHeight],
+];
+// Across the court keep the interlocking eaves level in the survey
+// frame of each building. The shared datum is the stone at 203-6.
+const eastPemberton = [
+  [18081, "d8518f8cc05c", [[-5463.549, 4659.319, -.016]], pathHeight],
+  [18080, "227a29395f01", [[-5463.549, 4659.319, .83702]], pathHeight],
+];
+// Use the same brick at the foot of 2 Bellis Court in all four
+// frames. The grade is nearly level even where the roof steps back.
+const bellis = [
+  [18098, "486c51bd7dd7", [[-5697.451, 4175.942, -.00012]], pathHeight],
+  [18097, "3c7e58531908", [[-5697.451, 4175.942, .03269]], pathHeight],
+  [18096, "19db9d66f95c", [[-5697.451, 4175.942, .22954]], pathHeight],
+  [18095, "e75f4c10195e", [[-5697.451, 4175.942, .68886]], pathHeight],
+];
+// Separate door stones under the projecting rooms on Cogswell Ave.
+const cogswell = [
+  [18066, "affa706a7e9c", [[-3562.018, 4710.888, .053]], pathHeight],
+  [18067, "d5d2c3a699ee", [[-3628.087, 4761.695, .017]], pathHeight],
+  [18068, "bf9eacb425d5", [[-3613.012, 4776.256, -.015]], pathHeight],
+];
+// 20 Decatur. The front flight lands on the short walk and the deck
+// stair on the gravel path at nearly the same level.
+const decatur = [216, "b7dfec3b150f", [[1726.878, -6203.433, .047], [1696.202, -6222.827, -.193]], pathHeight];
+// 25 Jay. The landing to the right of the three lights steps down
+// parallel to the wall. Seat the last tread on the court paving.
+const jay = [4815, "1dd83c26f52f", [[484.156, -4614.260, 1.058]], pathHeight];
 const stairGrades = [
+  decatur,
+  // 37-R Jefferson. Seven risers down to the existing asphalt drive.
+  [936, "1c39f96fbe3b", [[5978.186, -1669.299, .425]], .33],
+  jay,
+  // 33 Jay. Keep the garden stair on the stone patio. The Illustrated
+  // street stair and garage panels meet the flatter paving in walk_details.py.
+  [4844, "7519dba0a0a3", [[495.427, -4519.298, -1.147]], pathHeight],
   [18042, "4151b946fb90", [[-4159.751, 6682.592, .490]]],
   ...porter,
+  ...pemberton,
+  ...eastPemberton,
+  ...bellis,
+  // 13 Jay. The center of the low door stone sits over the paved court.
+  [4675, "a2cce8e31d32", [[519.379, -4949.911, .915]], pathHeight],
+  // Anchor 59 Montgomery at the seven photographed risers. The garden
+  // stair meets the higher Illustrated lawn separately in walk_details.py.
+  [18049, "f3145c0a3e05", [[-5651.232, 6256.817, -.095]], pathHeight],
+  ...cogswell,
+  // 18 Cogswell. The left half of the stone flight faces the fence gap.
+  [18071, "4745c8274b38", [[-3464.192, 4713.881, 1.085]], pathHeight],
+  // 4 Glenn Terrace. The five risers start inside the paved return.
+  [3918, "fc822fd8c3c9", [[1777.96, -6763.543, .335]], pathHeight],
   [18107, "8f671bff9d4f", [[-3531.289, 3582.245, .427]]],
   [18112, "0fff20fd57b4", [[-4107.530, 3566.909, -.758]]],
   [18185, "b0aeec4bd8a0", [[-3498.787, 3502.433, .010], [-3494.254, 3490.955, .316]]],
   court,
   [18226, "5383611de116", [[-5147.908, 353.336, 4.560]]],
+  // The passage through the Putnam Avenue arch is level. The bottom of
+  // the door is at .10 ft. Leave a small lip above the concrete.
+  ...(current ? [[3731, "0aa35d1c1ee4", [[932.596, -7322.597, .075]], pathHeight, true]] : []),
+  // Sciarappa and Winter open directly onto paving. Match the bottoms
+  // of the two illustrated doors (1.95 and -.05 ft) with a small lip.
+  ...(current ? [
+    [5694, "7b6e32c6db20", [[8217.093, -2811.285, 1.84]], pathHeight, true],
+    [6973, "7ddb9da50efe", [[7943.362, -1872.812, -.12]], pathHeight, true],
+  ] : []),
+  // Both ends of each bottom tread in Walk feet. Z is a riser below
+  // its top in model feet. The last number is the mapped surface lift.
+  // These grades are for the actual treads in the close model. Leave
+  // the ordinary shell alone at distance or if just the detail failed.
+  ...(current ? photoStairs.map(row => [...row, true]) : []),
 ];
 
 // The pale runs in the 2021 and 2026 flights cross the mapped lawn
@@ -49,55 +120,462 @@ const stairGrades = [
 // 56 and the hedge below its sill are clearest in 2023 and the photo.
 // Estimate the last few feet in shade. Leave the hidden end entry open.
 const lane = [-26941, 40582, -26690, 40856];
+// The October 2024 plan shows pavers at 203-5. The adjacent north
+// gable photo shows brick at the meter wall and shrubs below the
+// first two side windows. Estimate the limits in shade. Leave the rest
+// of the parking court alone. See BZA 1140111, pp. 22 and 25.
+function onPembertonCourt(streets) {
+  const edge = [-54848,46324, -54797,46569, -54788,46568, -54756,46760, -54909,46792];
+  const ring = streets.parking?.[920]?.[0];
+  return ring && edge.every((v, i) => v === ring[30 + i]);
+}
+function onEastCourt(streets) {
+  return onPembertonCourt(streets) && streets.parking[920][0].slice(8, 24).join() ===
+    "-54310,46715,-54402,46735,-54399,46751,-54586,46789,-54646,46521,-54656,46522,-54697,46322,-54665,46315";
+}
+function onJayDrive(streets) {
+  return streets.drives?.[796]?.[0]?.join() ===
+    "5477,-45555,5443,-45556,5199,-45601,5192,-45535,5032,-45555,5018,-45397,5411,-45360,5453,-45382";
+}
+
+// The brick walk between 111 Sherman and the row starts at the west
+// edge of the mapped drive. Use the court photograph in MLS PIN 72278693
+// and the two City flights. The south limits are estimated in shade.
+function onBellisCourt(streets) {
+  const edge = [-56624,41443, -56624,41666, -56604,41665, -56597,41828];
+  return edge.every((v, i) => v === streets.drives?.[5358]?.[0]?.[10 + i]);
+}
+
+// Split the brick at the two tree wells. All coordinates are in Walk feet.
+function bellisApproach(eyeX, eyeY, targetX, targetY, ...pavers) {
+  return { onCourt: onBellisCourt, view: [eyeX, eyeY, targetX, targetY, -5738.7, 4189.5],
+    axis: [1, 0], pavers };
+}
+
+// The rear row faces the bend in parking court 926. Return through its
+// neck before crossing the sidewalk. A straight return would hit 21.
+function onCogswellCourt(streets) {
+  return streets.parking?.[926]?.[0]?.join() ===
+    "-35040,47484,-35119,47382,-35664,47781,-35706,47770,-35719,47727,-35707,47704,-35623,47644,-35825,47370,-35942,47454,-36005,47438,-36168,47559,-35897,47896,-35898,47924,-35923,47943,-35947,47913,-36120,48053,-35986,48215";
+}
+const cogswellExit = [-3493.226, 4730.904, { x: -3569.595, y: 4789.137 }];
+
 const approaches = new Map([
+  // 37-R is behind the street house. The City drive polygon follows
+  // the flight and wraps around the small landing at the door.
+  [936, {
+    onCourt: streets => streets.drives?.[7253]?.[0]?.join() ===
+      "59806,-16647,59810,-16622,59871,-16632,59857,-16685,59790,-17088,59813,-17118,59674,-17098,59735,-16739,59772,-16572,59787,-16575,59776,-16642",
+    view: [5974.241, -1676.588, 5980.591, -1659.468, 5965.393, -1727.932],
+  }],
+  // 25 Jay stands behind two street façades. The 2023 and 2026
+  // flights show the narrow court, three upright shrubs and a strip
+  // beside the steps. Estimate the edges in shade. The 2021 heights
+  // put the tallest crown between the other two.
+  [4815, {
+    onCourt: streets =>
+      streets.drives?.[7367]?.[0]?.join() ===
+        "5558,-46249,5502,-46256,5501,-46248,5373,-46265,5356,-46160,5547,-46136" &&
+      streets.perimeters?.fences?.[14972]?.join() === "14973,FENCE,0,4951,-46322,4914,-46042,4894,-45913",
+    view: [487.450, -4616.317, 482.201, -4614.206, 574.747, -4616.064, { x: 488.875, y: -4624.649 }],
+    axis: [.114339, -.993442],
+    pavers: [
+      [[485.946,-4613.887], [482.282,-4614.309], [485.042,-4636.475], [489.055,-4636.048],
+        [488.339,-4625.758], [494.077,-4625.026], [493.760,-4622.647], [488.794,-4623.259],
+        [487.617,-4615.798], [486.220,-4615.953]],
+    ],
+    shrubs: [[490.326,4612.714,3.97,10.03,"upright"], [491.157,4620.558,4.43,19.54,"upright"],
+      [492.145,4627.791,4.14,13.32,"upright"]],
+  }],
+  // 22 Decatur hides the rear house. Look down the mapped parking court
+  // and continue the concrete strip to the stair under the curved hood.
+  [216, {
+    onCourt: streets => streets.parking?.[143]?.[0]?.join() ===
+      "17350,-62395,17249,-62314,17282,-62273,17293,-62280,17361,-62191,17353,-62185,17384,-62146,17038,-61862,17116,-61766,17191,-61824,17219,-61793,17364,-61906,17706,-61479,17946,-61669",
+    view: [1752.741, -6183.583, 1724.166, -6210.751, 1788.566, -6135.873],
+    axis: [-.62693, -.77907],
+    pavers: [],
+    patio: [[1727.855,-6201.397], [1725.084,-6204.841], [1735.294,-6213.018],
+      [1736.61,-6211.382], [1729.374,-6205.559], [1730.81,-6203.775]],
+    // Across the back, the gravel curves around the bed below the rail.
+    // Read both garden views against the deck corners. Estimate the
+    // hidden edge by the table and taper the end towards the gate.
+    gravel: {
+      frame: { X: 1719.458, Y: -6216.012, u: .77908, v: -.62692 },
+      stations: [[-16.63,19.19,27.4], [-12.04,19.42,28.31], [-11.54,22.13,28.46],
+        [-7.12,23.07,28.52], [-1.34,20.28,25.71], [2.84,17.41,22.12],
+        [5.62,13.45,18.65], [10.74,12.72,16.08], [13.79,10.83,15.01], [15.77,9.96,14.21]],
+      tint: 0xd1bda4,
+    },
+    shrubs: [[1700.935,6228.035,3.07,6.62], [1698.889,6225.901,2.03,.81],
+      [1703.794,6229.848,1.84,.94], [1707.996,6230.059,2.33,4.94],
+      [1710.475,6230.283,1.62,1.26], [1708.436,6237.062,2.56,1.74],
+      [1703.52,6237.701,3.28,1.91], [1700.063,6236.781,3.21,2.24]],
+  }],
+  // The red doors share a stair rail. Draw only the walk from 18 to the
+  // existing opening between the two chain-link runs. Estimate the bend
+  // behind the car in the photo. Keep the street approach.
+  [18071, {
+    onCourt: streets => {
+      const fences = streets.perimeters?.fences;
+      const walk = streets.walks?.[1146]?.[0];
+      return walk?.slice(-2).join() === "-33814,48389" && walk.slice(0, 2).join() === "-34825,47129" &&
+        fences?.find(([id]) => id === 11226)?.[3]?.join() === "-34759,47201,-34548,47468" &&
+        fences.find(([id]) => id === 11227)?.[3]?.join() === "-34609,46654,-34977,46926,-34786,47167";
+    },
+    axis: [.79143, -.61126],
+    pavers: [],
+    patio: [[-3462.104,4716.234], [-3465.941,4711.266], [-3467.896,4712.776],
+      [-3477.855,4716.551], [-3478.824,4717.512], [-3476.816,4720.083],
+      [-3475.75,4719.424], [-3464.193,4717.848]],
+  }],
+  // From Brookline the center of the view lands on 707-1. Stand in
+  // the shared drive off Glenn. The dark pavement in the 2023 and 2026
+  // flights runs beside the lower roof and turns past the stair. Keep
+  // it clear of the opposite stoop. Estimate the outer edge in shade.
+  [3918, {
+    onCourt: streets => streets.parking?.[99]?.[0]?.join() ===
+      "17927,-67339,17940,-67322,18004,-67373,17817,-67616,17632,-67473,17651,-67448,17625,-67428,17616,-67439,17515,-67361,17503,-67376,17377,-67277,17414,-67230,17671,-67417,17767,-67271,17532,-67079,17575,-67024,17602,-67042,17604,-67060,17850,-67251,17836,-67269",
+    view: [1777.2, -6747.499, 1781.442, -6770.91, 1791.8, -6735.4],
+    axis: [.79779, -.60294],
+    asphalt: true,
+    pavers: [
+      [[1808.852,-6773.397], [1805.583,-6776.746], [1803.595,-6777.588], [1789.809,-6767.219],
+        [1783.688,-6762.681], [1779.88,-6767.587], [1771.264,-6778.937], [1762.035,-6771.711],
+        [1774.322,-6755.897], [1781.7,-6761.6], [1786.143,-6755.826]],
+    ],
+  }],
+  // The street gable at 55 hides 59. Keep the view inside the shared
+  // drive. The short pavement at the foot of the side stair continues
+  // from its surveyed edge to the curb in the court photo.
+  [18049, {
+    onCourt: streets => streets.drives?.[8311]?.[0]?.join() ===
+      "-56524,62471,-56498,62472,-56494,62380,-56633,62372,-56633,62186,-56838,62180,-56840,62323,-56854,62323,-56854,62364,-57250,62357,-57253,62455,-56894,62454,-56874,62463,-56864,62479,-56874,62833,-56527,62840",
+    view: [-5679.497, 6244.945, -5645.825, 6257.782, -5740.341, 6238.213],
+    axis: [.99966, .02631],
+    asphalt: true,
+    pavers: [
+      [[-5652.475,6256.30], [-5649.284,6256.38], [-5649.338,6258.52],
+        [-5651.465,6258.46], [-5652.495,6260.00]],
+    ],
+  }],
+  // Red walks in the two court and street photos and the 2026 flight.
+  // Estimate the short portions under the overhangs and shrubs.
+  [18066, {
+    onCourt: streets => streets.walks?.[1544]?.[0]?.join() ===
+      "-36653,45454,-35476,46928,-34803,47787,-34682,47940,-34600,47940,-36593,45410,-36608,45410,-36602,45418,-36627,45436,-36646,45410,-36687,45410",
+    view: [-3541.326, 4698.418, -3567.363, 4704.587, -3526.858, 4688.78],
+    axis: [-.79550, .60595],
+    pavers: [[[-3560.86,4712.744], [-3563.439,4709.359], [-3557.727,4705.008],
+      [-3545.312,4695.72], [-3543.029,4698.634], [-3553.884,4707.43]]],
+    shrubs: [[-3562.05,-4700.653,6.87,3.64], [-3565.754,-4696.434,5.97,4.38], [-3555.195,-4700.379,3.16,3.99]],
+  }],
+  [18067, {
+    onCourt: onCogswellCourt,
+    // Look toward the right upper sash, clear of the branches over the walk.
+    view: [-3605.028, 4748.479, -3631.18, 4760.83, ...cogswellExit],
+    axis: [-.77773, .62860],
+    pavers: [[[-3627.128,4763.358], [-3629.511,4760.409], [-3620.829,4753.799],
+      [-3618.517,4753.773], [-3616.8,4755.9], [-3614.784,4758.395], [-3617.983,4758.366], [-3620.409,4758.084]]],
+    shrubs: [[-3627.426,-4753.463,5.87,6.21], [-3629.593,-4749.192,6.08,6.45], [-3632.877,-4745.574,5.28,5.94]],
+  }],
+  [18068, {
+    onCourt: onCogswellCourt,
+    view: [-3589.77, 4754.056, -3618.724, 4770.221, ...cogswellExit],
+    axis: [-.78242, .62275],
+    pavers: [[[-3611.885,4778.148], [-3614.621,4774.711], [-3609.629,4770.861],
+      [-3606.603,4768.581], [-3603.903,4771.937], [-3606.644,4773.991]]],
+    shrubs: [[-3614.379,-4763.589,5.3,6.67], [-3617.76,-4761.299,5.3,6.66]],
+  }],
+  // 13 Jay faces the back of 15. The 2023 photo looks along drive 676.
+  // Carry its west edge to the court in the 2021, 2023 and 2026 flights.
+  // The south edge under the shrubs is an estimate.
+  [4675, {
+    onCourt: streets => streets.drives?.[676]?.[0]?.join() ===
+      "5546,-49652,5947,-49605,5960,-49711,5456,-49774,5436,-49614,5540,-49601",
+    view: [547.843, -4970.238, 513.727, -4967.549, 604.472, -4963.711],
+    axis: [.99195, .12670],
+    asphalt: true,
+    pavers: [
+      [[545.6,-4977.4], [543.6,-4961.4], [533.688,-4962.620], [530.775,-4939.453],
+        [526.859,-4936.183], [513.075,-4937.066], [517.764,-4974.131], [523.179,-4972.884],
+        [530.095,-4970.993], [534.393,-4973.065], [542.231,-4977.609]],
+    ],
+  }],
+  [18098, bellisApproach(-5673.95, 4184.8, -5672.9, 4165.6, [
+    [-5683.7,4174.2], [-5679.1,4174.2], [-5678.8,4172.9], [-5673.6,4172.9],
+    [-5673.1,4176.8], [-5669.2,4179.3], [-5663.4,4176.7], [-5659.97,4176.55],
+    [-5659.7,4182.8], [-5663.5,4183.0], [-5676.3,4190.5], [-5680.6,4195.6], [-5683.7,4195.6],
+  ])],
+  [18097, bellisApproach(-5700.15, 4193.42, -5694.6, 4166.4, [
+    [-5704.5,4175.8], [-5700.6,4175.8], [-5700.6,4174.2], [-5683.7,4174.2],
+    [-5683.7,4188.9], [-5684.9,4188.9], [-5684.9,4185.9], [-5687.9,4185.9],
+    [-5687.9,4188.9], [-5703.4,4188.9], [-5704.5,4187.4],
+  ], [
+    [-5703.4,4188.9], [-5683.7,4188.9], [-5683.7,4195.6], [-5696.6,4199.3],
+    [-5704.5,4197.0], [-5704.5,4192.6], [-5703.4,4191.1],
+  ])],
+  [18096, bellisApproach(-5708.8, 4193.6, -5715.8, 4168.3, [
+    [-5725.1,4183.9], [-5720.5,4180.4], [-5719.3,4176.2], [-5713.8,4176.2],
+    [-5713.8,4175.8], [-5704.5,4175.8], [-5704.5,4187.4], [-5707.6,4187.1],
+    [-5709.3,4188.9], [-5709.1,4191.5], [-5707.2,4192.8], [-5704.5,4192.6],
+    [-5704.5,4197.0], [-5712.5,4197.8], [-5725.1,4200.2], [-5725.1,4194.5],
+    [-5723,4194.5], [-5723,4191.3], [-5725.1,4191.3],
+  ])],
+  [18095, bellisApproach(-5734.8, 4188.6, -5730.7, 4170.6, [
+    [-5739.7,4188.0], [-5734.2,4184.3], [-5733.5,4178.1], [-5727.5,4178.1],
+    [-5726.9,4183.9], [-5725.1,4183.9], [-5725.1,4191.3], [-5726.2,4191.3],
+    [-5726.2,4194.5], [-5725.1,4194.5], [-5725.1,4200.2], [-5735.0,4199.1],
+  ])],
+  [18078, { onCourt: onPembertonCourt, view: [-5463.49, 4673.55, -5484.20, 4642.29, -5458.72, 4759.27],
+    axis: [-.20207, -.97937], pavers: [
+    [[-5510.151,4639.004], [-5496.773,4636.244], [-5497.612,4632.179], [-5510.990,4634.940]],
+    [[-5484.131,4645.408], [-5480.380,4644.634], [-5481.166,4640.824], [-5484.917,4641.598]],
+  ] }],
+  [18079, { onCourt: onPembertonCourt, view: [-5461.24, 4684.32, -5479.03, 4676.18, -5462.08, 4760.00],
+    axis: [-.20049, -.97970], pavers: [
+    [[-5493.176,4678.887], [-5477.501,4675.679], [-5475.702,4675.239], [-5474.912,4673.965],
+      [-5473.932,4673.764], [-5471.809,4684.139], [-5491.285,4688.125]],
+  ] }],
+  // Opposite the west gables the mapped brick stops at the overhang.
+  // Carry it to the inset walls. The City obliques show shorter red
+  // aprons at the garden steps. Estimate their edges in shade and
+  // the widths of the four clumps under the court windows.
+  [18081, { onCourt: onEastCourt, view: [-5458.834, 4693.694, -5451.847, 4672.721, -5464.86, 4760.62],
+    axis: [-.21331, -.97698], pavers: [
+      [[-5458.600,4678.900], [-5459.626,4674.317], [-5442.391,4670.554], [-5441.346,4675.342]],
+      [[-5459.626,4674.317], [-5464.600,4652.100], [-5462.901,4651.746], [-5458.117,4673.988]],
+      [[-5443.786,4654.789], [-5445.041,4649.044], [-5442.041,4648.390], [-5440.787,4654.134]],
+    ], shrubs: [[-5461.804,-4663.073,2.24,2.85], [-5463.369,-4655.482,2.4,4.31]] }],
+  // Turn at the north gable on the way out to clear the garages.
+  [18080, { onCourt: onEastCourt,
+    view: [-5473.931, 4662.102, -5465.944, 4640.983, -5464.86, 4760.62, { x: -5458.834, y: 4693.694 }],
+    axis: [-.20773, -.97819], pavers: [
+      [[-5464.600,4652.100], [-5465.600,4652.200], [-5469.700,4632.200], [-5467.302,4631.708], [-5462.901,4651.746]],
+      [[-5451.636,4626.903], [-5452.509,4622.795], [-5446.014,4621.416], [-5445.141,4625.524]],
+      [[-5439.466,4645.991], [-5442.104,4633.568], [-5437.272,4632.542], [-5434.633,4644.965]],
+    ], shrubs: [[-5466.108,-4646.947,3.23,4.7], [-5466.756,-4641.155,2.47,3.2]] }],
   [18100, { landingEdge: [-26721, 40901, -26288, 41358],
     landing: [[-2646.461,4117.182], [-2648.710,4114.809], [-2651.872,4117.845], [-2649.607,4120.204]] }],
   [18102, { landingEdge: lane,
     landing: [[-2670.757,4083.705], [-2675.472,4078.557], [-2683.721,4086.417], [-2678.906,4091.470]] }],
   [18101, { landingEdge: lane,
     landing: [[-2690.522,4062.128], [-2694.022,4058.307], [-2701.279,4065.187], [-2697.715,4068.946]] }],
+  // 33 Jay. The listing's photos 38 and 39 distinguish the pale rear
+  // slabs from the brick drive. Follow drive 796, closing the grass gap
+  // up to the two doors. Estimate the patio edge in the 2023 aerial.
+  [4844, {
+    onCourt: onJayDrive,
+    axis: [.99244, .12274],
+    pavers: [
+      [[547.7,-4555.5], [544.3,-4555.6], [519.9,-4560.1], [519.2,-4553.5], [503.2,-4555.5],
+        [501.8,-4539.7], [509.163,-4538.071], [537.15,-4534.61], [541.1,-4536], [545.3,-4538.2]],
+    ],
+    patio: [[506.409,-4515.234], [488.496,-4517.449], [490.977,-4537.516], [508.891,-4535.301]],
+  }],
+  // 204 Prospect. Photo-0 shows paving below the tilework and into
+  // the recessed entry. Follow the surveyed parking and sidewalk edges
+  // to the return of the fence. Estimate the short corners at the walls.
+  [5748, {
+    onCourt: streets =>
+      streets.parking?.[448]?.[0]?.slice(74, 78).join() === "32297,-27573,32148,-27497" &&
+      streets.walks?.[2264]?.[0]?.slice(76, 80).join() === "32148,-27497,31515,-28704" &&
+      streets.perimeters?.fences?.[953]?.join() === "954,FENCE,0,31919,-27953,32071,-27656,32198,-27725",
+    asphalt: true,
+    axis: [.888831, -.458235],
+    pavers: [
+      [[3229.7,-2757.3], [3214.8,-2749.7], [3206.603,-2765.33], [3219.8,-2772.5],
+        [3224.403,-2774.177], [3227.574,-2768.026], [3225.485,-2766.95], [3230.301,-2757.608]],
+    ],
+  }],
+  ...photoPaths,
 ]);
 
-export function porterApproach(b, homes) {
+function approachFor(b) {
   const row = b[4], study = approaches.get(row);
   if (!study || !current || b[2] !== "BLDG") return;
-  const [, version] = porter.find(([n]) => n === row);
-  if (entryFor(b)?.file !== row + ".bin?v=" + version) return;
-  homes.paving.add(b, null, null, study);
+  const [, version] = stairGrades.find(([n]) => n === row);
+  if (entryFor(b)?.file === row + ".bin?v=" + version) return study;
+}
+
+// On these narrow frontages the lot centre is behind foliage or faces
+// the next entrance. Tie each sight line to its model and street feature.
+const frontageViews = new Map([
+  // 292 Prospect. The lot view points at 6753. Face the three-sided
+  // bay above the straight run of the picket fence.
+  ["6779.bin?v=7a294beacd8c", [[3569.559, -2012.642, 3599.192, -2028.049, 15],
+    streets => streets.perimeters?.fences?.find(([id]) => id === 695)?.[3]?.join() ===
+      "35989,-20119,35836,-20406,35855,-20415"]],
+  ["5215.bin?v=f4c3c33c7afb", [[88.769, -3388.164, 78.7, -3416.6, 12],
+    streets => streets.trees?.[6927]?.join() === "970,-34076,34.1"]],
+  ["5619.bin?v=c3128524288d", [[8330.163, -2945.355, 8317.389, -2905.109, 13],
+    streets => streets.trees?.[1489]?.join() === "83114,-29240,16.1"]],
+  ["5665.bin?v=493110e7f935", [[7445.348, -2797.711, 7453.32, -2827.392, 15],
+    streets => streets.trees?.[1420]?.join() === "74587,-28172,12.3"]],
+  ["6183.bin?v=7b8a3c6e24d1", [[3693.061, -2478.196, 3663.283, -2453.171, 12],
+    streets => streets.trees?.[9001]?.join() === "36861,-24563,19"]],
+  ["6764.bin?v=aa8e2824eada", [[3213.327, -2053.974, 3182.346, -2051.831, 16],
+    streets => streets.walks?.[5672]?.[0]?.slice(0, 4).join() === "31797,-20946,31675,-21171"]],
+  ["6873.bin?v=1a92df3adb19", [[7880.594, -1944.011, 7906.049, -1950.57, 12],
+    streets => streets.trees?.[816]?.join() === "78979,-19562,7.7"]],
+]);
+
+// Direct links only. Centre an entrance or bay from the mapped street
+// when the lot points at the next house or a tree hides the doorway.
+export function houseStreetView(b, streets) {
+  if (current && b[2] === "BLDG") {
+    const view = frontageViews.get(entryFor(b)?.file);
+    if (view?.[1](streets)) return view[0];
+    const approach = approachFor(b);
+    if (approach?.street && approach.onCourt(streets)) return approach.street;
+  }
+  // The lot approach for 82–84 Willow points into the next bay at 6614.
+  if (b[4] === 6578 && approachFor(b)?.onCourt(streets))
+    return [5359.887, -2194.661, 5330, -2179, 16];
+  // Look past the tree pit at the two doors under the Windsor canopy.
+  if (b[4] === 6395 && approachFor(b)?.onCourt(streets))
+    return [4951.023, -2308.283, 4985, -2306, 14];
+  // Face the pair of stair flights on Harvard and the brick walk on
+  // Trowbridge through the gaps between the trees.
+  if (b[4] === 5907 && approachFor(b)?.onCourt(streets))
+    return [691.185, -2619.509, 689, -2670, 17];
+  if (b[4] === 6086 && approachFor(b)?.onCourt(streets))
+    return [-56.845, -2512.921, -9, -2525, 16];
+  // On narrow Murdock, stay opposite the projecting bay, clear of
+  // the tree over the entrance. On Elm, look down the garage side.
+  if (current && b[4] === 6271 && b[2] === "BLDG" && entryFor(b)?.file === "6271.bin?v=f25527645b1b" &&
+      streets.drives?.[1854]?.[0]?.slice(-6).join() === "35921,-23707,35870,-23674,35913,-23590")
+    return [3570.733, -2378.454, 3595, -2380, 13];
+  if (current && b[4] === 5642 && b[2] === "BLDG" && entryFor(b)?.file === "5642.bin?v=5b6264ad53e0" &&
+      streets.perimeters?.fences?.[431]?.join() === "432,FENCE,0,40026,-28889,40181,-28515,39509,-28269,39247,-28169")
+    return [4012.655, -2918.425, 3985.6, -2879.4, 15];
+  // Look across Lee toward the steps, clear of the angled driveway.
+  if (b[4] === 5191 && approachFor(b)?.onCourt(streets))
+    return [1275.390, -3558.568, 1226, -3515, 17];
+  // Both doors at 155–157 Spring are on Seventh, behind the low fence.
+  if (b[4] === 5565 && approachFor(b)?.onCourt(streets) &&
+      streets.perimeters?.fences?.[534]?.join() === "535,FENCE,0,70659,-29444,70749,-28939")
+    return [7042.644, -2955.778, 7084.644, -2925.778, 17];
+  // On Tremont the lot approach faces number 4. Stand across
+  // the street from the bay and mansard at number 6.
+  if (current && b[4] === 5303 && b[2] === "BLDG" && entryFor(b)?.file === "5303.bin?v=4bca6488af6b" &&
+      streets.perimeters?.fences?.[1171]?.join() === "1172,FENCE,0,33618,-31653,34110,-30721,34516,-30934,34591,-30785")
+    return [3348.734, -3146.664, 3377, -3162, 18];
+  // From the lot centre a click on the paired stairs selects 20.
+  // Look past the street tree at 18's half of the landing from Cogswell.
+  if (b[4] === 18071 && approachFor(b)?.onCourt(streets) && streets.trees?.[2426]?.join() === "-34764,47270,24")
+    return [-3512.138, 4707.639, -3456.883, 4712.660, 20];
+  if (current && b[4] === 5538 && b[2] === "BLDG" && entryFor(b)?.file === "5538.bin?v=f6a1c22f235f" &&
+      streets.trees?.[20699]?.join() === "30519,-29655,2.2")
+    return [3078, -2958, 3026, -2962, 20];
+}
+
+// At 17 Cogswell the estimated trunk falls on the photographed brick
+// walk. The 30 low vegetation returns in the bed beside it have a median
+// position of (-3609.90, 4767.45) and top out at 6.69 ft above the datum.
+// Seat the supplemental plant there before indexing trunks and branches.
+// Keep the source canopy and all surveyed street trees intact.
+export function fitCogswellBed(inventory, shapes, yards, streets, buildings) {
+  const i = 46725, point = streets.trees?.[i], record = inventory?.records?.[i];
+  const source = record?.[6];
+  if (!source?.yard || !inventory.sha256 || shapes?.sha256 !== inventory.sha256 ||
+      yards?.sha256 !== "2d68e102b99acd794d4cb5a285e85762b402e0dcb2945a878fc9001f4a3b3123" ||
+      point?.[0] !== -36082 || point[1] !== 47708 || point[2] !== 3.6 ||
+      point.length !== 3 || !point.every((v, k) => v === record[k]) || record[5] !== -1 - i ||
+      shapes.rows?.[i] !== source.row || shapes.near?.[i] ||
+      source.row?.join() !== "36,16,4,4,15,10,9,10,13,12,9,20,18,17,16,15,13") return;
+  const house = buildings.find(b => b[4] === 18068);
+  if (!house || !approachFor(house)?.onCourt(streets)) return;
+  const x = -36099, y = 47674;
+  streets.trees[i] = [x, y, point[2]];
+  inventory.records[i] = [x, y, ...record.slice(2)];
+  shapes.rows[i] = [36,7,1,4,4,4,4,5,5,4,4,20,19,18,17,14,10];
+}
+
+// Pemberton Street faces garages. On Sherman the nearer house hides
+// the row. Each view gives the eye, target and a street point reachable
+// from that court without cutting through another house.
+export function houseCourt(b, streets) {
+  // 31 Jay stands behind 33. Face it from their shared driveway.
+  // This house has a packed shape but no measured stair or paving.
+  if (current && b[4] === 4839 && b[0] === "578-35" && b[2] === "BLDG" && onJayDrive(streets))
+    return [526, -4548, 480, -4553, 566, -4542];
+  const study = approachFor(b);
+  if (study?.onCourt?.(streets)) return study.view;
+}
+
+export function measuredApproach(b, homes) {
+  const row = b[4], study = approachFor(b);
+  if (!study) return;
+  if (homes.paving.add(b, null, null, study) === false) return;
+  // The photograph only shows part of the bay through the shrubs. The
+  // low returns put three clumps between it and the street tree.
+  if (row === 18071) homes.shrubs.push(
+    [-3465.353,-4725.671,4.82,7.04], [-3461.966,-4726.391,5.39,9.18], [-3459.126,-4728.645,4.73,8.64]);
+  // A round shrub obscures most of the north basement sash at 59.
+  if (row === 18049) homes.shrubs.push(
+    [-5651.474,-6262.95,4.02,3.78], [-5651.382,-6260.231,1.24,1.06]);
+  if (study.shrubs) homes.shrubs.push(...study.shrubs);
+  // The small tree in the driveway photo hides the south bay. The
+  // lower clusters follow the 2021 vegetation returns beside the drive.
+  if (row === 4675) homes.shrubs.push(
+    [523.49,4974.86,3.46,5.45], [527.42,4975.92,6.4,10.54], [531.8,4977.19,4.74,7.26]);
+  // The 2026 aerial shows one round bed in the middle of the court.
+  // The lower group lies between the two outer steps in the snow view.
+  if (row === 18096) homes.shrubs.push([-5706.5,-4190.1,4.43,2.56]);
+  if (row === 18095) homes.shrubs.push(
+    [-5726.04,-4179.5,2.5,4.54], [-5723.76,-4180.8,2.93,4.85], [-5724.91,-4182.23,2.75,3.9]);
+  if (row === 18079) homes.shrubs.push(
+    [-5476.318,-4672.732,2.12,3.82], [-5477.405,-4670.862,1.24,1.1], [-5477.888,-4669.246,1.1,.88]);
   if (row === 18100) homes.shrubs.push(
     [-2651.79,-4115.40,1.76,1.35], [-2652.79,-4114.32,1.91,1.56], [-2653.89,-4113.17,1.81,1.37],
     [-2654.99,-4111.93,1.93,1.79], [-2655.98,-4111.01,1.77,1.61]);
 }
 
 export function houseSeats(byRow, active, terrain, site, seats) {
-  for (const [row, version, grades, surface = 0] of stairGrades) {
+  for (const [row, version, grades, surface = 0, closeOnly = false] of stairGrades) {
     const b = byRow.get(row);
-    if (!b || b[2] !== "BLDG" || seats?.has(b) || entryFor(b)?.file !== row + ".bin?v=" + version || !active(b)) continue;
+    if (!b || b[2] !== "BLDG" || seats?.has(b) || entryFor(b)?.file !== row + ".bin?v=" + version || !active(b, closeOnly)) continue;
     // A shared landing stays level. Split the small residual across the flights.
     const base = surface + grades.reduce((sum, [x, y, z]) => sum + terrain.elevationAt(x, y) - z, 0) / grades.length;
     const ordinary = site(b);
-    (seats ??= new Map()).set(b, { ...ordinary, base, bottom: Math.min(ordinary.bottom, base) });
+    const seat = { ...ordinary, base, bottom: Math.min(ordinary.bottom, base) };
+    // The open lattice, sill and treads at 33 Jay start below the survey
+    // origin. Only posts and risers at the low court need foundation fill.
+    if (row === 4844) seat.skirtLimit = -1.04;
+    // The white basement frames at Seventh descend below the survey
+    // origin. Extend only the footing and the two recessed stairs.
+    if (row === 6736) seat.skirtLimit = -.71;
+    // The recessed bottom panels otherwise cast two gray foundation
+    // strips down the door. Only the stone and wall reach the ground.
+    if (cogswell.some(([n]) => n === row)) seat.skirtLimit = .14;
+    (seats ??= new Map()).set(b, seat);
   }
   return seats;
 }
 
-// Four supplemental trees at the Porter lofts. The end wall, two
-// rear roofs and the front hood are respectively 5.0, 17.8, 24.8
-// and 10.2 ft from their points. Limit the sprays towards the houses
-// in half feet, starting east and turning north. Keep the roots,
-// heights and source rows. Check both the close wood and the far cards.
-function porterTrees(inventory, shape) {
-  if (!porter.every(([row, version]) => index.rows[row]?.file === row + ".bin?v=" + version)) return shape;
+// Limit the sprays towards these houses in half feet, starting east
+// and turning north. Keep roots, heights and source rows intact.
+function fitCourt(inventory, shape, homes, variant, apply) {
+  if (!homes.every(([row, version]) => index.rows[row]?.file === row + ".bin?v=" + version)) return shape;
   const trees = new Map();
   function fit(i, x, y, profile, limits, lean) {
     const record = inventory?.records?.[i], source = shape(i);
     if (!record?.[6]?.yard || record[0] !== x || record[1] !== y || record[5] !== -i - 1 ||
         source?.near || source?.lean || source?.row?.join() !== profile) return;
-    const fitted = { ...source, variant: "porter", near: limits.concat(Array(8).fill(0)) };
+    const fitted = { ...source, variant, near: limits.concat(Array(8).fill(0)) };
     if (lean) fitted.lean = lean;
     trees.set(i, fitted);
     return fitted;
   }
+  apply(fit);
+  return trees.size ? i => trees.get(i) ?? shape(i) : shape;
+}
+
+// Four supplemental trees at the Porter lofts. The end wall, two
+// rear roofs and the front hood are respectively 5.0, 17.8, 24.8
+// and 10.2 ft from their points.
+function porterTrees(fit) {
   // Most low returns beside 50 are south of the estimate. Give the
   // crown a slight lean away from the wall, leaving the foot in place.
   fit(48119, -27322, 40470, "47,18,5,16,17,10,13,17,13,15,14,20,18,17,16,15,13",
@@ -118,7 +596,89 @@ function porterTrees(inventory, shape) {
   // 7 ft and 9 ft above grade. Keep the clear space over the paving.
   fit(48524, -26874, 40723, "65,19,6,22,32,19,17,20,30,22,15,20,15,0,14,11,13",
     [22,19,17,15,18,16,20,15]);
-  return trees.size ? i => trees.get(i) ?? shape(i) : shape;
+}
+
+function bellisTrees(fit) {
+  // At the rear terrace the 339 vegetation returns 16–25 ft above
+  // the court within 16 ft of the point centre 3.1 ft west of it.
+  fit(42496, -57399, 41152, "158,43,8,52,24,25,54,33,47,35,19,19,20,18,16,14,13",
+    [46,16,17,28,33,47,35,19], [-2,0,15]);
+  // The west wall is about 14 ft from this point. The low sprays
+  // extend into the wall, especially on the far cards. In the same
+  // radius just 19 returns fall at 6–10 ft, against 188 at 16–25 ft.
+  const west = fit(42499, -57592, 41595, "187,48,7,28,43,46,38,37,24,51,34,20,20,14,10,11,10",
+    [16,22,46,38,37,24,42,19], [-1.38,0,11]);
+  if (west) {
+    west.row = west.row.slice();
+    west.row[2] = 11;
+    west.row[11] = 13;
+    west.row[12] = 15;
+  }
+  // By 1 Bellis the 38 vegetation returns 6–10 ft up within 9.1 ft
+  // lie a median 3.7 ft north of the point, above the corner planting.
+  fit(43146, -56609, 41673, "48,22,6,8,11,16,8,12,9,16,9,20,18,17,16,15,13",
+    [8,11,16,8,6,4,5,9], [.4,3.77,7.2]);
+}
+
+// The two estimated crowns on either side of 203-7 currently cross
+// the eaves. No vegetation returns above 3 ft over this roof in 2021.
+// Keep the free sides full and shorten the sprays towards the walls.
+function pembertonTrees(fit) {
+  fit(43182, -54802, 46169, "143,34,9,51,46,26,26,61,31,30,48,20,18,17,16,15,13",
+    [41,26,26,26,61,31,30,48]);
+  fit(43183, -54203, 46247, "304,80,22,37,50,52,52,34,46,61,35,20,17,16,14,11,9",
+    [37,50,52,43,34,46,61,35]);
+}
+
+// At 19 Cogswell, 325 vegetation returns within 17 ft and 13–35 ft
+// above the datum sit a median 7.63 ft south of the estimated root.
+// Limit each reach to the 95th percentile above 8.5 ft after the lean.
+function cogswellTree(fit) {
+  fit(46720, -36126, 47450, "158,43,9,33,25,26,39,44,26,21,44,20,13,10,11,10,9",
+    [28,25,26,24,27,26,19,25], [-.17,-7.63,20]);
+}
+
+// The angled glazing at 20 Decatur sits under the first yard crown.
+// The two garden views show a clear stair and a low shrub at the rail.
+// At the foot of the stair the 2021 vegetation returns jump from
+// .46 ft to 9.38 ft above the model datum. Estimate the clear space
+// by shortening sprays towards the walls and stair.
+function decaturTrees(fit) {
+  fit(53641, 17284, -62437, "127,36,9,30,33,29,35,34,26,35,29,20,18,17,16,15,13",
+    [30,30,16,14,32,26,35,29]);
+  const garden = fit(53642, 16746, -62401, "237,52,7,49,72,36,39,49,47,57,49,20,15,11,11,10,9",
+    [49,72,36,39,49,47,57,49]);
+  if (garden) {
+    // Farther back over the table there are 19 returns below 2.11 ft
+    // and 22 above 39 ft. Lift and narrow the bottom band of this
+    // taller crown without shortening the upper branches.
+    garden.row = garden.row.slice();
+    garden.row[2] = 14;
+    garden.row[11] = 13;
+  }
+  fit(53649, 17208, -61805, "180,55,18,29,32,29,23,19,20,40,47,18,16,18,20,17,15",
+    [29,32,29,23,19,20,25,35]);
+  fit(53651, 16816, -61715, "336,62,15,72,72,105,65,47,108,94,79,20,20,20,18,14,11",
+    [72,72,105,65,47,108,88,62]);
+}
+
+function jayTrees(fit) {
+  // The north wing stands just two feet from the estimated stem.
+  // Within 7.5 ft of it, three vegetation returns between 5.1 and
+  // 26 ft sit at 19.39–20.87 ft above the datum. Start the full crown
+  // at 26 ft so even its lowest distant sprays clear the two roofs.
+  const north = fit(51631, 4700, -46002, "177,47,11,54,27,13,37,54,31,13,39,20,20,19,17,12,11",
+    [54,27,13,37,54,25,13,24]);
+  if (north) {
+    north.row = north.row.slice();
+    north.row[2] = 26;
+    north.row[11] = 10;
+  }
+  // At the other end the garden eave is 10.4 ft to the north. The
+  // 42 vegetation returns at 8–21 ft within 15 ft of the point have
+  // a median offset of 1.64 ft west and 4.61 ft south. Lean partway.
+  fit(51628, 4590, -46503, "138,44,7,21,33,22,25,22,32,30,21,19,18,20,19,17,10",
+    [18,16,14,25,22,32,30,21], [-1,-2.5,12]);
 }
 
 // The supplemental crown beside 15 fills the entry and the gable.
@@ -128,7 +688,12 @@ function porterTrees(inventory, shape) {
 // limits on the sprays are an illustration of that open approach.
 export function courtTree(inventory, yards, surveyed) {
   if (!current || yards?.sha256 !== "2d68e102b99acd794d4cb5a285e85762b402e0dcb2945a878fc9001f4a3b3123") return surveyed;
-  const shape = porterTrees(inventory, surveyed);
+  const lofts = fitCourt(inventory, surveyed, porter, "porter", porterTrees);
+  const terrace = fitCourt(inventory, lofts, eastPemberton, "pemberton", pembertonTrees);
+  const court = fitCourt(inventory, terrace, bellis, "bellis", bellisTrees);
+  const rowHouses = fitCourt(inventory, court, cogswell, "cogswell", cogswellTree);
+  const garden = fitCourt(inventory, rowHouses, [decatur], "decatur", decaturTrees);
+  const shape = fitCourt(inventory, garden, [jay], "jay", jayTrees);
   const i = 39981, record = inventory?.records?.[i];
   if (!courtCurrent() || !record?.[6]?.yard || record[0] !== -69991 || record[1] !== 29679 || record[5] !== -39982) return shape;
   const source = shape(i);
@@ -140,27 +705,113 @@ export function courtTree(inventory, yards, surveyed) {
   return j => j === i ? fitted : shape(j);
 }
 
+// The pack stores small changes of material with the painted joinery.
+// Match a swatch only where the photo shows what is under the paint,
+// and only on the exact set of faces checked against that photo.
+const photoFinishes = new Map([
+  // The scalloped bands stop at the corners of the projecting Webster bay.
+  ["5746.bin?v=d9bfcae92c2c", ["463-5", { "#cbc5b8": "scallop" }]],
+  // Brick behind the Thorndike porch and below the clapboards on Winter.
+  ["5619.bin?v=c3128524288d", ["471-16", { "#7b4b3e": "brick" }]],
+  ["6973.bin?v=7ddb9da50efe", ["393-6", { "#7a4a42": "brick" }]],
+  // Brick at the Windsor steps and under both Amory facades.
+  ["6273.bin?v=f37761020145", ["394-25", { "#75504a": "brick" }]],
+  ["6442.bin?v=d3f4fc963095", ["418-7", { "#6e5c55": "brick" }]],
+  ["6764.bin?v=aa8e2824eada", ["374-38", { "#5b3630": "brick" }]],
+  // At 35 West the painted brick returns beside the arcade. Only
+  // the outside wall is visible. Other gray faces stay plain.
+  ["5722.bin?v=c56a8bab2b3a", ["464-7", { "#a3a6ac": "buffBrick" }]],
+  // The stone at 103 Seventh stops at the eaves. The dormer cheeks
+  // show light siding. The two low cheeks by the steps are brick.
+  ["5749.bin?v=965282ad465b", ["474-4", { "#8a8a87": "stripStone", "#c6ccd6": "boards" }]],
+  // Course the blue siding below the belt at 292 Prospect, leaving the
+  // inset panels of the bay smooth. At 77 Tremont only the base is brick.
+  ["6779.bin?v=7a294beacd8c", ["403-7", { "#44616c": "wall" }]],
+  ["6974.bin?v=5a94de6d381f", ["377-21", { "#7a3b35": "brick" }]],
+  // Course the red foundation and the scalloped green dormer separately
+  // from the square shingle below it at 134–136 Hancock.
+  ["5498.bin?v=8fa3ceb09845", ["490-5", { "#96504a": "brick", "#587058": "scallop" }]],
+  // The brick at the entry continues across the low band on Seventh.
+  ["6736.bin?v=4c415017ba0b", ["402-9", { "#7d4b47": "brick" }]],
+  // The neutral exterior at 434–436 Windsor is stucco. Brick shows
+  // at the heads and sills. Keep the dark red cornice and porch paint.
+  ["6395.bin?v=7f220f11995f", ["418-2", { "#c6c3bd": "stucco", "#8d4c42": "brick" }]],
+  // Acorn's brick foundation below the bay, and the recessed brick wall
+  // facing Seventh at 155–157 Spring. The upper stories remain wood.
+  ["3696.bin?v=d1345365919e", ["727-3", { "#8a4a3a": "brick" }]],
+  ["5565.bin?v=34a339b9f908", ["477-13", { "#a08a70": "buffBrick" }]],
+  // At 33 Hancock the same courses continue through two shades of gray.
+  ["5079.bin?v=8f6f873a8229", ["545-22", { "#a59a90": "wall", "#bcc2bc": "wall" }]],
+  // 502 Green, from the foundation up to the left return.
+  ["5029.bin?v=c45f5b435886", ["558-11", { "#70403a": "brick", "#8a908b": "cedar", "#8b7d74": "boards" }]],
+  // The lower bays at 231 Norfolk, gable at 364 Harvard and side of 381 Harvard.
+  ["5561.bin?v=377b16153873", ["441-33", { "#7f8766": "boards" }]],
+  ["6140.bin?v=9549231d46f5", ["444-3", { "#adb091": "scallop" }]],
+  ["6527.bin?v=30591b9f867a", ["366-25", { "#c49f75": "cedar" }]],
+]);
+
+// The compact layout stores x, y and z separately, then corner indices.
+// Each section has a run of low bytes followed by its high bytes. Reset
+// the sum per axis and use 16-bit wraparound, including for negative steps.
+function readDeltas(bytes, offset, target, stride) {
+  const length = target.length;
+  let i = offset;
+  for (let axis = 0; axis < stride; axis++) {
+    let sum = 0;
+    for (let j = axis; j < length; j += stride, i++) {
+      sum = (sum + bytes[i] + (bytes[i + length] << 8)) & 65535;
+      target[j] = sum;
+    }
+  }
+  return target;
+}
+
+// The lower mansard slopes at 6 Tremont and 330 Windsor rise 7.5
+// and 8 feet per foot. Their slate courses show in both photographs.
+// Keep the other roofs, vertical fascia and dormer returns as drawn.
+const mansards = new Map([
+  ["5303.bin?v=4bca6488af6b", ["441-42", "#8d6660"]],
+  ["5337.bin?v=ee8d06619dc4", ["503-14", "#4b4848"]],
+]);
+
 export function readDetail(data, entry, scale = index.scale) {
   if (data.byteLength !== entry.bytes) throw Error("Incomplete house detail");
-  const shape = new Int16Array(data, 0, entry.vertices * 3);
-  let at = Math.ceil(shape.byteLength / 4) * 4;
+  const compact = entry.layout === "delta16";
+  if (entry.layout !== undefined && !compact) throw Error("Unknown house detail layout");
+  if (compact && entry.vertices > 65536) throw Error("Too many vertices for delta16");
   const triangles = entry.groups.reduce((n, g) => n + g[2], 0);
-  const corners = new Uint32Array(data, at, triangles * 3);
-  at += corners.byteLength;
+  const bytes = new Uint8Array(data), align = n => Math.ceil(n / 4) * 4;
+  const start = align(entry.vertices * 6);
+  const end = start + triangles * (compact ? 6 : 12);
+  const at = align(end);
+  if (at + entry.panes * 28 !== data.byteLength) throw Error("Bad house detail");
+  for (let i = entry.vertices * 6; i < start; i++) if (bytes[i]) throw Error("Bad house detail padding");
+  for (let i = end; i < at; i++) if (bytes[i]) throw Error("Bad house detail padding");
+  const shape = compact ? readDeltas(bytes, 0, new Int16Array(entry.vertices * 3), 3)
+    : new Int16Array(data, 0, entry.vertices * 3);
+  const corners = compact ? readDeltas(bytes, start, new Uint16Array(triangles * 3), 1)
+    : new Uint32Array(data, start, triangles * 3);
   const glass = new Float32Array(data, at, entry.panes * 7);
-  if (at + glass.byteLength !== data.byteLength) throw Error("Bad house detail");
+  const mansard = current && mansards.get(entry.file);
   const [X, Y] = entry.origin;
   // Keep the indexed source. On a block of measured houses hundreds of
   // thousands of triangles used to retain three separate JS points each.
   for (let i = 0; i < corners.length; i++)
     if (corners[i] >= entry.vertices) throw Error("Bad house detail index");
   const point = i => [X + shape[i * 3] / scale, Y + shape[i * 3 + 1] / scale, shape[i * 3 + 2] / scale];
+  const match = current && photoFinishes.get(entry.file);
+  const finishes = match && match[0] === entry.id ? match[1] : undefined;
   let n = 0;
   const groups = entry.groups.map(([kind, paint, count]) => {
     const indices = corners.subarray(n, n + count * 3);
+    const swatch = finishes?.[paint];
     n += count * 3;
     return {
       kind, paint, indices,
+      finish: kind === "paint" || (kind === "wall" && swatch === "stucco") ? swatch : undefined,
+      westReturn: swatch === "buffBrick" && entry.id === "464-7",
+      stripStone: kind === "wall" && swatch === "stripStone",
+      slate: kind === "roof" && mansard?.[0] === entry.id && mansard?.[1] === paint,
       get faces() {
         return Array.from({ length: count }, (_, i) =>
           [point(indices[3 * i]), point(indices[3 * i + 1]), point(indices[3 * i + 2])]);
@@ -172,7 +823,8 @@ export function readDetail(data, entry, scale = index.scale) {
     const [x, y, low, u, v, width, height] = glass.subarray(i, i + 7);
     panes.push({ X: X + x, Y: Y + y, u, v, low, width, height });
   }
-  return { groups, panes, footing: entry.footing, siding: entry.siding, X, Y, shape, scale, triangles };
+  const materials = finishes && new Set(Object.values(finishes));
+  return { groups, panes, footing: entry.footing, siding: entry.siding, materials, X, Y, shape, scale, triangles };
 }
 
 async function load(row, entry) {
@@ -202,9 +854,15 @@ function normal([p, q, r]) {
   return n.map((v) => v / len);
 }
 // Siding courses follow height, so clapboards line up around a corner.
-function wallUV(tri, [nx, ny]) {
+function wallUV(tri, [nx, ny], width = 8.3, height = 9) {
   const len = Math.hypot(nx, ny) || 1;
-  return tri.map(([x, y, z]) => [(x * ny - y * nx) / len / 8.3, (z - .52) / 9]);
+  return tri.map(([x, y, z]) => [(x * ny - y * nx) / len / width, (z - .52) / height]);
+}
+// The outside face at 35 West starts 48.3 ft to the right of the
+// survey origin. Keep the window reveals, coping and court in flat paint.
+function onWestReturn(tri, [nx, ny], X, Y) {
+  const out = (x, y) => x * .900921 - y * .433984;
+  return out(nx, ny) > .99 && tri.every(([x, y]) => out(x - X, y - Y) > 48.28);
 }
 const flatUV = (tri) => tri.map(([x, y]) => [x / 8, y / 8]);
 
@@ -252,9 +910,13 @@ function* prepare(detail, { surfaces, linear, group = detail, previous }) {
     }
   }
   for (const group of detail.groups) {
-    const { kind, paint, indices } = group;
-    const tint = surfaces[kind].tint, color = linear(paint);
-    if (kind === "paint") {
+    const { finish, paint, indices } = group;
+    const kind = finish && surfaces[finish] ? finish : group.kind;
+    const color = linear(paint);
+    const tint = kind === group.kind ? surfaces[kind].tint : paintOver(paint, surfaces[kind].batch.mat).toArray();
+    const tiles = surfaces.tiles?.paints.includes(paint) && surfaces.tiles;
+    const slate = group.slate && paintOver(paint, surfaces.roof.batch.mat).toArray();
+    if (kind === "paint" && !tiles) {
       for (let i = 0; i < indices.length; i++) {
         const p = 3 * indices[i];
         painted(X + shape[p] / scale, Y + shape[p+1] / scale, shape[p+2] / scale, color);
@@ -263,14 +925,30 @@ function* prepare(detail, { surfaces, linear, group = detail, previous }) {
       continue;
     }
     for (const tri of group.faces) {
+      const panel = tiles && tiles.project(tri);
+      if (panel) {
+        const white = [1, 1, 1];
+        put("tiles", tri, [white, white, white], panel);
+        continue;
+      }
       const n = normal(tri), level = Math.abs(n[2]);
-      if (kind === "roof" && level > .23) {
+      if (slate && level > .10 && level < .16) {
+        // Local coordinates keep adjacent courses together after rounding.
+        const local = tri.map(([x, y, z]) => [x - X, y - Y, z]);
+        put("roof", tri, [slate, slate, slate], residentialRoofUV(local));
+      } else if (kind === "roof" && level > .23) {
         const shade = tint.map((v) => v * (level > .988 ? .53 : .33));
         put("roof", tri, [shade, shade, shade], residentialRoofUV(tri));
-      } else if (kind === "wall" && level < .5) {
-        put("wall", tri, tri.map((p) => tint.map((v) => v * wallTone(p[2]))), wallUV(tri, n));
+      } else if (level < .5 && (kind === "wall" || kind === "boards" || kind === "cedar" || kind === "scallop" || kind === "stucco")) {
+        // On Seventh about fourteen narrow courses span one window.
+        // Four courses per repeat in the gray ashlar texture.
+        const uv = group.stripStone ? wallUV(tri, n, 4, 1.5) : wallUV(tri, n);
+        put(kind, tri, tri.map((p) => tint.map((v) => v * wallTone(p[2]))), uv);
       } else if (kind === "brick") {
         put("brick", tri, [tint, tint, tint], level < .5 ? wallUV(tri, n) : flatUV(tri));
+      } else if (kind === "buffBrick" && (!group.westReturn || onWestReturn(tri, n, X, Y))) {
+        const uv = level < .5 ? wallUV(tri, n, FACADE_SIZE.feetWide, FACADE_SIZE.feetHigh) : flatUV(tri);
+        put(kind, tri, [tint, tint, tint], uv);
       } else {
         for (const [x, y, z] of tri) painted(x, y, z, color);
       }
