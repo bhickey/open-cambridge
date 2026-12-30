@@ -4,6 +4,22 @@ import { steelPlace } from "./civic/steel-place.mjs";
 export const gates = [
   ...harvard,
   ...steelPlace,
+  // Patio dividers at the even numbers of Mildred Hamilton Place.
+  // Only the last leg of 3330 reaches one of the low shed roofs.
+  ...[
+    [3330, 2, [3197, -52746, 3299, -52780, 3305, -52859, 3057, -52976]],
+    [5755, 0, [2799, -52061, 2617, -52128]],
+    [5756, 0, [2926, -52319, 2745, -52405]],
+    [14808, 0, [2680, -52266, 2860, -52184]],
+  ].map(([id, segment, path]) => ({ row: 4579, id, path, segment, from: 0, to: 1 })),
+  // The approach to 4 Mason crosses the bend in this line. Keep
+  // both existing porch openings farther along the run at 12 Mason.
+  ...[
+    [1, 0.923, 1], [2, 0, 0.0524],
+  ].map(([segment, from, to]) => ({
+    row: 1169, id: 17759, segment, from, to,
+    path: [-32260, -7066, -32173, -7029, -32041, -6966, -31309, -6746, -31288, -6772],
+  })),
   // The wall at 51 Moulton follows the low leg of the switchback.
   // At 59 the mapped fences are the two edges of the entrance ramp.
   { row: 12324, id: 6567, kind: "WALL", path: [-100457, 47780, -100280, 47760], segment: 0, from: 0, to: 1 },
@@ -76,6 +92,12 @@ export const gates = [
   {
     row: 777, id: 1132, kind: "RETWALL", path: [89355, -21648, 89719, -21806, 90010, -21938, 90192, -22054],
     segment: 2, from: 0.81, to: 1,
+  },
+  // The two iron runs at 334 Broadway already leave a gap for
+  // the path. Only the short right return needs its own drawing.
+  {
+    row: 5452, id: 1652, path: [26160, -29834, 26217, -29864],
+    segment: 0, from: 0, to: 1,
   },
   // The white front pickets at 49 Hancock follow one existing length.
   // Keep the three side lengths, the gate and the driveway fence.

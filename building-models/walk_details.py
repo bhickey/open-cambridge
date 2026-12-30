@@ -2,6 +2,8 @@
 """Pack the measured windows, doors, porches and trim of chosen houses for Walk. No AI, no downloads.
 
   python building-models/walk_details.py 10683 [more rows]   packs or refreshes these rows from their work folders
+  python building-models/walk_details.py --compact ROW...   opts these rows into lossless 16-bit deltas
+  python building-models/walk_details.py --fit-grid ROW...  checks triangle winding and fits narrow faces to the grid
   python building-models/walk_details.py --check             compares the packed rows with their saved specs, offline
 
 walk.py packs the plain shape of every saved building, and Walk adds its own openings. Rows packed here are drawn close up
@@ -10,15 +12,20 @@ from the finished model instead. Choose houses whose openings were measured from
 Each file holds triangles (vertices as int16 at SCALE to the foot from the origin in index.json, then uint32 corners) and
 panes of glass (float32: x, y, bottom, outward normal x and y, width, height). A model
 with only blank walls has no panes. index.json lists the groups in triangle order.
+Optional delta16 files keep the same coordinates, triangle order and glass.
+They store consecutive differences for x, y, z and corner indices, starting
+at zero for each run, modulo 65536. The three coordinate runs together
+and the corner run each store all low bytes then all high bytes. Both
+sections end on a four-byte boundary for the following typed array.
 `footing` colors the wall that Walk extends below the model on a sloping lot.
-`siding` names the timber color when the textured walls are the upper
-clapboards and the smooth coat underneath is the larger part of the house.
+`siding` names the timber color when the clapboards share a house
+with a larger brick or stucco section.
 """
 
 import json, pickle, struct, sys
 from pathlib import Path
 import numpy as np
-import identity, made
+import build, identity, made
 from build import COLORS, SIDE
 from walk import MASONRY, ORIGIN, ROOT
 
@@ -75,28 +82,393 @@ def pane(v, f, middle, outward=None):
     return [*(u * np.array([-n[1], n[0]]) + d * n), v[:, 2].min(), *n, np.ptp(along), np.ptp(v[:, 2])]
 
 
-def pack(row):
+def packed_rails(row, saved, digest):
+    """Only the checked, uncut runs on Union, West, Elm and Tremont."""
+    if (row, saved.get("building_id"), digest) not in {
+        (5558, "443-40", "a71a2c84b528"),
+        (5722, "464-7", "18f38d1498bd"),
+        (6716, "391-17", "e06aff688227"),
+        (6974, "377-21", "c2d56eac52e3"),
+    }:
+        return {}
+    return {p["name"]: p for p in saved["spec"]["parts"] if p["type"] == "rail"}
+
+
+def rail_mesh(part):
+    # The solid union spans dozens of uprights with thin triangles that
+    # can fold on the 1/200 ft grid. Keep the same bars and their hidden
+    # joints. The model, contact checks and GLB still use the union.
+    points, faces, n = [], [], 0
+    for bar in build.rail_members(part):
+        mesh = bar.to_mesh()
+        points.append(mesh.vert_properties[:, :3])
+        faces.append(mesh.tri_verts + n)
+        n += len(points[-1])
+    return np.concatenate(points), np.concatenate(faces)
+
+
+def stable_diagonals(v, faces):
+    """Keep flat trim facing out on the 1/200 ft grid, without moving a vertex."""
+    q = np.round(v * SCALE)
+
+    def normal(t):
+        return np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+
+    def facing(f):
+        return (normal(v[f]) * normal(q[f])).sum(axis=1)
+
+    # A thin corner can fold across a long diagonal when the two ends
+    # round in opposite directions. Try the other diagonal of the same
+    # flat quadrilateral. Never cross a crease or a material boundary.
+    bad = np.flatnonzero(facing(faces) <= 0)
+    if not len(bad):
+        return faces
+    faces = faces.copy()
+    for i in bad:
+        best, match = 0, None
+        for k in range(3):
+            a, b, c = np.roll(faces[i], k)
+            for j in np.flatnonzero((faces == a).any(axis=1) & (faces == b).any(axis=1)):
+                if j == i:
+                    continue
+                d = next(p for p in faces[j] if p != a and p != b)
+                n, other = normal(v[faces[[i, j]]])
+                length = np.linalg.norm(other)
+                if n @ other <= .99999 * np.linalg.norm(n) * length:
+                    continue
+                if abs((v[c] - v[a]) @ other) > .00001 * length:
+                    continue
+                if np.any((faces == c).any(axis=1) & (faces == d).any(axis=1)):
+                    continue
+                new = np.array([[c, a, d], [c, d, b]])
+                # Reject a concave patch, a zero area or a new reversal.
+                if (normal(v[new]) @ other).min() <= 1e-8 * length:
+                    continue
+                score = min(facing(new))
+                if score > best:
+                    best, match = score, (j, new)
+        if match is not None:
+            j, new = match
+            faces[[i, j]] = new
+    return faces
+
+
+def norfolk_grade(name, vertices):
+    """Seat the lower flight at 300 Norfolk without sinking the street door."""
+    # The scan rises .49 ft along the brick sidewalk from the door to
+    # the stair. Walk loses that rise. Keep the landing at 8 ft, distribute
+    # the drop over twelve risers and leave each metal tread level.
+    if name.startswith("lower tread "):
+        v = np.array(vertices, float)
+        step = int(name.split()[-1])
+        v[:, 2] += 8 * (1 - step / 12) - v[:, 2].max()
+    elif name.startswith(("lower stringer ", "lower rail bar ")) or name == "end upright 4":
+        v = np.array(vertices, float)
+        # The top of each stringer is at Y 2.2. Translate the terminal
+        # upright as one piece and keep the rail height above the steel.
+        fraction = 1 if name == "end upright 4" else np.clip((v[:, 1] - 2.2) / 9.4, 0, 1)
+        v[:, 2] -= .49 * fraction
+    else:
+        return vertices
+    return v
+
+
+def jay_grade(name, vertices):
+    """Meet the pavement at 33 Jay in Walk, leaving the survey and GLB alone."""
+    # The scanned walk is 1.83 ft above the patio. Walk's sidewalk is
+    # only about .09 ft higher. Keep the deck, garden steps and street
+    # landing fixed. Distribute the drop over all ten street risers.
+    landing, measured, drawn = 6.50, .68, -1.075
+    if name.startswith(("Jay tread ", "Jay riser ")) or name in ("Jay soffit", "Jay north stringer", "Jay south stringer"):
+        v = np.array(vertices, float)
+        v[:, 2] = landing + (v[:, 2] - landing) * ((landing - drawn) / (landing - measured))
+    elif name in ("Jay north post", "Jay south post", "Jay north rail", "Jay south rail"):
+        # Follow the new slope without stretching the handrail height.
+        v = np.array(vertices, float)
+        v[:, 2] += (measured - drawn) * np.clip((v[:, 0] + 16.43) / (9 * .684), -1, 0)
+    elif name.startswith(("east lift section ", "west lift section ")) or name in (
+        "garage lip", "concrete bed", "east reveal", "west reveal", "middle divider",
+        "garage surround start", "garage surround end",
+    ):
+        # The brick apron beside the garden sits higher in Walk. Keep
+        # all four panels above it, preserving both heads at 5.10 ft.
+        v = np.array(vertices, float)
+        v[:, 2] = 5.10 + (v[:, 2] - 5.10) * ((5.10 + .99) / (5.10 + 1.80))
+    else:
+        return vertices
+    return v
+
+
+def montgomery_grade(name, vertices):
+    """Keep 59 Montgomery's court stair fixed and meet Walk's higher rear lawn."""
+    # The two stair feet are about .08 ft apart in height in the scan.
+    # After the court is seated, the lawn at the bottom of the garden
+    # flight is +.34 in the model frame. Keep the back landing level.
+    landing, measured, lawn = 4.547, -.179, .34
+    if name == "garden flight":
+        v = np.array(vertices, float)
+        v[:, 2] = landing + (v[:, 2] - landing) * ((landing - lawn) / (landing - measured))
+    elif name in ("garden slant", "back newel"):
+        # Keep the handrail height as the bottom tread rises.
+        v = np.array(vertices, float)
+        v[:, 2] += (lawn - measured) * (6 / 7) * np.clip((4.916 - v[:, 1]) / (4.916 + .155), 0, 1)
+    else:
+        return vertices
+    return v
+
+
+def deltas(values):
+    """Separate the high bytes so runs of small differences compress well."""
+    d = np.diff(values, axis=-1, prepend=0).astype("<u2", order="C")
+    return d.view(np.uint8).reshape(-1, 2).T.tobytes()
+
+
+def align(data):
+    return data + bytes(-len(data) % 4)
+
+
+def geometry(data, entry):
+    """Read either layout for offline checks and neighboring building footprints."""
+    n = entry["vertices"]
+    count = 3 * sum(g[2] for g in entry["groups"])
+    start = (6 * n + 3) // 4 * 4
+    compact = entry.get("layout") == "delta16"
+    if "layout" in entry and not compact:
+        raise ValueError("Unknown house detail layout")
+    end = start + count * (2 if compact else 4)
+    glass = (end + 3) // 4 * 4
+    if glass + 28 * entry["panes"] != len(data) or any(data[6*n:start]) or any(data[end:glass]):
+        raise ValueError("Bad house detail length or padding")
+    if compact:
+        if n > 65536:
+            raise ValueError("Too many vertices for delta16")
+
+        def decode(offset, size):
+            lo, hi = np.frombuffer(data, np.uint8, 2 * size, offset).reshape(2, size)
+            return lo + (hi.astype(np.uint16) << 8)
+
+        v = np.cumsum(decode(0, 3*n).reshape(3, n), axis=1, dtype=np.int16).T
+        f = np.cumsum(decode(start, count), dtype=np.uint16)
+    else:
+        v = np.frombuffer(data, "<i2", 3*n).reshape(n, 3)
+        f = np.frombuffer(data, "<u4", count, start)
+    if f.size and int(f.max()) >= n:
+        raise ValueError("Bad house detail index")
+    return v, f.reshape(-1, 3)
+
+
+def otis_panels(name, v):
+    """167 Otis, photo-1 (December 2018). Three light squares on each
+    red shutter, including the pair on the return beside the entrance.
+    Estimate the relief and width. Leave the unseen rear shutters plain.
+    """
+    front = ("shutter left", "shutter right", "front A window 1 shutters", "front A window 2 shutters")
+    if name not in front and name != "right A window 1 shutters":
+        return
+    side = name not in front
+    normal, along_wall = (1, 0) if side else (0, 1)
+    face = v[:, normal].min()
+    edges = np.unique(v[:, along_wall])
+    low, high = v[:, 2].min(), v[:, 2].max()
+    for a, b in edges.reshape(-1, 2):
+        mid, half = (a + b) / 2, min(.34, (b - a) * .32)
+        along, depth = [mid - half, mid + half], [face - .055, face + .015]
+        for z in np.linspace(low, high, 5)[1:-1]:
+            panel = build.box(*(along + depth if side else depth + along), z - half, z + half)
+            mesh = panel.to_mesh()
+            yield mesh.vert_properties, mesh.tri_verts
+
+
+def amory_rake(vertices):
+    """84 Amory, photo-0. Follow the white board on the two roof slopes.
+    Estimate the scallop spacing where branches hide the left end.
+    """
+    front, back = vertices[:, 0].min(), vertices[:, 0].max()
+    face = vertices[vertices[:, 0] == front, 1:]
+    top = np.array([(y, face[face[:, 0] == y, 1].max()) for y in np.unique(face[:, 0])])
+    # The roof already has its own .5 ft fascia. Cut the rounded openings
+    # below it, leaving a narrow straight strip between each pair.
+    stations = []
+    for start, end in zip(top, top[1:]):
+        stations.append((*start, 1.46))
+        for i in range(15):
+            for t in np.linspace(0, np.pi, 9):
+                y, z = start + (end - start) * ((i + .5 - .42 * np.cos(t)) / 15)
+                stations.append((y, z, 1.46 - .47 * np.sin(t)))
+    stations.append((*top[-1], 1.46))
+
+    # Keep each side triangle local to a section. Long thin triangles
+    # joining different arcs can flip when Walk rounds to 1/200 foot.
+    points, faces = [], []
+
+    def quad(a, b, c, d):
+        faces.extend(((a, b, c), (a, c, d)))
+
+    quad(3, 2, 1, 0)
+    for y, z, depth in stations:
+        i = len(points)
+        points.extend(((front, y, z), (back, y, z), (back, y, z - depth), (front, y, z - depth)))
+        if i:
+            for j in range(4):
+                a, b = i + j, i + (j + 1) % 4
+                quad(a - 4, b - 4, b, a)
+    quad(i, i + 1, i + 2, i + 3)
+    return np.array(points), np.array(faces)
+
+
+def winter_hood(v):
+    """98 Winter, both photos. Two sloping braces under a folded metal
+    valance. Estimate their section and spacing on the laser-fitted hood.
+    """
+    front, left, bottom = v.min(axis=0)
+    back, right, _ = v.max(axis=0)
+    for y in (-7.99, -4.31):
+        brace = build.slab([(back, 5.85), (back, 6.08), (front + .85, 7.55), (front + .85, 7.32)],
+                           y - .07, y + .07).to_mesh()
+        # Local extrusion points in y. Reverse winding after swapping y and z.
+        yield brace.vert_properties[:, [0, 2, 1]], brace.tri_verts[:, ::-1]
+    for i, y in enumerate(np.linspace(left, right, 13)[:-1]):
+        width = (right - left) / 12
+        fold = .055 if i % 2 else .015
+        strip = build.box(front - fold, front + .09, y, y + width - .01, bottom - .39, bottom + .11).to_mesh()
+        yield strip.vert_properties, strip.tri_verts
+
+
+def grid_normals(t):
+    a, b, c = t.transpose(1, 0, 2)
+    return np.cross(b - a, c - a)
+
+
+def fit_faces(t):
+    """Snap to integer grid units without losing or turning over a face.
+
+    Try the nearest point first. A long narrow triangle can fold even when
+    its three corners stay distinct. A shared corner may instead use another
+    corner of its grid cell, provided every good incident face stays good.
+    Stop for review if this local search cannot resolve the whole mesh.
+    """
+    if not np.isfinite(t).all():
+        raise ValueError("Non-finite house detail")
+    if (np.abs(t) >= 32767.5).any():
+        raise ValueError("House detail exceeds int16 range")
+    q = np.rint(t).astype(np.int64)
+    n = grid_normals(t)
+    bad = (grid_normals(q) * n).sum(axis=1) <= 0
+    if not bad.any():
+        return q
+
+    # One decision per source position, even across material boundaries.
+    v, f = np.unique(t.reshape(-1, 3), axis=0, return_inverse=True)
+    f = f.reshape(-1, 3)
+    r = np.rint(v).astype(np.int64)
+    occupied = set(map(tuple, r))
+    corners = np.indices((2, 2, 2)).reshape(3, -1).T
+    while bad.any():
+        before = bad.sum()
+        for i in np.flatnonzero(bad):
+            if not bad[i]:
+                continue
+            best = None
+            for a in f[i]:
+                rows, pos = np.where(f == a)
+                lo = np.floor(v[a]).astype(np.int64)
+                candidates = lo + corners * (v[a] != lo)
+                b = r[f[rows, (pos + 1) % 3]]
+                c = r[f[rows, (pos + 2) % 3]]
+                offset = candidates[:, None]
+                dots = (np.cross(b - offset, c - offset) * n[rows]).sum(axis=2)
+                good = dots > 0
+                valid = good[:, (rows == i) | ~bad[rows]].all(axis=1)
+                for k in np.flatnonzero(valid):
+                    p = candidates[k]
+                    if tuple(p) in occupied:
+                        continue
+                    # Prefer more repairs, then the least extra displacement.
+                    cost = np.sum((p - v[a]) ** 2) - np.sum((r[a] - v[a]) ** 2)
+                    score = (-good[k, bad[rows]].sum(), cost)
+                    if best is None or score < best[0]:
+                        best = score, a, p, rows, good[k]
+            if best is not None:
+                _, a, p, rows, ok = best
+                r[a] = p
+                occupied.add(tuple(p))
+                bad[rows] = ~ok
+        if bad.sum() == before:
+            raise ValueError(f"Review {before} collapsed or reversed faces on the Walk grid")
+    return r[f]
+
+
+def fit_rail(part, vertices, faces, local):
+    """Use separate members only for a matching union that folds on the grid."""
+    t = local[faces] * SCALE
+    if ((grid_normals(t) * grid_normals(np.rint(t))).sum(axis=1) > 0).all():
+        return vertices, faces
+    mesh = build.total(build.rail_members(part)).to_mesh()
+    if not (np.array_equal(mesh.vert_properties[:, :3], vertices) and np.array_equal(mesh.tri_verts, faces)):
+        raise ValueError(f"Review the solid rail before packing {part['name']}")
+    return rail_mesh(part)
+
+
+def pack(row, compact=False, fit_grid=False):
     saved, d = json.loads((HERE / "specs" / f"{row}.json").read_text()), HERE / "work" / str(row)
-    if made.load(d / "made.json").get("spec") != made.digest(json.dumps(saved["spec"], sort_keys=True).encode()):
+    digest = made.digest(json.dumps(saved["spec"], sort_keys=True).encode())
+    if made.load(d / "made.json").get("spec") != digest:
         sys.exit(f"Rebuild {row} with model.py rebuild first. Its work folder does not hold the saved model.")
-    built = pickle.load(open(d / "parts.pkl", "rb"))
+    with (d / "parts.pkl").open("rb") as stream:
+        built = pickle.load(stream)
     look = json.loads((ROOT / "walk/house-models/index.json").read_text())["rows"].get(str(row))
     if not look:
         sys.exit(f"Walk does not draw row {row} from a saved model. Run walk.py first.")
     color = COLORS | built["colors"]
-    # One textured wall batch per house. The low stucco at the end of
-    # Porter Road has most of the volume. Keep the clapboards shared by
-    # the adjoining gables even here, with smooth paint below.
-    siding = look[1] == "stucco" and len(look) > 8 and any(
+    # Use the textured wall batch for clapboards even when another
+    # material has more area. Stucco keeps its smooth paint at Porter.
+    # The brick return at 149 Hamilton has a separate masonry batch.
+    siding = look[1] in ("stucco", "brick") and len(look) > 8 and any(
         kind == "wood" and paint == color["wood"] for kind, paint, _ in look[8]
     )
     middle = np.array(saved["frame"]["origin"]) - ORIGIN
     normals = opening_normals(saved["spec"], saved["frame"])
+    rails = packed_rails(row, saved, digest)
+    checked = {p["name"]: p for p in saved["spec"]["parts"] if p["type"] == "rail"} if fit_grid else {}
+    # Window jambs at Prospect, fascia at Columbia and porch lattice
+    # at Union. Only these checked revisions use the diagonal repair.
+    trim = (row, saved.get("building_id"), digest) in {
+        (6779, "403-7", "d5bcd6448398"),
+        (6880, "391-5", "2b9696561477"),
+        (5558, "443-40", "a71a2c84b528"),
+    }
+    norfolk = row == 6423 and saved["building_id"] == "385-1" and digest == "01e1d9c3428e"
+    jay = row == 4844 and saved["building_id"] == "578-34" and digest == "08c534d7cf4e"
+    montgomery = row == 18049 and saved["building_id"] == "49-17" and digest == "f4840014482f"
+    otis = row == 6247 and saved["building_id"] == "423-18" and digest == "e6238d149696"
+    amory = row == 6273 and saved["building_id"] == "394-25" and digest == "99970dfe1b74"
+    winter = row == 6973 and saved["building_id"] == "393-6" and digest == "542f99077425"
     groups, panes = {}, []
     for name, material, _, v, f in built["parts"]:
         if material == "ground":
             continue
+        if name in rails:
+            v, f = rail_mesh(rails[name])
+        elif norfolk:
+            v = norfolk_grade(name, v)
+        elif jay:
+            v = jay_grade(name, v)
+        elif montgomery:
+            v = montgomery_grade(name, v)
+        elif otis and material == "shutter":
+            for panel, faces in otis_panels(name, v):
+                groups.setdefault(("paint", "#e8e0ce"), []).append((turn(panel, saved["frame"]), faces))
+        elif winter and name == "awning":
+            for piece, faces in winter_hood(v):
+                groups.setdefault(("paint", color["metal"]), []).append((turn(piece, saved["frame"]), faces))
+        elif amory and name == "front rake":
+            v, f = amory_rake(v)
+        if name in checked and name not in rails:
+            local = turn(v, saved["frame"]) - [*middle, 0]
+            v, f = fit_rail(checked[name], v, np.asarray(f), local)
         v, f = turn(v, saved["frame"]), np.asarray(f)
+        if trim and (name.endswith(" frame") or name in ("fascia 2", "porch lattice", "porch lattice right")):
+            f = stable_diagonals(v - [*middle, 0], f)
         if material == "glass" and (flat := pane(v, f, middle, normals.get(name))):
             panes.append(flat)
             continue
@@ -105,9 +477,13 @@ def pack(row):
         kind = "roof" if material in ("roof", "slate") else "brick" if material == "brick" else "wall" if wall else "paint"
         groups.setdefault((kind, paint), []).append((v, f))
     vertices, corners, listed, n = [], [], [], 0
-    for (kind, paint), parts in sorted(groups.items()):
-        t = np.concatenate([v[f] for v, f in parts])
-        q = np.round((t - [*middle, 0]) * SCALE).astype(int)
+    ordered = sorted(groups.items())
+    grids = [(np.concatenate([v[f] for v, f in parts]) - [*middle, 0]) * SCALE for _, parts in ordered]
+    if fit_grid:
+        stops = np.cumsum([len(t) for t in grids])[:-1]
+        grids = np.split(fit_faces(np.concatenate(grids)), stops)
+    for ((kind, paint), _), t in zip(ordered, grids):
+        q = t if fit_grid else np.round(t).astype(int)
         if abs(q).max() > 32767:
             sys.exit(f"Row {row} is too large for this format.")
         area = np.linalg.norm(np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]), axis=1)
@@ -121,14 +497,23 @@ def pack(row):
     g = np.array(panes, float).reshape(-1, 7)  # a photo can show only blank walls
     # Keep the panes in the local frame too. City coordinates lose precision as float32.
     g[:, :2] -= middle
-    shape = v.astype("<i2").tobytes()
-    data = shape + bytes(-len(shape) % 4) + f.astype("<u4").tobytes() + g.astype("<f4").tobytes()
+    if compact:
+        if len(v) > 65536:
+            sys.exit(f"Row {row} has too many vertices for delta16.")
+        shape, indices = deltas(v.T), deltas(f)
+    else:
+        shape, indices = v.astype("<i2").tobytes(), f.astype("<u4").tobytes()
+    data = align(shape) + align(indices) + g.astype("<f4").tobytes()
     box = v / SCALE + [*middle, 0]
     entry = dict(id=saved["building_id"], spec=fingerprint(row), file=f"{row}.bin?v={made.digest(data)}", bytes=len(data),
                  origin=[round(float(c), 3) for c in middle], bbox=[round(float(c), 1) for c in (*box[:, :2].min(0), *box[:, :2].max(0))],
                  vertices=len(v), panes=len(g), footing=color["stone"], groups=listed)
     if siding:
         entry["siding"] = color["wood"]
+    if compact:
+        entry["layout"] = "delta16"
+    if fit_grid:
+        entry["fitGrid"] = True
     return data, entry
 
 
@@ -149,18 +534,37 @@ def check():
             sys.exit(f"The saved model of row {row} changed. Run python building-models/walk_details.py {row}.")
         if len(data) != e["bytes"] or made.digest(data) != e["file"].split("=")[1]:
             sys.exit(f"{row}.bin does not match its index entry.")
+        try:
+            v, f = geometry(data, e)
+            if e.get("fitGrid") and not grid_normals(v[f].astype(np.int64)).any(axis=1).all():
+                raise ValueError("Collapsed house detail face")
+        except ValueError as exc:
+            sys.exit(f"{row}.bin: {exc}")
     print(f"{len(rows)} houses with measured openings")
 
 
 def main(args):
     if args == ["--check"]:
         return check()
+    compact, fit_grid = "--compact" in args, "--fit-grid" in args
+    args = [arg for arg in args if arg not in ("--compact", "--fit-grid")]
     if not args or not all(a.isdigit() for a in args):
         sys.exit(__doc__)
     rows = load()
-    OUT.mkdir(exist_ok=True)
+    # Reject a bad fit before replacing any file in a multi-house batch.
+    pending = {}
     for row in args:
-        data, rows[row] = pack(int(row))
+        # An ordinary refresh preserves each existing file's layout.
+        layout = rows.get(row, {}).get("layout")
+        if layout not in (None, "delta16"):
+            sys.exit(f"Unknown house detail layout for row {row}.")
+        fitted = rows.get(row, {}).get("fitGrid", False)
+        try:
+            pending[row], rows[row] = pack(int(row), compact=compact or layout == "delta16", fit_grid=fit_grid or fitted)
+        except ValueError as exc:
+            sys.exit(f"Row {row}: {exc}")
+    OUT.mkdir(exist_ok=True)
+    for row, data in pending.items():
         (OUT / f"{row}.bin").write_bytes(data)
         print(row, f"{len(data) / 1024:.0f} KB, {sum(g[2] for g in rows[row]['groups'])} triangles, {rows[row]['panes']} panes")
     text = "{\n" + f'"scale": {SCALE},\n"rows": {{\n' + ",\n".join(f'"{r}": {json.dumps(rows[r])}' for r in sorted(rows, key=int)) + "\n}\n}\n"
