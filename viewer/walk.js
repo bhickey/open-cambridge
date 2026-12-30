@@ -143,7 +143,7 @@ import { sheltersAt, railingRest, riverPath, matchingRailings } from "./river-pa
 import { buildingSite, createTerrain, drapeGeometry, drapeGeometrySteps, drapeGroundSteps, drapeDetails, drapeDetailsSteps, drapeSquareDetails, drapePropsSteps, drapeTreeSteps, seatBuildingsSteps } from "./terrain.js";
 import { materials, sky, clamp } from "./finishes.js";
 import { houseLook, modelNote } from "./house-models.mjs";
-import { courtPaving, courtTree, fitCogswellBed, houseCourt, houseSeats, houseStreetView } from "./house-details.mjs";
+import { courtPaving, courtTree, fitCogswellBed, houseCourt, houseSeats, houseStreetView, modeledFence } from "./house-details.mjs";
 import { photoGates } from "./photo-gates.mjs";
 import { housesSteps, ensureTiles, hasHouse, hasModel, hasOpenings, hasCloseDetail, modelFor, skylinePaint, setFacadeSharpness, shellInputs } from "./houses.js";
 import { art } from "./architecture.js";
@@ -2587,7 +2587,7 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
   }, yardGates);
   const railing = basin && matchingRailings(local.perimeters);
   if (!state.plain) yield* streetscapeSteps(g, local, x, y, fixtures,
-    (...run) => (foundry && oldFence(...run)) || (west && replacedFence(...run)) || oldPlaza(...run) || stationWork(frontages, ...run),
+    (...run) => (foundry && oldFence(...run)) || (west && replacedFence(...run)) || oldPlaza(...run) || modeledFence(...run) || stationWork(frontages, ...run),
     railing ? (...run) => railingRest(...run) ?? openings?.(...run) : openings, stride);
   if (foundry) h.add(createFoundryFront());
   const finishGlass = detail ? mat => reflectSky(mat, lighting.windowSky) : null;

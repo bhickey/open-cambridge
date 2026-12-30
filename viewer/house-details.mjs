@@ -20,6 +20,11 @@ const entryFor = (b) => {
 };
 export const isMeasured = (b) => !!entryFor(b);
 export const detailFor = (b) => entryFor(b) && loaded.get(b[4]);
+// The City maps the terrace balustrade at 20 Sacramento St as two fences.
+// The model draws that balustrade, so leave out the same two runs.
+const terrace = new Map([[12121, "-15606,16305,-15490,16311,-15487,16247"], [13605, "-15985,15977,-15991,16312,-15733,16306"]]);
+export const modeledFence = (id, kind, path) =>
+  kind === "FENCE" && !!index.rows[10350] && terrace.get(id) === path.join();
 
 // Centre of the foot of each measured flight in Walk feet, and the grade
 // there in the model's local Z. The laser and Walk's smoother terrain can
@@ -936,7 +941,9 @@ function* prepare(detail, { surfaces, linear, group = detail, previous }) {
         // Local coordinates keep adjacent courses together after rounding.
         const local = tri.map(([x, y, z]) => [x - X, y - Y, z]);
         put("roof", tri, [slate, slate, slate], residentialRoofUV(local));
-      } else if (kind === "roof" && level > .23) {
+      } else if (kind === "roof" && level > .05) {
+        // Keep shingles on the steep sides of a mansard. The upright edges
+        // of a roof stay painted.
         const shade = tint.map((v) => v * (level > .988 ? .53 : .33));
         put("roof", tri, [shade, shade, shade], residentialRoofUV(tri));
       } else if (level < .5 && (kind === "wall" || kind === "boards" || kind === "cedar" || kind === "scallop" || kind === "stucco")) {
