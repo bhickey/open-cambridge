@@ -1,0 +1,1062 @@
+{
+ "address": "14R Sacramento St",
+ "snapshot": "cambridge-2026-12-23",
+ "row": 10277,
+ "lot": "156-73",
+ "building_id": "214-24",
+ "units": "US survey feet",
+ "frame": {
+  "epsg": 2249,
+  "origin": [
+   759304.7222284812,
+   2964526.640823374
+  ],
+  "x_axis_deg": -90.12712675344527,
+  "z0_navd88_ft": 18.33985833333344
+ },
+ "checked": "2026-12-29",
+ "sources": {
+  "laser": "USGS 2021 Central Eastern Massachusetts lidar, Mar 20 - Apr 24, 2021",
+  "photos": [
+   {
+    "file": "photo-0.png",
+    "url": "https://www.cambridgema.gov/Assess/PropertyDatabase/Photos/00/05/51/32.jpg",
+    "taken": "",
+    "server_date": null,
+    "sha256": "afc9cd10b258526d9d500d19bb35217626492504eebd71084e48e1b0f6415445"
+   }
+  ],
+  "sketches": [
+   "https://www.cambridgema.gov/Assess/PropertyDatabase/Sketches/211_12555_14792.jpeg"
+  ],
+  "assessor": [
+   {
+    "url": "https://www.cambridgema.gov/propertydatabase/12555",
+    "exterior": [
+     [
+      "Style",
+      "DUPLEX"
+     ],
+     [
+      "Occupancy",
+      "THREE-FM-RES"
+     ],
+     [
+      "Number of Stories",
+      "2"
+     ],
+     [
+      "Exterior Wall Type",
+      "Asbstos Shingl"
+     ],
+     [
+      "Roof Type",
+      "Gable"
+     ],
+     [
+      "Roof Material",
+      "Aspahlt Shingl"
+     ],
+     [
+      "Living Area (sq. ft.)",
+      "3,220"
+     ],
+     [
+      "Year Built",
+      "1886"
+     ]
+    ],
+    "areas": [
+     [
+      "BAS",
+      "First Floor",
+      1610.0
+     ],
+     [
+      "FEP",
+      "Porch, Enclosed",
+      54.0
+     ],
+     [
+      "FOP",
+      "Porch, Open",
+      150.0
+     ],
+     [
+      "FUS",
+      "Upper Story, Finished",
+      1610.0
+     ],
+     [
+      "UBM",
+      "Basement",
+      1610.0
+     ]
+    ]
+   }
+  ]
+ },
+ "made_with": {
+  "kit": {
+   "commit": "aec091428cca03cd17fdfba2a0501828f421d8b7",
+   "local_edits": false,
+   "fingerprint": "8467d1c20548"
+  },
+  "built": "2026-12-29",
+  "reading": {
+   "by": "model",
+   "model": "claude-opus-5-6",
+   "thinking": "unknown",
+   "date": "2026-12-29"
+  }
+ },
+ "check": {
+  "model": {
+   "returns": 2614,
+   "covered": 1.0,
+   "median_ft": 0.13,
+   "bias_ft": -0.04,
+   "within_1ft": 0.894,
+   "over_3ft": 0.036,
+   "inset_ft": 2.5
+  },
+  "walk_today": {
+   "returns": 2614,
+   "covered": 1.0,
+   "median_ft": 0.37,
+   "bias_ft": -0.22,
+   "within_1ft": 0.744,
+   "over_3ft": 0.027
+  },
+  "walk_is_box": false,
+  "first_floor": {
+   "model_sqft": 1809,
+   "assessor_sqft": 1610,
+   "slice_ft": 11
+  },
+  "parts_by_source": {
+   "laser": 16,
+   "photo": 55,
+   "guess": 68
+  }
+ },
+ "gate": {
+  "pass": false,
+  "why": [
+   "no camera"
+  ]
+ },
+ "cameras": {},
+ "spec": {
+  "title": "14R Sacramento St",
+  "notes": [],
+  "unresolved": [
+   "The photo is taken from the porch steps, so it shows only the middle of the front. Windows on the sides, the rear and the left end of the front are guesses.",
+   "No camera was solved. Front windows are placed by counting siding courses and by the laser roof, and can be a foot or more off."
+  ],
+  "colors": {
+   "wood": "#8f9396",
+   "trim": "#d8d9d6",
+   "frame": "#c9ccca",
+   "door": "#c9ccca",
+   "roof": "#5c5c5e",
+   "brick": "#8a5a4a",
+   "deck": "#9a9a96",
+   "lattice": "#d8d9d6"
+  },
+  "photos": {
+   "photo-0": {
+    "marks": []
+   }
+  },
+  "parts": [
+   {
+    "type": "mass",
+    "name": "A",
+    "area": [
+     [
+      -15.5,
+      -21.3
+     ],
+     [
+      20.0,
+      -21.3
+     ],
+     [
+      20.0,
+      -5.4
+     ],
+     [
+      -15.5,
+      -5.4
+     ]
+    ],
+    "top": {
+     "planes": [
+      [
+       0.8,
+       0,
+       30.0
+      ],
+      [
+       -0.84,
+       0,
+       33.8
+      ]
+     ]
+    },
+    "material": "wood",
+    "roof": "roof",
+    "overhang": [
+     0.8,
+     1.0,
+     0,
+     0.7
+    ],
+    "from": "laser"
+   },
+   {
+    "type": "mass",
+    "name": "A left",
+    "area": [
+     [
+      -15.6,
+      -5.4
+     ],
+     [
+      20.0,
+      -5.4
+     ],
+     [
+      20.0,
+      23.9
+     ],
+     [
+      -15.6,
+      23.9
+     ]
+    ],
+    "top": {
+     "planes": [
+      [
+       0.522,
+       0,
+       30.75
+      ],
+      [
+       -0.84,
+       0,
+       33.8
+      ]
+     ]
+    },
+    "material": "wood",
+    "roof": "roof",
+    "overhang": [
+     0.9,
+     1.0,
+     0.4,
+     0
+    ],
+    "from": "laser"
+   },
+   {
+    "type": "mass",
+    "name": "rear shed",
+    "area": [
+     [
+      2.4,
+      -5.7
+     ],
+     [
+      20.1,
+      -5.7
+     ],
+     [
+      20.1,
+      11.4
+     ],
+     [
+      2.4,
+      11.4
+     ]
+    ],
+    "top": {
+     "planes": [
+      [
+       -0.537,
+       0,
+       33.23
+      ]
+     ]
+    },
+    "material": "wood",
+    "roof": "roof",
+    "overhang": [
+     0,
+     1.0,
+     0,
+     0
+    ],
+    "from": "laser"
+   },
+   {
+    "type": "mass",
+    "name": "front gable",
+    "area": [
+     [
+      -16.2,
+      -19.6
+     ],
+     [
+      -1,
+      -19.6
+     ],
+     [
+      -1,
+      -9.9
+     ],
+     [
+      -16.2,
+      -9.9
+     ]
+    ],
+    "top": {
+     "planes": [
+      [
+       0,
+       -0.95,
+       15.3
+      ],
+      [
+       0,
+       0.95,
+       43.3
+      ]
+     ]
+    },
+    "material": "wood",
+    "roof": "roof",
+    "overhang": [
+     0.8,
+     0,
+     0.7,
+     0.7
+    ],
+    "from": "laser"
+   },
+   {
+    "type": "block",
+    "name": "chimney",
+    "area": [
+     11.2,
+     13.6,
+     1.2,
+     3.4
+    ],
+    "z": [
+     24,
+     34.6
+    ],
+    "material": "brick",
+    "from": "laser"
+   },
+   {
+    "type": "mass",
+    "name": "rear stoop 1",
+    "area": [
+     [
+      20.0,
+      11.6
+     ],
+     [
+      22.6,
+      11.6
+     ],
+     [
+      22.6,
+      15.2
+     ],
+     [
+      20.0,
+      15.2
+     ]
+    ],
+    "top": 10.4,
+    "material": "wood",
+    "roof": "roof",
+    "overhang": 0.3,
+    "from": "laser"
+   },
+   {
+    "type": "mass",
+    "name": "rear stoop 2",
+    "area": [
+     [
+      20.0,
+      -5.3
+     ],
+     [
+      22.6,
+      -5.3
+     ],
+     [
+      22.6,
+      -2.1
+     ],
+     [
+      20.0,
+      -2.1
+     ]
+    ],
+    "top": 10.4,
+    "material": "wood",
+    "roof": "roof",
+    "overhang": 0.3,
+    "from": "laser"
+   },
+   {
+    "type": "windows",
+    "name": "front gable windows",
+    "wall": "front",
+    "at": -16.2,
+    "centers": [
+     -11.6,
+     -14.7,
+     -17.6
+    ],
+    "width": 2.7,
+    "z": [
+     17.6,
+     22.6
+    ],
+    "from": "photo"
+   },
+   {
+    "type": "windows",
+    "name": "front 2nd windows",
+    "wall": "front",
+    "at": -15.6,
+    "centers": [
+     13.6,
+     9.6,
+     4.2,
+     -2.2
+    ],
+    "width": 2.5,
+    "z": [
+     17.0,
+     20.6
+    ],
+    "from": "photo"
+   },
+   {
+    "type": "mass",
+    "name": "porch roof",
+    "area": [
+     [
+      -22.0,
+      -23.9
+     ],
+     [
+      -15.5,
+      -23.9
+     ],
+     [
+      -15.5,
+      7.0
+     ],
+     [
+      -22.0,
+      7.0
+     ]
+    ],
+    "top": {
+     "planes": [
+      [
+       0.64,
+       0,
+       26.4
+      ]
+     ]
+    },
+    "material": "trim",
+    "roof": "roof",
+    "base": 10.9,
+    "overhang": [
+     0.8,
+     0,
+     0.5,
+     0.5
+    ],
+    "from": "laser"
+   },
+   {
+    "type": "mass",
+    "name": "porch room",
+    "area": [
+     [
+      -21.7,
+      -3.0
+     ],
+     [
+      -15.5,
+      -3.0
+     ],
+     [
+      -15.5,
+      6.9
+     ],
+     [
+      -21.7,
+      6.9
+     ]
+    ],
+    "top": 11.0,
+    "material": "wood",
+    "roof": "roof",
+    "from": "photo"
+   },
+   {
+    "type": "windows",
+    "name": "porch room windows",
+    "wall": "front",
+    "at": -21.7,
+    "centers": [
+     4.3,
+     -0.4
+    ],
+    "width": 3.6,
+    "z": [
+     5.2,
+     9.8
+    ],
+    "panes": 2,
+    "style": "casement",
+    "from": "photo"
+   },
+   {
+    "type": "block",
+    "name": "porch floor",
+    "area": [
+     -22.0,
+     -15.5,
+     -23.9,
+     7.0
+    ],
+    "z": [
+     2.3,
+     2.9
+    ],
+    "material": "deck",
+    "from": "photo"
+   },
+   {
+    "type": "lattice",
+    "name": "porch lattice",
+    "line": [
+     [
+      -21.9,
+      -9.5
+     ],
+     [
+      -21.9,
+      7.0
+     ]
+    ],
+    "z": [
+     -0.3,
+     2.3
+    ],
+    "from": "photo"
+   },
+   {
+    "type": "lattice",
+    "name": "porch lattice right",
+    "line": [
+     [
+      -21.9,
+      -14.5
+     ],
+     [
+      -21.9,
+      -23.9
+     ]
+    ],
+    "z": [
+     -0.3,
+     2.3
+    ],
+    "from": "photo"
+   },
+   {
+    "type": "block",
+    "name": "porch void",
+    "area": [
+     -21.5,
+     -15.5,
+     -23.5,
+     6.6
+    ],
+    "z": [
+     "ground",
+     2.25
+    ],
+    "material": "frame",
+    "from": "guess"
+   },
+   {
+    "type": "column",
+    "name": "porch posts",
+    "at": [
+     [
+      -21.55,
+      -5.2
+     ],
+     [
+      -21.55,
+      -9.4
+     ],
+     [
+      -21.55,
+      -15.5
+     ],
+     [
+      -21.55,
+      -23.4
+     ]
+    ],
+    "d": 0.7,
+    "z": [
+     2.9,
+     11.0
+    ],
+    "square": false,
+    "order": true,
+    "from": "photo"
+   },
+   {
+    "type": "rail",
+    "name": "porch rail 1",
+    "line": [
+     [
+      -21.55,
+      -3.2,
+      2.9
+     ],
+     [
+      -21.55,
+      -5.0,
+      2.9
+     ]
+    ],
+    "h": 2.8,
+    "from": "photo"
+   },
+   {
+    "type": "rail",
+    "name": "porch rail 2",
+    "line": [
+     [
+      -21.55,
+      -5.5,
+      2.9
+     ],
+     [
+      -21.55,
+      -9.1,
+      2.9
+     ]
+    ],
+    "h": 2.8,
+    "from": "photo"
+   },
+   {
+    "type": "rail",
+    "name": "porch rail 3",
+    "line": [
+     [
+      -21.55,
+      -15.8,
+      2.9
+     ],
+     [
+      -21.55,
+      -23.1,
+      2.9
+     ]
+    ],
+    "h": 2.8,
+    "from": "photo"
+   },
+   {
+    "type": "rail",
+    "name": "porch rail 4",
+    "line": [
+     [
+      -21.55,
+      -23.4,
+      2.9
+     ],
+     [
+      -15.5,
+      -23.4,
+      2.9
+     ]
+    ],
+    "h": 2.8,
+    "from": "guess"
+   },
+   {
+    "type": "steps",
+    "name": "front steps",
+    "wall": "front",
+    "at": -22.0,
+    "z": 2.9,
+    "span": [
+     -14.6,
+     -10.0
+    ],
+    "count": 5,
+    "run": 1.0,
+    "from": "photo"
+   },
+   {
+    "type": "windows",
+    "name": "front 1st windows",
+    "wall": "front",
+    "at": -15.5,
+    "centers": [
+     -11.6,
+     -15.0
+    ],
+    "width": 3.0,
+    "z": [
+     4.6,
+     10.0
+    ],
+    "from": "photo"
+   },
+   {
+    "type": "door",
+    "name": "front door",
+    "wall": "front",
+    "at": -15.5,
+    "box": [
+     -7.6,
+     -4.6,
+     2.9,
+     9.8
+    ],
+    "from": "photo"
+   },
+   {
+    "type": "door",
+    "name": "second door",
+    "wall": "front",
+    "at": -15.5,
+    "box": [
+     -21.6,
+     -18.6,
+     2.9,
+     9.8
+    ],
+    "from": "guess"
+   },
+   {
+    "type": "fill",
+    "name": "front 1st left",
+    "wall": "front",
+    "at": -15.5,
+    "centers": [
+     11.5,
+     18
+    ],
+    "width": 2.8,
+    "z": [
+     4.6,
+     10
+    ],
+    "from": "guess"
+   },
+   {
+    "type": "fill",
+    "name": "left 2nd",
+    "wall": "left",
+    "at": 23.9,
+    "centers": [
+     -6,
+     8
+    ],
+    "width": 2.6,
+    "z": [
+     17,
+     21
+    ],
+    "from": "guess"
+   },
+   {
+    "type": "fill",
+    "name": "left 1st",
+    "wall": "left",
+    "at": 23.9,
+    "centers": [
+     -8,
+     2,
+     12
+    ],
+    "width": 2.6,
+    "z": [
+     4.6,
+     10
+    ],
+    "from": "guess"
+   },
+   {
+    "type": "fill",
+    "name": "right 2nd",
+    "wall": "right",
+    "at": -21.3,
+    "centers": [
+     -4,
+     7
+    ],
+    "width": 2.6,
+    "z": [
+     17,
+     21
+    ],
+    "from": "guess"
+   },
+   {
+    "type": "fill",
+    "name": "right 1st",
+    "wall": "right",
+    "at": -21.3,
+    "centers": [
+     -10,
+     1,
+     12
+    ],
+    "width": 2.6,
+    "z": [
+     4.6,
+     10
+    ],
+    "from": "guess"
+   },
+   {
+    "type": "fill",
+    "name": "rear 2nd",
+    "wall": "back",
+    "at": 20.1,
+    "centers": [
+     -3,
+     3,
+     9
+    ],
+    "width": 2.6,
+    "z": [
+     17,
+     20.6
+    ],
+    "from": "guess"
+   },
+   {
+    "type": "fill",
+    "name": "rear 1st",
+    "wall": "back",
+    "at": 20.0,
+    "centers": [
+     -17,
+     -11,
+     5,
+     19
+    ],
+    "width": 2.6,
+    "z": [
+     4.6,
+     10
+    ],
+    "from": "guess"
+   },
+   {
+    "type": "door",
+    "name": "rear door 1",
+    "wall": "back",
+    "at": 22.6,
+    "box": [
+     12.0,
+     14.8,
+     1.4,
+     8.2
+    ],
+    "from": "guess"
+   },
+   {
+    "type": "door",
+    "name": "rear door 2",
+    "wall": "back",
+    "at": 22.6,
+    "box": [
+     -5.1,
+     -2.3,
+     1.4,
+     8.2
+    ],
+    "from": "guess"
+   },
+   {
+    "type": "coping",
+    "name": "A fascia",
+    "area": [
+     [
+      -16.36,
+      -22.060000000000002
+     ],
+     [
+      21.06,
+      -22.060000000000002
+     ],
+     [
+      21.06,
+      -5.4
+     ],
+     [
+      -16.36,
+      -5.4
+     ]
+    ],
+    "top": {
+     "planes": [
+      [
+       0.8,
+       0,
+       29.8
+      ],
+      [
+       -0.84,
+       0,
+       33.6
+      ]
+     ]
+    },
+    "thick": 0.55,
+    "material": "trim",
+    "from": "photo"
+   },
+   {
+    "type": "coping",
+    "name": "A left fascia",
+    "area": [
+     [
+      -16.56,
+      -5.4
+     ],
+     [
+      21.06,
+      -5.4
+     ],
+     [
+      21.06,
+      24.36
+     ],
+     [
+      -16.56,
+      24.36
+     ]
+    ],
+    "top": {
+     "planes": [
+      [
+       0.522,
+       0,
+       30.55
+      ],
+      [
+       -0.84,
+       0,
+       33.6
+      ]
+     ]
+    },
+    "thick": 0.55,
+    "material": "trim",
+    "from": "photo"
+   },
+   {
+    "type": "coping",
+    "name": "front gable fascia",
+    "area": [
+     [
+      -17.06,
+      -20.360000000000003
+     ],
+     [
+      -1,
+      -20.360000000000003
+     ],
+     [
+      -1,
+      -9.14
+     ],
+     [
+      -17.06,
+      -9.14
+     ]
+    ],
+    "top": {
+     "planes": [
+      [
+       0,
+       -0.95,
+       15.1
+      ],
+      [
+       0,
+       0.95,
+       43.1
+      ]
+     ]
+    },
+    "thick": 0.55,
+    "material": "trim",
+    "from": "photo"
+   },
+   {
+    "type": "coping",
+    "name": "porch roof fascia",
+    "area": [
+     [
+      -22.86,
+      -24.459999999999997
+     ],
+     [
+      -15.5,
+      -24.459999999999997
+     ],
+     [
+      -15.5,
+      7.5600000000000005
+     ],
+     [
+      -22.86,
+      7.5600000000000005
+     ]
+    ],
+    "top": {
+     "planes": [
+      [
+       0.64,
+       0,
+       26.2
+      ]
+     ]
+    },
+    "thick": 0.55,
+    "material": "trim",
+    "from": "photo"
+   }
+  ]
+ }
+}
