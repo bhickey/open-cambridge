@@ -36,7 +36,12 @@ test("Independent roof and frontage checks apply only to the reviewed pair", asy
       assert.ok(!selected.has(+key) && b[5].some(([i]) => i === 2550));
       assert.deepEqual([...other], [6079, 6125]);
     }
-    assert.ok((selected.has(+key) || b[2] === "OUTBLDG" || spring || otis) && separateBuildings(b, other, digest, parts));
+    assert.ok(selected.has(+key) || b[2] === "OUTBLDG" || spring || otis, "Check selection of row " + key);
+    if (!separateBuildings(b, other, digest, parts)) {
+      const changed = pairs.filter(([n, , hash]) => hash !== digest(n)).map(([n]) => n);
+      assert.fail("Recheck clearance for row " + key + " beside " + (changed.length ? changed : [...other]).join(", ") +
+        " with viewer/homes/check_neighbors.py");
+    }
     assert.ok(!separateBuildings(b, other, () => "changed", parts));
     assert.ok(!separateBuildings(b, new Set([...other, -1]), digest, parts));
     assert.ok(!separateBuildings(b, new Set([b[4]]), digest, parts));
@@ -51,6 +56,13 @@ test("Independent roof and frontage checks apply only to the reviewed pair", asy
   assert.deepEqual(reviewed[5634].slice(1).map(([n]) => n), [520, 5663]);
   // These close wings keep their details beside bare models only.
   const details = JSON.parse(readFileSync("walk/house-details/index.json")).rows;
+  // Keep all three existing drawings at 203 Pemberton. Each is clear of
+  // all four models, including the projecting trim under the north gables.
+  for (const [n, id] of [[12306, "90-2"], [12312, "90-5"], [12314, "90-4"]]) {
+    assert.ok(selected.has(n) && !details[n]);
+    assert.equal(reviewed[n][0], id);
+    assert.deepEqual(reviewed[n].slice(1).map(([row]) => row), [18078, 18079, 18080, 18081]);
+  }
   for (const [wing, model, gap] of [[6279, 6250, 5.185], [7009, 6958, 3.084]]) {
     assert.ok(selected.has(wing));
     assert.deepEqual(reviewed[wing].slice(1), [[model, gap, digest(model)]]);
