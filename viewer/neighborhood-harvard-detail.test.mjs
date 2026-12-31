@@ -1,3 +1,4 @@
+import { front as streetWall, left as northEnd, right as southEnd } from "./neighborhood-harvard-pudding.mjs";
 import { blocks, hips } from "./neighborhood-harvard-langdell.mjs";
 import { spire, stage, drum } from "./neighborhood-harvard-busch.mjs";
 import { slab, inset } from "./neighborhood-harvard-james.mjs";
@@ -796,4 +797,42 @@ test("Langdell Hall's stepped roofs meet the 2021 survey and stay on the City ou
   assert.ok(Math.abs(front.w - 208.6) < 1);
   for (const f of frames) if (f !== front) assert.deepEqual(record(f), []);
   assert.ok(record(front, 500).length < record(front, 45).length / 4);
+});
+
+test("Farkas Hall sets its front back under the eaves and opens the south porch only on the matched mesh", () => {
+  const study = studies[7055], model = models.get(7055), size = dimensions(model);
+  assert.deepEqual(stock.get(7055)[6].slice(0, 5), ["2010-04-14", 94.5, "id+overlap", "E-3", study.sourcePeak]);
+  const local = (shape) => (i) => {
+    const x = shape.vertices[3 * i] + 1595, y = shape.vertices[3 * i + 1] + 2005;
+    return [0.91566 * x - 0.40195 * y, 0.91566 * y + 0.40195 * x, shape.vertices[3 * i + 2] - size.base];
+  };
+  const display = study.displayShape(model, size);
+  assert.notEqual(display, model);
+  assert.equal(display.vertices.length, model.vertices.length);
+  const old = local(model), now = local(display);
+  let moved = 0;
+  for (let i = 0; i < model.vertices.length / 3; i++) {
+    const [a, n, h] = old(i), [A, N, H] = now(i);
+    assert.equal(H, h);
+    if (Math.hypot(a - A, n - N) < 0.001) continue;
+    moved++;
+    // The theater behind the clubhouse stays exactly where the City put it.
+    assert.ok(a < -25);
+  }
+  assert.ok(moved >= 16, String(moved));
+  // The front wall now runs between the two photographed corners.
+  const wall = Array.from({ length: model.vertices.length / 3 }, (_, i) => now(i)).filter(([a]) => Math.abs(a - streetWall) < 0.02);
+  assert.ok(Math.abs(Math.max(...wall.map(([, n]) => n)) - northEnd) < 0.02 && Math.abs(Math.min(...wall.map(([, n]) => n)) - southEnd) < 0.02);
+  // Nothing solid is left inside the porch.
+  for (let i = 0; i < display.index.length; i += 3) {
+    const points = [0, 1, 2].map((k) => now(display.index[i + k]));
+    const [a, n, h] = [0, 1, 2].map((k) => (points[0][k] + points[1][k] + points[2][k]) / 3);
+    assert.ok(!(a < -28 && n < southEnd - 0.5 && h < 16), points.join(" | "));
+  }
+  const edited = { ...model, vertices: model.vertices.map((v, i) => (i % 3 === 0 ? v + 20 : v)) };
+  assert.equal(study.displayShape(edited, size), edited);
+  const frames = survey(7055), front = frames.find((f) => f.front);
+  assert.ok(Math.abs(front.w - 49.4) < 0.2);
+  for (const f of frames) if (f !== front) assert.deepEqual(record(f), []);
+  assert.ok(record(front, 410).length < record(front, 45).length / 3);
 });
