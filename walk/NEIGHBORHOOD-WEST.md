@@ -121,3 +121,21 @@ The [entrance on Mount Auburn Street](../walk.html#F_752108_2961950~row-1052) is
 **Fences.** Fence lines 6358 and 8631 keep their mapped positions. Walk had given them its ordinary low fence, and 8631 came out as white pickets. The photographs show tall black iron on both.
 
 **Estimated.** The main piers are 4.1 ft thick, inferred from the overhang of the cornice. The depth of the porches, the fence height and the size of the carving are also read from the photographs. The two iron turnstiles beside the lodges are not drawn.
+
+## Cooper-Frost-Austin House
+
+The [house at 21 Linnaean Street](../walk.html#F_758327_2965409~row-11080) is row 11080, parcel 224-100. The City's address list gives 17 Linnaean. The drawing is in [neighborhood-cooper-frost-austin.mjs](../viewer/neighborhood-cooper-frost-austin.mjs).
+
+**Measured.** The City model, dated 2010-04-14, supplies the saltbox roof, the chimney, the rear ell and the angled shed. It leaves out the front vestibule. The [USGS lidar of spring 2021](https://www.fisheries.noaa.gov/inport/item/69417) shows the vestibule between 17.7 and 28.3 ft along the 42.3 ft front, 5 ft deep at the eaves. The [state's 2025 aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) places the rail fence and the gap at the front walk.
+
+**What the photographs show.** Checked on 2026-12-31. The drawing contains no photographs.
+
+- Daderot, 8 September 2018, CC0, shows the [front](https://commons.wikimedia.org/wiki/File:Cooper-Frost-Austin_House_-_Cambridge,_MA_-_DSC05599.jpg) straight on and the [east gable](https://commons.wikimedia.org/wiki/File:Cooper-Frost-Austin_House_-_Cambridge,_MA_-_DSC05602.jpg) with its overhang.
+- [Fletcher, 25 April 2020](https://commons.wikimedia.org/wiki/File:Cooper-Frost-Austin_House,_Front_View.jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shows the arched shed, the west gable, the vestibule's side window and the sign.
+- Daderot, 2005, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), shows the [door](https://commons.wikimedia.org/wiki/File:Cooper-Frost-Austin_House,_Cambridge,_Massachusetts_-_front.JPG) and the [back slope and ell](https://commons.wikimedia.org/wiki/File:Cooper-Frost-Austin_House,_Cambridge,_Massachusetts_-_rear.JPG).
+- Bostonian13, 20 June 2013, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), shows the [front](https://commons.wikimedia.org/wiki/File:Cooper_Frost_Austin_House.jpg) and the [northeast corner](https://commons.wikimedia.org/wiki/File:Cooper_Frost_Austin_House_2.jpg).
+- [John Phelan, 16 June 2010](https://commons.wikimedia.org/wiki/File:Gardens_at_the_Cooper-Frost-Austin_House,_Peabody,_Cambridge_MA.jpg), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), shows the east pickets.
+
+**Fence.** The first five lengths of fence line 16237 are drawn as white pickets. The rest of that line keeps Walk's ordinary fence.
+
+**Estimated.** The 9 inch overhang, the skylight positions, the fence heights, the place of the sign and the height of the vestibule. The marker shows lines in place of its text.

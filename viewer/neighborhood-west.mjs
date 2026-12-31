@@ -11,6 +11,7 @@ import { russell, massGarden, officeSide } from "./neighborhood-russell.mjs";
 import { engine } from "./neighborhood-engine.mjs";
 import { rindgeTowers, studies as towers } from "./neighborhood-rindge-towers.mjs";
 import { auburnGate, studies as gateway } from "./neighborhood-auburn-gate.mjs";
+import { cooperFrostAustin, studies as firstPeriod } from "./neighborhood-cooper-frost-austin.mjs";
 // North and West Cambridge. See walk/NEIGHBORHOOD-WEST.md.
 function site(id, name, kind, tone, floors, use, bearing, extra = {}) {
   return { id, name, kind, tone, floors, use, bearing, ...extra };
@@ -19,6 +20,7 @@ function site(id, name, kind, tone, floors, use, bearing, extra = {}) {
 export const studies = {
   ...towers,
   ...gateway,
+  ...firstPeriod,
   12333: site("82-13", "Station 4 · North Cambridge", "brick", 0x9a4b35, 2, "civic", 224, {
     blank: true,
     entry: false,
@@ -350,5 +352,6 @@ export function draw(f, p, study) {
   if (engine(f, p, study)) return true;
   if (rindgeTowers(f, p)) return true;
   if (auburnGate(f, p)) return true;
+  if (cooperFrostAustin(f, p)) return true;
   return false;
 }
