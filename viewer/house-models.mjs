@@ -31,6 +31,37 @@ function decaturFront(b) {
 // At 94-38 the numbered site plan (CHC 92009) agrees with points
 // 32683–88 on Valentine and 31012 and 27731 at the Decatur end.
 const courtHouses = new Map([
+  // Check the street openings and the returns on adjoining parcels.
+  [4956, {
+    id: "572-22", spec: "8ffade0fd920", lot: "124-11", loc: "F_761817_2958851",
+    address: "410 Franklin St", passed: true,
+    note: "The low sloping roof and clerestory identify the house beside the drive. The address point sits just outside the roof.",
+    estimates: "The screen and side light follow the photograph. The screen divisions, brick apron and planting are estimates.",
+  }],
+  [6003, {
+    id: "418-24", spec: "20eb3b218b9b", lot: "80-99", loc: "F_766141_2960405",
+    address: "28 Willow St", passed: true,
+    note: "The number 28 is visible between the storm door and the octagonal light. The neighboring house shares a strip of the parcel.",
+    estimates: "The front windows follow the photograph. The trim depths, tread caps and unseen openings are estimates.",
+  }],
+  [6040, {
+    id: "434-20", spec: "795d452ec4f4", lot: "79-133", loc: "F_765378_2960443",
+    address: "319 Columbia St", passed: true,
+    note: "The number above the door in the photograph identifies 319. Two other parcel photos show the neighboring house.",
+    estimates: "The 2023 and 2024 City views show the rear door above the drive. Its glazing, the stair dimensions and the unseen windows are estimates.",
+  }],
+  [6124, {
+    id: "434-15", spec: "ac0f52ec2c62", lot: "79-12", loc: "F_765379_2960495",
+    address: "323–327 Columbia St", passed: true,
+    note: "The two street entrances share a porch. The third address point is beside the long return, just outside the roof.",
+    estimates: "The front and side openings follow the photographs. The rail height, width of the path inside the fence, side step and unseen windows are estimates.",
+  }],
+  [6899, {
+    id: "373-13", spec: "6a5d621d011e", lot: "36-157", loc: "F_767505_2961059",
+    address: "14–16 Warren St", passed: true,
+    note: "The City point for 14 Warren is inside the building with the two entrances below the long awning. The parcel label includes 16.",
+    estimates: "The shop windows and fanlight follow the photograph. The awning edge, rear openings and paved strip are estimates.",
+  }],
   // The parcel labels combine buildings or name a different entrance.
   [4226, {
     id: "689-8", spec: "c6234b72ba90", lot: "101-91", loc: "F_761432_2956915",
