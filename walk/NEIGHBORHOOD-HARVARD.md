@@ -46,6 +46,22 @@ These views were checked on 2026-12-31. The drawing contains no photographs.
 
 The date on the northwest gable was not legible in any view and is left blank. Tile spacing, iron anchors, glazing divisions, star ornaments and the pattern on the Bow Street side door, mostly hidden in the 2017 view, are estimates. The front steps fill the raised island in front of the tower and do not change where a visitor can walk. The survey, picking and Geometry view are unchanged.
 
+## Austin Hall
+
+**8658 · 266-15 · Austin Hall, 1525 Massachusetts Avenue.** H. H. Richardson’s law school building of 1884. Walk had drawn it from the original pilot study with plain brick walls and rows of house windows. The new drawing replaces that study only while the 2010 City model (peak 70.272 ft) and recorded height (62.3 ft) match this snapshot. If districts or terrain are off, the pilot drawing returns.
+
+The City model supplies the walls, roofs, stair turret, curved rear bays and three chimneys. The drawing opens the south wall behind the three arches, 42.6 ft wide and 15.7 ft high, and shows an 11.5 ft deep porch there. It gives the turret’s cone wider eaves and a copper finial. Geometry, picking and movement are unchanged.
+
+These views were checked on 2026-12-31. The drawing contains no photographs.
+
+* [Kenneth C. Zirkel, 31 August 2024](https://commons.wikimedia.org/wiki/File:Austin_Hall_at_Harvard_University.jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shows the whole south front straight on. Window, arch, column and band positions follow it.
+* [NateBergin, 23 April 2025](https://commons.wikimedia.org/wiki/File:Austin_Hall,_Harvard_University_Exterior.png), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shows the west part of the front, a wing and a chimney.
+* [Daderot, 18 December 2022](https://commons.wikimedia.org/wiki/File:Austin_Hall_arches_-_Harvard_University.jpg), CC0, and [Another Believer, 9 November 2019](https://commons.wikimedia.org/wiki/File:Austin_Hall,_Cambridge,_Massachusetts_(2019)_-_037.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), show the arches, columns, steps and door.
+* [Ario Barzan, 9 September 2017](https://commons.wikimedia.org/wiki/File:Austin_Hall_exterior_side.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), shows the end of one wing with its checkered stone and carved panel. [Another view that day](https://commons.wikimedia.org/wiki/File:Fenestration_along_Austin_Hall.jpg) shows grouped windows and a curved bay at the back.
+* [The City’s 2026 aerial](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=759040,2962590,759300,2962750&bboxSR=2249&imageSR=2249&size=1560,960&format=jpg&f=image) shows slate roofs with copper ridges and the cone.
+
+The front inscription is Exodus 18:20. Carved capitals and arch ornament are simplified. The rear hall’s window spacing, the curved bays’ windows and the second wing’s end panel are estimates. The glazed roof section behind the main ridge is not drawn.
+
 ## The Science Center
 
 **8498 · 266-18 · Harvard Science Center.** The City gives this footprint one height, 135.9 ft, and Walk has no matched City model. Walk had drawn it from the original pilot study with red brick and house windows. The new drawing replaces that study only while the footprint, parcels, height and missing model all match this snapshot. If districts or terrain are off, the pilot drawing returns. Geometry keeps the City block.

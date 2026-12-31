@@ -10,6 +10,7 @@ import { frontage } from "./district-frontage.mjs";
 import { buildingSite, createTerrain } from "./terrain.js";
 import { studies as older } from "./district-harvard.mjs";
 import { studies, draw } from "./neighborhood-harvard.mjs";
+import { arches, tower } from "./neighborhood-harvard-austin.mjs";
 import { gates } from "./neighborhood-harvard-gates.mjs";
 
 const read = (path) => readFileSync(new URL("../walk/" + path, import.meta.url));
@@ -526,4 +527,37 @@ test("The Science Center steps down to the plaza on surveyed levels and gives wa
   const frames = survey(8498), front = frames.find((f) => f.front);
   for (const f of frames) if (f !== front) assert.deepEqual(record(f), []);
   assert.ok(record(front, 500).length < record(front, 45).length / 2);
+});
+
+test("Austin Hall opens only its porch and keeps the City walls and turret", () => {
+  const row = 8658, b = stock.get(row), model = models.get(row), size = dimensions(model), study = studies[row];
+  assert.deepEqual(b[6].slice(0, 5), ["2010-04-14", 95.3, "id+overlap", "E-3", study.sourcePeak]);
+  assert.equal(b[1], study.sourceHeight);
+  assert.ok(!study.displayShape && study.replacesPilot);
+  const frames = survey(row), front = frames.find((f) => f.front);
+  assert.ok(Math.abs(front.bearing - 172.4) < 0.1 && Math.abs(front.w - 82.75) < 0.1);
+  for (const f of frames) if (f !== front) assert.deepEqual(record(f), []);
+  // Cut the surveyed wall and measure what is missing.
+  const f = { ...front, dist: 45, fine: true };
+  assert.ok(draw(f, { column() {}, box() {}, form() {}, glass() {}, sign() {} }, study));
+  const point = (x, h) => [f.X + f.u * x, f.Y + f.v * x, h], reg = { nx: f.v, ny: -f.u };
+  const across = (p) => (p[0] - f.X) * f.u + (p[1] - f.Y) * f.v;
+  const area = (points) => {
+    const q = points.map((p) => [across(p), p[2]]);
+    return Math.abs(q.reduce((sum, [x, y], i) => sum + x * q[(i + 1) % q.length][1] - q[(i + 1) % q.length][0] * y, 0)) / 2;
+  };
+  const faces = [[point(0, 0), point(f.w, 0), point(f.w, 47.7)], [point(0, 0), point(f.w, 47.7), point(0, 47.7)]].flatMap((t) => f.recess([t, null, reg]));
+  const total = faces.reduce((sum, [points]) => sum + area(points), 0);
+  assert.ok(Math.abs(f.w * 47.7 - total - 42.6 * 15.7) < 1, String(total));
+  for (const [points] of faces) for (const p of points)
+    assert.ok(Math.abs((p[0] - f.X) * f.v - (p[1] - f.Y) * f.u) < 0.001);
+  // Three arches fit the opening, and the turret follows the mesh corners.
+  for (const [a, r] of arches) assert.ok(a - r > -25.4 && a + r < 17.2);
+  const t = (7.6 * Math.PI) / 180, vertices = Array.from({ length: model.vertices.length / 3 }, (_, i) => {
+    const x = model.vertices[3 * i] + 1828, y = model.vertices[3 * i + 1] + 330;
+    return [x * Math.cos(t) + y * Math.sin(t), y * Math.cos(t) - x * Math.sin(t), model.vertices[3 * i + 2] - size.base];
+  });
+  for (const [a, n] of tower)
+    assert.ok(vertices.some(([A, M, H]) => Math.hypot(a - A, n - M) < 0.2 && Math.abs(H - 47.7) < 0.2), a + "," + n);
+  assert.ok(record(front, 500).length < record(front, 45).length / 4);
 });
