@@ -152,3 +152,16 @@ The [house at 21 Linnaean Street](../walk.html#F_758327_2965409~row-11080) is ro
 **Fence.** The first five lengths of fence line 16237 are drawn as white pickets. The rest of that line keeps Walk's ordinary fence.
 
 **Estimated.** The 9 inch overhang, the skylight positions, the fence heights, the place of the sign and the height of the vestibule. The marker shows lines in place of its text.
+
+## Hooper-Lee-Nichols House
+
+**8798 · 264-46 · 159 Brattle Street.** History Cambridge's headquarters, begun in 1685. The City's 2010 model supplies the three-story house, the side porch and the gabled wing behind. The vestibule at the front door is in the City outline but not in the model, so its plan comes from the outline (11.2 by 4.9 ft). The [USGS lidar of spring 2021](https://www.fisheries.noaa.gov/inport/item/69417) gives the chimney's place and height and checks the roof. The [state's 2025 aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) shows the parapet's return over both gables.
+
+Photographs checked on 2026-12-31. None is stored in the project.
+
+- Midnightdreary, [26 December 2008](https://commons.wikimedia.org/wiki/File:HooperLeeNichols-Dec08.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): window spacing and heights, parapet, vestibule and chimney. Front measurements were read from this view, scaled to the City model.
+- Daderot, [5 September 2005](https://commons.wikimedia.org/wiki/File:Hooper-Lee-Nichols_House,_Cambridge,_Massachusetts.JPG), CC BY-SA 3.0: door, pilasters, shutters and quoins.
+- Kbxyz, [2019](https://commons.wikimedia.org/wiki/File:2019-HLN-House-exterior-Lara-Kimmerer.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): current colors, the pink stucco west end and the screened porch.
+- Leon H. Abdalian, [31 July 1930](https://commons.wikimedia.org/wiki/File:Lee-Nichols_House,_1660,_159_Brattle_St._and_Kennedy_Road,_Cambridge,_Mass._-_DPLA_-_a1eb9ebae208c4ca839c9117ba635fd9.jpg), public domain: the west end and its two window columns behind the stucco.
+
+The east side, the back, the wing's windows and the planting are estimated. The gateposts and picket fence on Brattle Street and the brick walk are not drawn. Movement and the Geometry view are unchanged.
