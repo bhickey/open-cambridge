@@ -9,12 +9,21 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from common import CITY, HERE, KIT, MIRRORS, REPO, SITE, accounts, buildings, lots, photo_files, photos_for, sketch_files
+from common import CITY, HERE, KIT, MIRRORS, REPO, SITE, accounts, addresses_of, buildings, lots, photo_files, photos_for, sketch_files
 
 DOCS = sorted(HERE.rglob("*.md"))
 
 
 class Guide(unittest.TestCase):
+    def test_repeated_ids_keep_their_own_addresses(self):
+        # Both Avon Hill lots belong to the first footprint. Neither belongs to Hillside.
+        self.assertEqual(addresses_of(18197), ["86 Avon Hill St", "88 Avon Hill St"])
+        self.assertEqual(addresses_of(18198), [])
+        self.assertEqual(addresses_of(18153), ["40 Gorham St"])
+        self.assertEqual(addresses_of(18150), [])
+        self.assertEqual(addresses_of(18119), ["5 Walden Mews"])
+        self.assertEqual(addresses_of(17849), ["119 Walden St"])
+
     def test_links_stay_inside_the_folder(self):
         for f in DOCS:
             for link in re.findall(r"\]\(([^)]+)\)", f.read_text()):

@@ -203,7 +203,7 @@ def plans(d, facts):
             (y0, x0), (y1, x1) = ink.min(0), ink.max(0)
             im = im.crop((max(0, int(x0) - 6), max(0, int(y0) - 6), min(im.width, int(x1) + 7), min(im.height, int(y1) + 7)))
         pictures.append((label(sketch), im))
-    names = ", ".join((addresses_of(facts["building_id"]) or [facts["address"]])[:6])
+    names = ", ".join(addresses_of(facts["row"])[:6]) or f"row {facts['row']}"
     return pages(d, "sketches", "png", pictures, 3, 3, (640, 480), f"This building: {names}, about {long:.0f} by {short:.0f} ft, {facts['footprint_sqft']} sq ft on the ground")
 
 

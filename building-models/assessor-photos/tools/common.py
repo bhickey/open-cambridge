@@ -1,5 +1,6 @@
 """Paths and lookups shared by these tools."""
 import csv
+from functools import cache
 import sys
 from pathlib import Path
 
@@ -26,9 +27,26 @@ def buildings():
     return {int(r["building_row"]): r for r in table(REPO / "data/building-detail.csv") if r["feature_type"] == "BLDG"}
 
 
-def addresses_of(building_id):
-    """A building's own addresses. Its lot's address can be another building's."""
-    return sorted({a["full_addr"] for a in table(REPO / "data/addresses.csv") if building_id and a["building_id"] == building_id})
+@cache
+def address_index():
+    """Index by row. An ID can name two separate buildings on different lots."""
+    rows = {}
+    for row, building in buildings().items():
+        if building["building_id"]:
+            rows.setdefault(building["building_id"], []).append(row)
+    by_row, names = lots(), {}
+    for address in table(REPO / "data/addresses.csv"):
+        matches = rows.get(address["building_id"], [])
+        if len(matches) > 1:
+            matches = [row for row in matches if address["maplot"] in by_row.get(row, ())]
+        if len(matches) == 1:
+            names.setdefault(matches[0], set()).add(address["full_addr"])
+    return names
+
+
+def addresses_of(row):
+    """Only the building's own addresses. Leave ambiguous points out."""
+    return sorted(address_index().get(row, ()))
 
 
 def lots():

@@ -31,9 +31,9 @@ def local_photos(row, ids):
             if str(row) in re.findall(r"\d+", r["map_rows"]) or (r["city_account"] and r["city_account"] in ids)]
 
 
-def records(lot, building_id):
+def records(lot, row):
     """This building's own addresses, and housing permits on its lot, from files in this repository."""
-    names = addresses_of(building_id)
+    names = addresses_of(row)
     if names:
         yield "addresses of this building: " + ", ".join(names[:8]) + (f" and {len(names) - 8} more" if names[8:] else "")
     for p in table(REPO / "housing/inputs/housing-permits.csv"):
@@ -102,7 +102,7 @@ def main():
             for names in same.values():
                 if names[1:]:
                     print(f"   the same picture: {', '.join(names)}")
-            for line in records(lot, all_rows[row]["building_id"]):
+            for line in records(lot, row):
                 print(f"   {line}")
             pages = [f"{CITY}/{p['property_id']}" for p in found[:3]]
             print(f"   no usable photo? See city-photos.md. City page: {' or '.join(pages) or CITY + ' and search for the address'}")
