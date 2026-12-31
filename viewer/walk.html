@@ -2276,7 +2276,7 @@
         <text x="300" y="117" text-anchor="middle" fill="#b4d3c8" font-size="15">mph</text>
         <rect x="560" y="104" width="190" height="104" rx="12" fill="#1c252e" stroke="#42525f" stroke-width="3" />
         <path id="carVents" d="M578 128 H732 M578 156 H732 M578 184 H732" stroke="#42525f" stroke-width="6" stroke-linecap="round" />
-        <g id="carMeter"><text x="572" y="133" fill="#b4d3c8" font-size="17">Boost</text><rect x="572" y="144" width="166" height="13" rx="6" fill="#42525f" /><rect id="carBoost" x="572" y="144" width="124" height="13" rx="6" fill="#ffd257" /></g>
+        <g id="carMeter"><text id="carMeterLabel" x="572" y="133" fill="#b4d3c8" font-size="17">Boost</text><rect x="572" y="144" width="166" height="13" rx="6" fill="#42525f" /><rect id="carBoost" x="572" y="144" width="124" height="13" rx="6" fill="#ffd257" /></g>
         <rect x="900" y="126" width="210" height="62" rx="12" stroke="#42525f" stroke-width="3" />
         <g id="carWheel">
           <circle cx="300" cy="176" r="126" stroke="#11181f" stroke-width="27" />
@@ -2286,7 +2286,7 @@
         </g>
       </svg>
     </div>
-    <div id="carPrompt" class="card" hidden><button id="carEnter" type="button"><kbd>F</kbd> Drive this car</button></div>
+    <div id="carPrompt" class="card" hidden><button id="carEnter" type="button"><kbd>F</kbd> <span id="carPromptText">Drive this car</span></button></div>
     <div id="bikePrompt" class="card" hidden><button id="bikeEnter" type="button"><kbd>F</kbd> <span id="bikeAction">Ride this bike</span></button></div>
     <div id="quadPrompt" class="card" hidden><button id="quadBoard" type="button"><kbd>F</kbd> Take the free seat</button></div>
     <section id="quadPanel" class="card" aria-label="Your quad" hidden>
@@ -2322,7 +2322,7 @@
       <button type="button" data-act="atlas">Back to the atlas</button>
     </dialog>
     <div id="carPad" role="group" aria-label="Drive the car">
-      <button type="button" data-key="a" aria-label="Steer left">◀</button><button type="button" data-key="d" aria-label="Steer right">▶</button><button type="button" data-key=" ">Boost</button><button type="button" data-key="s">Brake</button><button type="button" data-key="w">Go</button>
+      <button type="button" data-key="a" aria-label="Steer left">◀</button><button type="button" data-key="d" aria-label="Steer right">▶</button><button id="carPower" type="button" data-key=" ">Boost</button><button type="button" data-key="s">Brake</button><button type="button" data-key="w">Go</button>
     </div>
     <section id="droneBar" class="card" aria-label="Drone" hidden>
       <dl><div><dt>Height</dt><dd><b id="droneHeight">0</b> ft</dd></div><div><dt>Away</dt><dd><b id="droneFar">0</b> ft</dd></div><div><dt>Speed</dt><dd><b id="droneSpeed">0</b> mph</dd></div><div><dt>Facing</dt><dd><b id="droneFacing">N</b></dd></div><div><dt>Health</dt><dd><b id="droneHealth">100</b>%</dd></div></dl>
