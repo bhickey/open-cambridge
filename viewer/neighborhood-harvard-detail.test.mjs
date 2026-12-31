@@ -601,3 +601,21 @@ test("The University Museum’s ten roofs meet the 2021 survey and stay near the
   for (const f of frames) if (f !== front) assert.deepEqual(record(f), []);
   assert.ok(record(front, 500).length < record(front, 45).length / 4);
 });
+
+test("Westmorly Court keeps its City mesh and draws every street face from one wall", () => {
+  const study = studies[6530], model = models.get(6530), size = dimensions(model);
+  assert.deepEqual(stock.get(6530)[6].slice(0, 5), ["2010-04-14", 96.4, "id+overlap", "E-3", study.sourcePeak]);
+  assert.equal(study.displayShape, undefined);
+  const frames = survey(6530), front = frames.find((f) => f.front);
+  assert.ok(Math.abs(front.w - 26.5) < 0.8 && Math.abs(front.bearing - 198.1) < 0.5);
+  for (const f of frames) if (f !== front) assert.deepEqual(record(f), []);
+  for (const [dist, mobile] of [[20, false], [205, false], [44, true], [260, true], [600, false]]) {
+    const ops = record(front, dist, mobile);
+    assert.ok(ops.length > 0 && ops.length < 12000, dist + " " + ops.length);
+    for (const [kind, x, y, z] of ops) if (kind === "box") {
+      // Nothing strays from the block or rises above the chimneys.
+      assert.ok(Math.hypot(x, z) < 260 && y > -12 && y < 60, [x, y, z].join());
+    }
+  }
+  assert.ok(record(front, 600).length < record(front, 45).length / 3);
+});
