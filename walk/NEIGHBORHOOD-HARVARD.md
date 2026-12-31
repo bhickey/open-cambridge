@@ -460,3 +460,16 @@ The [Memorial Drive review](memorial-review.csv) covered only the Bow Street fro
 **What the drawing changes.** The City model closes the roof balustrade into a solid wall. The near drawing lowers that wall by 3 ft and draws brick piers and open stone balusters to the same height.
 
 **Estimated.** The two short sides repeat the front's bays, because no open photograph here shows them. The rear windows are plain guesses. The second window in each end pavilion is a guess from the spacing of the roundels. The lions and roundels are simplified, and four roundel designs repeat. The tablet over the door has no lettering here. Window air conditioners are left out. The front walk is brick in the photographs but keeps Walk's concrete.
+
+## Harvard Museum of the Ancient Near East
+
+**9018 · 241-43 · Harvard Museum of the Ancient Near East, 6 Divinity Avenue.** Opened in 1903 as the Semitic Museum, the name still cut over its door. The [City's 2010 model](https://www.cambridgema.gov/gis/3d/3ddata) supplies the walls, the front gable, the hipped roofs and both chimneys, all unchanged. The new drawing replaces the original pilot study.
+
+The copper skylight on the ridge uses the City model's own corners. The [state's 2025 aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) shows its glazing ribs and the length of the front steps.
+
+Photographs checked on 2026-12-31. Neither is stored in the project.
+
+* ajay_suresh, [7 November 2025](https://commons.wikimedia.org/wiki/File:Harvard_Museum_of_the_Ancient_Near_East_(54939978547).jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the Divinity Avenue front, straight on. Window and course heights were read from it, scaled to the City model's eave and widths.
+* Daderot, [25 May 2008](https://commons.wikimedia.org/wiki/File:Semitic_Museum,_Harvard_University.jpg), public domain: the blind arches, brick quoins, cornice and steps from the northwest.
+
+The sides and back repeat the front's windows and are estimated. The north fire escape and a low rear addition are left out. The plaques beside the door are drawn without words. The survey, picking and movement are unchanged.
