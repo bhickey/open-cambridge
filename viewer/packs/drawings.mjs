@@ -55,3 +55,4 @@ export { bostonSteps } from "../boston.mjs";
 export { neighborSteps } from "../neighbors.mjs";
 export { aldenLift, aldenPark, nearAlden } from "../alden-park.mjs";
 export { fieldLift, nearField, sacramentoField } from "../sacramento-field.mjs";
+export { charlesSumner, islandLift, nearSumner } from "../charles-sumner.mjs";
