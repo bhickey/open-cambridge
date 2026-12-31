@@ -97,7 +97,9 @@ test("every study has a unique current wall and only named studies supersede a r
         (!reviewed.has(row) || (row === 8273 && b[0] === "305-6" && b[1] === 94.2 &&
           !b[6] && study.sourcePeak === null && study.peak === b[1] && study.fittedFallback?.(b)) ||
           // The waterfront review could not see Farkas Hall from the road or the path.
-          (row === 7055 && b[0] === "389-9" && b[1] === 79.3 && b[6]?.[4] === study.sourcePeak)),
+          (row === 7055 && b[0] === "389-9" && b[1] === 79.3 && b[6]?.[4] === study.sourcePeak) ||
+          // The waterfront review only had the south front of Westmorly Court.
+          (row === 6530 && b[0] === "401-10" && b[1] === 110.5 && b[6]?.[4] === study.sourcePeak)),
       "already claimed " + row,
     );
     assert.equal(hasModel(row), !!b[6], String(row));
@@ -171,6 +173,17 @@ test("the Farkas Hall study keeps the waterfront layer from drawing the same wal
   for (const terrain of [false, true]) {
     const active = districtSites([b], b.box[0], b.box[1], true, hasModel, null, null, terrain);
     assert.equal(active.get(7055), study);
+    assert.equal(illustrateBank(null, [b], byRow, records, new Set(), new Set(active.keys())).size, 0);
+  }
+});
+
+test("the Westmorly Court study keeps the waterfront layer from drawing the same walls", () => {
+  const b = byRow.get(6530), study = districtStudy(b);
+  const bank = JSON.parse(read("walk/memorial-buildings.json")).find(([row]) => row === 6530);
+  const records = new Map(bank ? [[6530, bank]] : []);
+  for (const terrain of [false, true]) {
+    const active = districtSites([b], b.box[0], b.box[1], true, hasModel, null, null, terrain);
+    assert.equal(active.get(6530), study);
     assert.equal(illustrateBank(null, [b], byRow, records, new Set(), new Set(active.keys())).size, 0);
   }
 });

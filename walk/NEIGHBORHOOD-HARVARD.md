@@ -411,3 +411,18 @@ The City maps a fence along this side of Holyoke Street. None of the photographs
 The [Memorial Drive review](memorial-review.csv) lists this building as hidden from both the road and the bike path. This closer study now takes its place in Walk.
 
 **Estimated:** the spacing of the basement windows, the lobby glass behind the south porch, and the metal and glass on the stage house beyond the one visible corner. The north door stands three feet right of its photographed place, clear of a stray block of the neighboring shop's City mesh. The rear and side walls of the theater have no open photograph here and stay plain. The banner may have changed since 2012.
+
+## Westmorly Court and the Adams House halls
+
+**6530 · 401-10 · Westmorly Court, Adams House.** The City records three connected buildings as one row at 9 Bow Street: the brick court on Bow Street, the dining hall beside it and the common rooms on Plympton Street. The row is matched to City mesh E-3, dated 2010-04-14. Walk had drawn all of it as one plain brick wall pattern. Every wall and roof stays on that mesh. Only the surface drawing is new, along with the porch columns and the iron gate, which stand just outside it.
+
+These views were checked on 2026-12-31. The drawing contains no photographs.
+
+* [Daderot, 18 March 2012](https://commons.wikimedia.org/wiki/File:Westmorly_Court_-_Harvard_University_-_DSC05349.jpg), CC0, shows the Bow Street corner and the open court. It sets the floor levels, window groups, stone frames, bays, balconies and fire escape. [Magicpiano, 2012](https://commons.wikimedia.org/wiki/File:Harvard_Westmorly_Court.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), shows the same corner from farther back.
+* Beyond My Ken, 14 August 2017, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), took the close views of the [dining hall front](https://commons.wikimedia.org/wiki/File:Westmorly_Court_entrance,_Adams_House,_Harvard_University,_13-21_Bow_Street,_Cambridge,_Massachusetts.jpg), the [Plympton Street front](https://commons.wikimedia.org/wiki/File:Westmorly_Court,_Plympton_Street_facade,_Adams_House,_Harvard_University,_Cambridge,_Massachusetts.jpg) and the [gate and white doorway](https://commons.wikimedia.org/wiki/File:Adams_House,_Plympton_Street_entrance,_Harvard_University,_Cambridge,_Massachusetts.jpg).
+* [giggel, 28 October 2015](https://commons.wikimedia.org/wiki/File:Cambridge_-_USA_-_Adams_House_-_panoramio.jpg), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), shows the gate from the side.
+* The [state's 2025 aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) shows the pale flat roofs, and construction under way in the court.
+
+The [Memorial Drive review](memorial-review.csv) covered only the Bow Street front of this building. This closer study now takes its place in Walk.
+
+**Estimated:** window spacing on the lane, above the dining hall and on the garden side of the Plympton Street hall, none of which has an open photograph here. The gate's scrolls are simplified. The walls of the inner courtyard stay plain. The lanterns and ball-topped wall in front of the court are left out. The photographs predate the current house renewal, so finished work there may differ.
