@@ -362,3 +362,28 @@ These views were checked on 2026-12-31. The drawing contains no photographs.
 * [The City’s 2026 aerial](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=760500,2962600,760720,2962790&bboxSR=2249&imageSR=2249&size=1320,1140&format=jpg&f=image) shows the slab, its ribbed gutter and the tower.
 
 The 8 ft setback and floor heights are estimates from the photographs. So are the north lobby, the service door and the tower’s joints. The 2026 aerial shows construction and white covers around the base. They are not drawn.
+
+## Langdell Hall
+
+**9168 · 266-6 · Langdell Hall, Harvard Law School.** The City gives this footprint one height, 77.3 ft, and Walk has no matched City model. Walk had drawn a flat-topped block from the original pilot study. The new drawing replaces that study only while the footprint, parcels, height and missing model all match this snapshot. If districts or terrain are off, the pilot drawing returns. Geometry keeps the City block.
+
+The roofs follow first returns from the [USGS Central Eastern Massachusetts lidar, collected 2021-03-20 through 2021-04-24](https://www.fisheries.noaa.gov/inport/item/69417), read on 2026-12-31 from the [public point cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json). Heights are above the seated base at 23.1 ft NAVD88.
+
+| Part | Top, ft | Edge, ft |
+| --- | --- | --- |
+| Library roof | 69.2 | 61 |
+| Two roof boxes | 76.6 | |
+| Portico gable on the east front | 67.2 | 58.2 |
+| Four corner pavilions, parapet | 65.6 | 63.4 |
+| North and south ends | 55.2 | 47.6 |
+| West wing | 57.7 | 50 |
+
+These views were checked on 2026-12-31. The drawing contains no photographs.
+
+* [Tony Webster, 7 December 2014](https://commons.wikimedia.org/wiki/File:Harvard_Law_School_-_Langdell_Hall.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), shows the middle of the east front straight on: column spacing, window levels, gable and steps. His [wider view](https://commons.wikimedia.org/wiki/File:Langdell_Hall_-_Harvard_15942079876.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and [view from the lawn](https://commons.wikimedia.org/wiki/File:Harvard_Yard_(23693124052).jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), show the plain bays with four small windows.
+* [John Phelan, 25 September 2011](https://commons.wikimedia.org/wiki/File:Langdell_Hall,_Harvard_Law_School,_Cambridge_MA.jpg), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), shows the portico, doors and railings.
+* [Daderot, 3 April 2010](https://commons.wikimedia.org/wiki/File:Langdell_Hall,_Harvard_Law_School,_Cambridge,_MA_-_IMG_5626.JPG), public domain, shows the southwest pavilion and entrance. [Z3lvs, 15 July 2023](https://commons.wikimedia.org/wiki/File:Langdell_Hall_entrance_and_steps,_Harvard_Law_School,_Harvard_University,_Cambridge,_Massachusetts.jpg), public domain, shows a door of the same design up close.
+* [Kenneth C. Zirkel, 31 August 2024](https://commons.wikimedia.org/wiki/File:Langdell_Hall,_Harvard_Law_School.jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shows the northwest corner with its blank end wall.
+* The [state's 2025 aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) shows the dark slopes, light roof edges and four corner stairs.
+
+**Estimated:** the pavilions and doors on the east repeat the photographed ones on the west. The south end repeats the blank north end. The west wing and its windows have no open photograph here. The frieze letters are only partly legible: the portico's motto is completed as “Non sub homine sed sub Deo et lege”, and the frieze northwest of the west wing is left blank. The accessible ramps and basement railings are left out.

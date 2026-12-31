@@ -1,3 +1,4 @@
+import { blocks, hips } from "./neighborhood-harvard-langdell.mjs";
 import { spire, stage, drum } from "./neighborhood-harvard-busch.mjs";
 import { slab, inset } from "./neighborhood-harvard-james.mjs";
 import { arches, tower } from "./neighborhood-harvard-austin.mjs";
@@ -114,6 +115,9 @@ test("Old Cambridge studies keep their City IDs and leave Square and Yard studie
     } else if (row === 16929) {
       assert.ok(!b[6] && s.sourceHeight === b[1] && s.sourceHeight === 86.5);
       assert.equal(s.height, 82.9);
+    } else if (row === 9168) {
+      assert.ok(!b[6] && s.sourceHeight === b[1] && s.sourceHeight === 77.3);
+      assert.equal(s.height, 76.6);
     } else if (row === 8498) {
       assert.ok(!b[6] && s.sourceHeight === b[1] && s.sourceHeight === 135.9);
       assert.equal(s.height, 118);
@@ -759,4 +763,37 @@ test("Adolphus Busch Hall keeps its spire on the City dome and its trim on the s
     assert.ok(ops.length > 0 && ops.length < 12000);
     assert.ok(ops.flat(9).filter((v) => typeof v === "number").every(Number.isFinite));
   }
+});
+
+test("Langdell Hall's stepped roofs meet the 2021 survey and stay on the City outline", () => {
+  const b = stock.get(9168), study = studies[9168], shape = study.fittedFallback(b);
+  const t = (-74.2 * Math.PI) / 180, world = (a, n) => [-1741.8 + a * Math.cos(t) - n * Math.sin(t), -13.3 + a * Math.sin(t) + n * Math.cos(t)];
+  const roofAt = (a, n) => {
+    const [x, y] = world(a, n);
+    let top = 0;
+    for (let i = 0; i < shape.index.length; i += 3) {
+      const [p, q, r] = [0, 1, 2].map((k) => shape.vertices.slice(3 * shape.index[i + k], 3 * shape.index[i + k] + 3));
+      const area = (q[0] - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (q[1] - p[1]);
+      if (Math.abs(area) < 1e-6) continue;
+      const u = ((x - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (y - p[1])) / area;
+      const v = ((q[0] - p[0]) * (y - p[1]) - (x - p[0]) * (q[1] - p[1])) / area;
+      if (u >= 0 && v >= 0 && u + v <= 1) top = Math.max(top, p[2] + u * (q[2] - p[2]) + v * (r[2] - p[2]));
+    }
+    return top;
+  };
+  // 80th percentile first returns in 8 by 6 ft cells: main roof and its slopes, ends, link, west wing and roof boxes.
+  for (const [a, n, h] of [[-86, -11, 69], [58, -11, 69], [-86, -31, 64], [58, -31, 64], [58, 5, 66], [-86, 17, 61], [-150, 17, 61], [134, 23, 61],
+    [-118, -7, 76], [102, -7, 76], [-214, -13, 55], [-214, -31, 48], [-242, 5, 48], [194, -13, 55], [210, 5, 49], [18, -91, 50], [-6, -121, 57], [-30, -121, 51], [-2, -61, 58]])
+    assert.ok(Math.abs(roofAt(a, n) - h) < 1.6, a + "," + n + " " + roofAt(a, n) + " / " + h);
+  assert.equal(blocks.length, 15);
+  assert.equal(hips.length, 4);
+  for (const { at: [a, A, n, N] } of blocks) for (const [s, t] of [[a, n], [A, n], [A, N], [a, N]]) {
+    const p = world(s + (a + A > 2 * s ? 0.6 : -0.6), t + (n + N > 2 * t ? 0.6 : -0.6));
+    assert.ok(insidePolygon(b[3][0], 10 * p[0], 10 * p[1]), s + "," + t);
+  }
+  for (const [k, v] of [[1, 90], [3, []], [5, []], [6, ["2030-01-01", 90, "id", "E-2", 80]]]) assert.equal(study.fittedFallback(b.with(k, v)), undefined);
+  const frames = survey(9168), front = frames.find((f) => f.front);
+  assert.ok(Math.abs(front.w - 208.6) < 1);
+  for (const f of frames) if (f !== front) assert.deepEqual(record(f), []);
+  assert.ok(record(front, 500).length < record(front, 45).length / 4);
 });
