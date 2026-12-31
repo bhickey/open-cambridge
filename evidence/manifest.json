@@ -1,5 +1,5 @@
 {
-  "count": 295,
+  "count": 298,
   "records": [
     {
       "checked": "2026-12-29",
@@ -3441,6 +3441,57 @@
       "snapshot": "cambridge-2026-12-23",
       "source": "https://data.cambridgema.gov/resource/vup6-kpwv.json?$select=address_id,full_addr,maplot,building_id&$where=address_id%20in%28%276932%27,%2714299%27,%2714300%27%29",
       "source_date": "2026-12-21 (data update)",
+      "source_kind": "https"
+    },
+    {
+      "checked": "2026-12-31",
+      "claim": "The drawing marks a detectable warning panel at each end of the crosswalk across May Street on the north side of the junction.",
+      "credit": "Stantec, Lawn Street plans published by Cambridge Public Works",
+      "file": "records/lawn-may-panels.json",
+      "id": "lawn-may-panels",
+      "limits": "The drawing identifies proposed panels. It supplies neither ramp inventory IDs nor evidence of installation or present condition.",
+      "locator": "Sheet 1, page 1. Locate the north crosswalk at the upper right and compare the patterned bands at both curbs with the typical warning panel detail on Lawn Street.",
+      "parcel": null,
+      "period": "April 2017 design",
+      "place": "May Street at Lawn Street and Lawn Court, Cambridge",
+      "row": null,
+      "snapshot": null,
+      "source": "https://www.cambridgema.gov/-/media/files/publicworksdepartment/engineering/cityprojects/chapter90contract21/lawnst/lawnstsheet1v5reduced.pdf#page=1",
+      "source_date": "2017-04-27",
+      "source_kind": "https"
+    },
+    {
+      "checked": "2026-12-31",
+      "claim": "The City announced two planting areas near the junction, one on the northbound side of May Street between Lawn Street and Lawn Court and one on the south side of Lawn Street at May Street.",
+      "credit": "City of Cambridge Department of Public Works",
+      "file": "records/lawn-may-planting.json",
+      "id": "lawn-may-planting",
+      "limits": "The announcement describes a design change. It does not confirm where planting was completed or when.",
+      "locator": "May 11, 2017 update, first two locations under the three proposed green bump-outs.",
+      "parcel": null,
+      "period": "May 2017 project update",
+      "place": "May Street at Lawn Street and Lawn Court, Cambridge",
+      "row": null,
+      "snapshot": null,
+      "source": "https://www.cambridgema.gov/departments/publicworks/cityprojects/2017/lawnstreconstruction",
+      "source_date": "2017-05-11",
+      "source_kind": "https"
+    },
+    {
+      "checked": "2026-12-31",
+      "claim": "The dashed pedestrian route crosses May Street about 23 metres south of the north crosswalk.",
+      "credit": "Stantec, Lawn Street plans published by Cambridge Public Works",
+      "file": "records/lawn-may-route.json",
+      "id": "lawn-may-route",
+      "limits": "This is an approximate distance on a plan. The route label does not establish current accessibility or describe the slopes of the north crossing.",
+      "locator": "Sheet 2, page 1, left edge. Follow the dashed red line at the bend in Lawn Street. The north and south crosswalk centres are about three quarters of the 100-foot scale bar apart.",
+      "parcel": null,
+      "period": "April 2017 design",
+      "place": "May Street at Lawn Street and Lawn Court, Cambridge",
+      "row": null,
+      "snapshot": null,
+      "source": "https://www.cambridgema.gov/-/media/files/publicworksdepartment/engineering/cityprojects/chapter90contract21/lawnst/lawnstsheet2v5reduced.pdf#page=1",
+      "source_date": "2017-04-27",
       "source_kind": "https"
     },
     {

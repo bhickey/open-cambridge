@@ -144,3 +144,19 @@ test('blank field review handoff keeps identities and all observations unknown',
  const view=readFileSync(new URL('./view.mjs',import.meta.url),'utf8');
  assert.ok(!view.includes('ramp-field-record-template')&&!view.includes('project-history'));
 });
+
+test('the crossing history links to dated design records in the evidence library',()=>{
+ const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
+ const {records}=JSON.parse(read('../../evidence/manifest.json'));
+ const html=read('./index.html');
+ for(const key of ['panels','route','planting']){
+  const id='lawn-may-'+key;
+  const entry=records.find(record=>record.id===id);
+  assert.ok(entry,id);
+  const path='../../evidence/'+entry.file;
+  assert.ok(html.includes('href="'+path+'"'));
+  const item=JSON.parse(read(path));
+  assert.equal(item.source,entry.source);
+  assert.equal(item.source_date,key==='planting'?'2017-05-11':'2017-04-27');
+ }
+});
