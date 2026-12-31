@@ -4418,6 +4418,8 @@ function draw() {
     timedLook?.nightFactor ?? liveLook?.nightFactor ?? (state.light === "blueHourEmber" ? .65 : 0),
     state.light === "rain" || !!(liveLook?.precipitation || liveLook?.foggy));
   visibleTrim(solids, cam, shadowFade.value);
+  if (solids?.userData.windowUnits?.show(shadowFade.value ? (animalTime ?? animalClock(state.light)).month : 0))
+    renderer.shadowMap.needsUpdate = true;
   skybox.position.copy(cam.position);
   // Recalculate for a new viewpoint, even if the clock is paused.
   if (timedLook && Math.hypot(cx - timedLook.x, cy - timedLook.y) > (ride?.trip ? 1000 : 30)) applyLighting();
@@ -6357,6 +6359,7 @@ function describe(b) {
     "</dl>" +
     (flags.length ? '<p class="caution">' + flags.join(" ") + "</p>" : "") +
     (notes ? "<p><small>" + notes + "</small></p>" : "") +
+    (!state.plain && solids?.userData.windowUnits?.rows.has(b[4]) ? "<p><small>The summer window air conditioner is an illustration.</small></p>" : "") +
     '<div id="refs">';
   if (detached)
     html += '<a href="' + clean(detached.url) + '" target="_blank" rel="noopener">' +
