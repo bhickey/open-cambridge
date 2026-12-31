@@ -4,6 +4,7 @@ import { lawnShader } from "./memorial-lawn.mjs";
 // species are illustrative. Each clump is fixed to the bank in world space.
 import * as T from "three";
 import riding from "../walk/memorial-paths.json" with { type: "json" };
+import { clearing as hatchShell } from "./hatch-shell.mjs";
 
 let atlas;
 function* plants() {
@@ -329,6 +330,7 @@ export function slopeFinish(shader) {
 // Keep both the survey edge and the illustrated bank clear of the
 // Boston University and Harvard bridge approaches. Units are feet.
 export function basinLanding(x, y, r) {
+  if (hatchShell(x, y, r)) return true;
   if (Math.abs(x - 390) < 45 + r && y < -9130) return true;
   if (Math.abs(x - 5960 + (y + 9394) * 0.366) < 55 + r && y < -9180) return true;
   return false;

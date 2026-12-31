@@ -49,6 +49,7 @@ The Zakim Bridge follows its mapped road. Its tower and cable sizes are approxim
 | Roads | [MassGIS-MassDOT Roads](https://www.mass.gov/info-details/massgis-data-massgis-massdot-roads) | Public record |
 | Parks, water and shoreline | [Analyze Boston](https://data.boston.gov/) Open Space, Hydrography and 2020 census tracts | Open Data Commons PDDL |
 | Heights, ground and trees | USGS 3DEP lidar, Central Eastern Massachusetts 2021 | Public domain |
+| Hatch Shell | [Laser scan fit, aerial and photographs](hatch-shell.md) | Listed there |
 | Citgo sign's move | [City of Boston](https://www.boston.gov/news/familiar-glow-returns-kenmore-square) and local reporting, November 2026 | Facts only |
 | Newer building heights | BU, WHOOP, Boston Planning Department and Skyscraper Center descriptions | Facts only |
 
