@@ -13,6 +13,7 @@ import { clifton } from "./neighborhood-east-clifton.mjs";
 import { jeffersonFive } from "./neighborhood-east-jefferson.mjs";
 import { hubbard } from "./neighborhood-east-hubbard.mjs";
 import { griswold } from "./neighborhood-east-griswold.mjs";
+import { terrace } from "./neighborhood-east-holworthy.mjs";
 import { thingvalla } from "./neighborhood-east-thingvalla.mjs";
 import { lancaster } from "./neighborhood-east-lancaster.mjs";
 import { mason } from "./neighborhood-east-mason.mjs";
@@ -363,6 +364,21 @@ const clearances = new Map([
     [[-0.61898292, -0.78540445, 28.34, 35.45]]]],
 ]);
 
+// A single tree beside the platform at 6 also reaches the south wall
+// at 8. Keep the two sides independent when only one house is drawn.
+const terraceSides = new Map([
+  [33640, ["-105549,-4033,32.4", "324,68,8,62,76,86,30,33,95,64,60,11,20,18,17,15,13", [
+    [18126, [.97399716, .22656021, 2.31, 5.89], [.97399716, .22656021, 5.48, 29.27]],
+    [18125, [-.21889417, .97574861, 34.73, 30.4]],
+  ]]],
+  [33645, ["-105846,-3776,22.8", "228,67,7,40,37,31,34,41,28,22,48,17,19,16,12,20,15", [
+    [18125, [.97574861, .21889417, 12.83, 25.07]],
+  ]]],
+  [34032, ["-104933,-4209,27.1", "271,73,11,40,49,47,43,39,46,57,27,20,13,12,14,14,13", [
+    [18126, [-.7, .71414284, 19.32, 35.7]],
+  ]]],
+]);
+
 function besideWall([row, position, size, facade, seed, species = "", near], i, point, shape, buildings, terrainEnabled) {
   if (point.join() !== position || shape?.seed !== (seed ?? -i - 1) || shape.scientific !== species ||
       shape.near?.join() !== near || shape.lean || shape.facade || shape.variant || shape.row?.join() !== size) return shape;
@@ -409,6 +425,18 @@ export function auburnTree(i, point, shape, buildings, terrainEnabled) {
     // Bending around the stair can push low leaves toward the other house.
     const combined = i === 51536 ? [...fit.facade, ...facade] : [...facade, ...fit.facade];
     return { ...fit, facade: combined, variant };
+  }
+  if (terraceSides.has(i)) {
+    const [position, size, sides] = terraceSides.get(i);
+    if (point.join() !== position || shape?.seed !== -i - 1 || shape.scientific !== "" ||
+        shape.near || shape.lean || shape.facade || shape.variant || shape.row?.join() !== size) return shape;
+    const active = sides.filter(([row]) => {
+      const b = buildings?.get(row);
+      return b && districtStudy(b, terrainEnabled) === terrace[row];
+    });
+    if (!active.length) return shape;
+    return { ...shape, facade: active.flatMap(side => side.slice(1)),
+      variant: "holworthy-" + active.map(([row]) => row).join("-") };
   }
   if (clearance) return besideWall(clearance, i, point, shape, buildings, terrainEnabled);
   const fit = fits.get(i);
