@@ -40,6 +40,7 @@ export { courtPlantings } from "../neighborhood-gardens.mjs";
 export { longyWall } from "../longy-wall.mjs";
 export { concordHiker, nearHiker } from "../concord-hiker.mjs";
 export { johnHarvard } from "../john-harvard.mjs";
+export { lechmereStation } from "../lechmere-station.mjs";
 export { downeySquare } from "../downey-square.mjs";
 export { cambridgeCommon, nearCircle } from "../cambridge-common.mjs";
 export { longfellowLift, longfellowPark, nearLongfellowPark } from "../longfellow-park.mjs";
