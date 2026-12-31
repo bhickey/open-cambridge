@@ -16,6 +16,19 @@ At **16833** the shorter offsets carry the upper windows and trim of the long si
 
 [USGS MA Central Eastern 2021 point cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json). I compared building returns 2.5 feet inside the footprints against median ground within a 35-foot exterior band. The 95th percentiles were 41.9 and 43.9 feet at 2101 and 2107. The drawings use eaves at 31.8 and 33.2 feet and high points at 41.55 and 44.21 feet. On the courtyard row the same check found 40.7, 40.1 and 40.6 feet on 18058, 18059 and 18062. Individual points can include equipment, trees and reconstruction artifacts. The illustrated slopes are approximate. The replacement is conditional on the original height, ID, type and lack of a City mesh.
 
+## Elmwood
+
+**7965 · 306-16 · 33 Elmwood Avenue.** The 1767 house, a National Historic Landmark, joins the garage and stable already drawn across its court. The City's 2010 model supplies the main house, hipped roof, gambrel wing and dormers. That model closes the north porch and caps it and the southwest wing at the top of their railings. The illustration opens the porch and lowers both roofs to 16.4 ft. The [USGS lidar of spring 2021](https://www.fisheries.noaa.gov/inport/item/69417) has them at 16.2 ft, and it also gives the chimney on the wing. The [state's 2025 aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) shows the line of each balustrade.
+
+Photographs checked on 2026-12-31. None is stored in the project.
+
+- Midnightdreary, [November 2008](https://commons.wikimedia.org/wiki/File:Elmwood-Fall08.jpg) and [26 December 2008](https://commons.wikimedia.org/wiki/File:Elmwood-Winter08.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): the east front, balustrades, chimneys, steps, yews and lamp posts. Front heights and spacing were read from the first, scaled to the City model.
+- Daderot, [5 September 2005](https://commons.wikimedia.org/wiki/File:Elmwood,_Cambridge,_Massachusetts.JPG), CC BY-SA 3.0: the porch and doorway.
+- Magicpiano, [January 2013](https://commons.wikimedia.org/wiki/File:Elmwood_with_outbuildings.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): the gambrel wing and the court.
+- [Detroit Company, about 1900](https://commons.wikimedia.org/wiki/File:Elmwood_DetroitCompany.jpg), public domain, and [a 1914 book plate](https://commons.wikimedia.org/wiki/File:James_Russell_Lowell_House,_Cambridge.jpg), no known restrictions: the porch columns and front before the shutters came off.
+
+The south, west and wing windows, the porch doors and all side steps are estimated. The survey shows the lawn beside the house about 2.6 ft higher than Walk's ground, so the stone foot is drawn taller than it looks in life. The garden balustrade south of the house and the brick walk are left out. Movement and the Geometry view are unchanged.
+
 ## St. John the Evangelist
 
 **13060**. The [Mass Ave elevation](https://commons.wikimedia.org/wiki/File:St._John_the_Evangelist_R.C._Church_North_Cambridge_Massachusetts.jpg), [oblique view](https://commons.wikimedia.org/wiki/File:Cambridge_MA_St_Johns_Roman_Catholic_Church.jpg) and [tower detail](https://commons.wikimedia.org/wiki/File:St._John_the_Evangelist_Church_tower,_Cambridge,_Massachusetts.jpg) in Wikimedia Commons show the five arches with three tall green entrances, pale patterned frieze, colored roundel and doubled belfry openings. The drawings simplify the ornament. Individual treads clear the inclined City mesh. **12987** uses the parish house front, paired arches and lawn board in its own City photograph. Lettering is abbreviated.
