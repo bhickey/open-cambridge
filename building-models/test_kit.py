@@ -1640,6 +1640,57 @@ class Kit(unittest.TestCase):
             self.assertGreater(arch[:, 2].max(), 14.2)
             self.assertGreater(arch[np.abs(span) < .4, 2].min(), 13.93)
 
+    def test_screen_and_fan_keep_their_lights_within_the_saved_glass(self):
+        import walk_details as w
+
+        # Probe from the street through each opening and through the solid rail.
+        cases = [
+            (w.FRANKLIN_SCREEN, "front door", (.65, 2.91, 1.68, 7.98),
+             [(1.78, 6), (1.4, 2.76), (2.15, 2.76), (1.4, 4), (2.15, 4)], (1.78, 3)),
+            (w.WILLOW_LIGHT, "front A door 1", (-7.5, -4.18, 2.02, 9.32),
+             [(-5.84, 6), (-5.84, 8.3)], (-5.84, 8.0)),
+            (w.COLUMBIA_STAIR, "front A door 1", (5.71, 8.63, 3.99, 10.55),
+             [(y, z) for y in (6.54, 7.17, 7.8) for z in (9.1, 9.72)], (7.17, 9.45)),
+            (w.WARREN_SHOP, "side door", (12.65, 15.1, .6, 6.9),
+             [(13.875+y, z) for y, z in ((-.42, 5.8), (-.2, 6.02), (.2, 6.02), (.42, 5.8))],
+             (13.875, 5.94)),
+            (w.WARREN_SHOP, "shop door", (-11.4, -8.6, .6, 7.1), [(-10, 4)], (-10, 1.39)),
+        ]
+        for site, name, (a, b, base, top), cuts, solid in cases:
+            corners = np.array([[-1., a, base], [-.78, b, top]])
+            v, f = w.rounded_lights(site, name, corners, None)
+            leaf = build.Manifold(build.Mesh(vert_properties=v, tri_verts=f))
+            self.assertGreater(leaf.volume(), 0)
+            for y, z in cuts + [solid]:
+                probe = build.box(-1.2, -.5, y-.01, y+.01, z-.01, z+.01)
+                self.assertEqual((leaf ^ probe).is_empty(), (y, z) != solid, (site, y, z))
+            self.assertIs(w.rounded_lights(site, "other door", corners, None)[0], corners)
+            for wrong in [(*site[:2], "other"), (site[0], "other", site[2]), (site[0]+1, *site[1:])]:
+                self.assertIs(w.rounded_lights(wrong, name, corners, None)[0], corners)
+                self.assertFalse(list(w.paired_woodwork(wrong)))
+
+    def test_willow_ring_and_columbia_landings(self):
+        import walk_details as w
+
+        for name in ("front A window 2 frame", "front A window 2 casing"):
+            v, f = w.paired_entry(w.WILLOW_LIGHT, name, None, None)
+            ring = build.Manifold(build.Mesh(vert_properties=v, tri_verts=f))
+            self.assertTrue((ring ^ build.box(-23, -21, -10.98, -10.1, 7.73, 8.11)).is_empty())
+            self.assertGreater(ring.volume(), .05)
+            self.assertEqual(len(v), 32)
+        v, f = w.paired_entry(w.COLUMBIA_STAIR, "steps 2", None, None)
+        np.testing.assert_allclose(np.unique(v[:, 2])[1:], np.linspace(.248, 2.6, 5), atol=.0001)
+        self.assertAlmostEqual(v[:, 0].max(), 30.2, places=4)
+        self.assertEqual(w.paired_entry(w.COLUMBIA_STAIR, "entry steps", None, None), (None, None))
+        self.assertEqual(w.paired_entry(w.COLUMBIA_PAIR, "steps 2", None, None), (None, None))
+        # The rear panel starts at the landing. There is clear space
+        # over the steps and the two piers stay beside the street flight.
+        wood = [piece for _, piece in w.paired_woodwork(w.COLUMBIA_STAIR)]
+        self.assertTrue(any((piece ^ build.box(24.61, 24.68, -.3, 1.4, 2.6, 2.66)).volume() > 0
+                            for piece in wood))
+        for clear in [build.box(24.88, 30, -2, 2, 2.64, 9), build.box(-29, -24, 4.2, 10, 0, 11)]:
+            self.assertTrue(all((piece ^ clear).is_empty() for piece in wood))
+
     def test_the_429_franklin_rail_stops_at_the_two_newels(self):
         import walk_details as w
 
@@ -2349,10 +2400,12 @@ class Kit(unittest.TestCase):
                     post = np.array([edges[-1], edges[-1] + [0, 0, 3.2]])
                     fitted = garden_grade(flights, name + " post", post)
                     np.testing.assert_allclose(fitted, [drawn[-1], drawn[-1] + [0, 0, 3.2]])
-                for name in ("front steps", "entry steps left", "deck long guard", "rear 1 2 landing rail"):
+                other = "rear steps" if steps == "front steps" else "front steps"
+                for name in (other, "entry steps left", "deck long guard", "rear 1 2 landing rail"):
                     self.assertIs(garden_grade(flights, name, edges), edges)
         self.assertEqual(sorted(checked), [4226, 4354, 4642, 4934, 5312, 5420, 5555, 5555, 5555,
-                                           5735, 5735, 5735, 5777, 5777, 5777, 6367, 6367, 6945, 8192])
+                                           5735, 5735, 5735, 5777, 5777, 5777, 6003, 6124,
+                                           6367, 6367, 6945, 8192])
 
     def test_laurel_side_flight_meets_the_lawn_without_moving_the_front_steps(self):
         from walk_details import laurel_grade
