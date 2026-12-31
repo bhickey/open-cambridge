@@ -10,6 +10,7 @@ import { baker, stateHouse } from "./boston-classical.mjs";
 import { graphics } from "./summer-preview.mjs";
 import { campuses, campusReplaced } from "./boston-campuses.mjs";
 import { kenmore } from "./boston-kenmore.mjs";
+import { esplanade } from "./esplanade.mjs";
 import { stadiumBay, stadiumField } from "./summer-river-landmarks.mjs";
 
 const BLUE = 0x6f93a8, STEEL = 0xa7abac, WHITE = 0xe9e6de, LIME = 0xc7bda9;
@@ -194,6 +195,8 @@ export function* landmarks({ walls, groundAt, detailed = graphics === "full" }) 
   addBostonWest({ k, block, tops, detailed });
   yield;
   campuses({ k, block, tops, detailed });
+  group.add(esplanade({ batch, kit, hazy, tops, groundAt, detailed }));
+  yield;
 
   // Back Bay's tall three. The new Hancock keeps its measured outline and only takes a clearer glass.
   {
