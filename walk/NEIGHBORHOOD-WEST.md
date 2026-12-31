@@ -106,3 +106,18 @@ Cambridge Assessing Department, exterior image at the top of each linked record.
 | 9942 | 225-17 | 234-168 | [PID 19967](https://www.cambridgema.gov/propertydatabase/19967) |
 | 12830 | 57-16 | 182-74 | [PID 14857](https://www.cambridgema.gov/propertydatabase/14857) |
 | 10713 | 96-4 | 266-34 | [PID 21702](https://www.cambridgema.gov/propertydatabase/21702) |
+
+## Mount Auburn Cemetery gateway
+
+The [entrance on Mount Auburn Street](../walk.html#F_752108_2961950~row-1052) is row 1052, an outbuilding with no parcel. The City's 2018 model and the [state's 2025 aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) agree on its outline. The drawing is in [neighborhood-auburn-gate.mjs](../viewer/neighborhood-auburn-gate.mjs).
+
+**Measured.** The City model gives the outline of the cornices and their heights: 24.7 ft over the passage, 13.2 ft on the lodges and 11.1 ft between them. The [USGS lidar of spring 2021](https://www.fisheries.noaa.gov/inport/item/69417) matches. The model fills the passage and both porches. The near display replaces it with open blocks. The City mesh, footprint, picking and movement stay as they were.
+
+**What the photographs show.** Checked on 2026-12-31. The drawing contains no photographs.
+
+- [Historic American Buildings Survey MA-1216, thirteen views by Jack E. Boucher](https://commons.wikimedia.org/wiki/Category:Main_gate_of_Mount_Auburn_Cemetery), public domain. Commons gives the date as December 12, 1987, with a query. They show all sides, the winged sun, both inscriptions, the porch columns and the spear-topped fence.
+- [Swampyank, 2008](https://commons.wikimedia.org/wiki/File:Mount_Auburn_Cemetery_Entrance_gate.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), shows the cemetery side in color and the rear inscription.
+
+**Fences.** Fence lines 6358 and 8631 keep their mapped positions. Walk had given them its ordinary low fence, and 8631 came out as white pickets. The photographs show tall black iron on both.
+
+**Estimated.** The main piers are 4.1 ft thick, inferred from the overhang of the cornice. The depth of the porches, the fence height and the size of the carving are also read from the photographs. The two iron turnstiles beside the lodges are not drawn.
