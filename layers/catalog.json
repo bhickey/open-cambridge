@@ -131,9 +131,11 @@
       "vertical": "Station-relative level index only. Physical elevation unknown."
     },
     "scheduled-service": {
-      "kind": "service", "status": "planned", "optional": true,
-      "depends": ["mbta-stations"], "files": [],
-      "time": "Agency service date, service calendar and scheduled times"
+      "kind": "service", "status": "probe", "optional": true,
+      "depends": ["mbta-stations"],
+      "files": ["layers/subway.py", "data/subway-timetable.json", "viewer/subway-timetable.mjs"],
+      "scope": "Red between Alewife and Charles/MGH. Green D and E between Union Square or East Somerville and Science Park/West End. Scheduled calls only.",
+      "time": "MBTA service date, calendar exceptions and scheduled times in America/New_York"
     },
     "service-shapes": {
       "kind": "geometry", "status": "probe", "optional": true,
