@@ -188,11 +188,12 @@ function common(f, p) {
     p.glass(x + k * 3.5, 2.4, out + 0.1, 2.6, 5.4, 4);
     p.glass(x + k * 1.05, 0.4, out + 0.14, 1.8, 7.6, 4);
   }
-  // Three poles in the planted bed. The flags hang still.
+  // Three poles in the planted bed.
   for (const [i, s] of [w - 42, w - 33, w - 24].entries()) {
     p.column(s, 0, 16, 0.5, 33, 0xd9dad6);
     p.column(s, 33, 16, 0.75, 0.6, 0xb18d3f);
-    if (i === 1) for (let j = 0; j < 9; j++) p.box(s + 0.6, 23 + j * 0.7, 16, 0.9, 0.7, 0.16, j % 2 ? 0xe9e4da : 0xa8323a);
+    if (p.flag) p.flag([s, 30, 16], 3.95, 6.7, i === 1 ? "us" : i ? 0x3f5a86 : 0xe4e2da);
+    else if (i === 1) for (let j = 0; j < 9; j++) p.box(s + 0.6, 23 + j * 0.7, 16, 0.9, 0.7, 0.16, j % 2 ? 0xe9e4da : 0xa8323a);
     else p.box(s + 0.6, 24, 16, 0.9, 6, 0.16, i ? 0x3f5a86 : 0xe4e2da);
   }
 }

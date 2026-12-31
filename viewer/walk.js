@@ -1,3 +1,4 @@
+import { flagMotion } from "./flag-motion.mjs";
 import { animalClock, wildlife, wildlifeStops, enterHabitat } from "./wildlife.mjs";
 import { riverPortrait, riverZoom } from "./summer-river.mjs";
 import { onPhotoLoad, appendPhotos } from "./summer-photos.mjs";
@@ -218,6 +219,7 @@ const pavingWeight = { value: 1 };
 let fauna, animalTime, wildMotion = false;
 let contact, life, traffic;
 let companions;
+const moveFlags = flagMotion();
 let streetMotion = false, poolMotion = false, streetTime = 0, streetWait = 0;
 const pocket = matchMedia("(max-width:760px), (pointer:coarse)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -5424,7 +5426,7 @@ function frame() {
   timeMachine.tick();
   if (drawing?.animate && !reducedMotion.matches && !document.hidden && domeOrbit()) {
     galleryTime += dt;
-    drawing.animate(galleryTime);
+    drawing.animate(galleryTime, riverNow);
     dirty = true;
   }
   if (cruiser?.group.visible && !localView && !document.hidden) {
@@ -5554,6 +5556,8 @@ function frame() {
     bikesFailure = !!bikes.error;
   }
   vehiclePrompt();
+  if (!localView && !state.plain && !utilities.mode && !network.mode && !(trains?.visible && trains.xray) &&
+      !document.hidden && !reducedMotion.matches && moveFlags(dt, cam, riverNow, pocket.matches, solids, ground, river)) dirty = true;
   // Keep idle views cheap. Resume with the same stride when returning from
   // a menu, a hidden tab or any of the analytical layers.
   if (!localView && (streetMotion || poolMotion || wildMotion) && !document.hidden && !reducedMotion.matches) {

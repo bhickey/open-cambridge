@@ -1,8 +1,9 @@
+import { drawEliotClock } from "./eliot-clock.mjs";
 import { clear } from "./river-haze.mjs";
 import { waterHorizon } from "./memorial-water.mjs";
 import { pavingGrain, pavingGLSL } from "./paving-grain.mjs";
 import { stoneGLSL } from "./paving-stone.mjs";
-import { plantingSteps, verge, slopeFinish } from "./memorial-shore.mjs";
+import { plantingSteps, verge, slopeFinish, basinLanding } from "./memorial-shore.mjs";
 import ground from "../walk/memorial-ground.json" with { type: "json" };
 import * as T from "three";
 import { finishNow } from "./slices.mjs";
@@ -246,6 +247,7 @@ function builder(scene, name, [x, y] = [0, 0], [u, v] = [1, 0]) {
     mesh.name = name;
     mesh.matrixAutoUpdate = false;
     scene.add(mesh);
+    return mesh;
   }
   return { face, box, finish };
 }
@@ -535,8 +537,7 @@ function* foliage() {
 
 // Keep the road approaches free of ground cover in both renderers.
 function inLanding(x, y, r) {
-  if (Math.abs(x - 390) < 45 + r && y < -9130) return true;
-  if (Math.abs(x - 5960 + (y + 9394) * 0.366) < 55 + r && y < -9180) return true;
+  if (basinLanding(x, y, r)) return true;
   return crossings.some(
     ({ start: [a, b], axis: [p, q], width }) =>
       Math.hypot(x - a, y - b) < 745 + r && Math.abs((x - a) * q - (y - b) * p) < width / 2 + r,
@@ -1144,93 +1145,12 @@ function launches(scene, weld, landingOnly = false) {
   finish();
 }
 
-// Decorative upper stage missed by E-3's level top at 85.86 feet.
-function eliotClock(scene) {
-  const { face, box, finish } = builder(scene, "Eliot House belfry", [-2425.41, -2785.52], [0.8463, 0.5327]);
-  const white = 0xf5f1e4,
-    gold = 0xdcb050;
-  for (const [y, w, h] of [
-    [84.35, 32.4, 1.2],
-    [85.55, 34.5, 1.5],
-    [87.05, 31.6, 2.1],
-    [89.15, 33.4, 1.0],
-    [90.15, 19.8, 7],
-    [97.15, 21.1, 1.47],
-    [118, 21.1, 2.15],
-    [120.15, 22.65, 1.6],
-    [121.75, 20.2, 4.6],
-  ])
-    box(0, 0, y, w, w, h, white);
-  for (const a of [-1, 1])
-    for (const b of [-1, 1]) {
-      box(14 * a, 14 * b, 64, 3.51, 3.51, 21.1, white);
-      box(9 * a, 9 * b, 98, 2.6, 2.6, 20.3, white);
-      box(9 * a, 9 * b, 116.8, 3.9, 3.9, 1.65, white);
-      box(14.4 * a, 14.4 * b, 90, 1.2, 1.2, 3.59, white);
-    }
-  for (let f = 0; f < 4; f++) {
-    const q = (x, z, y) =>
-      [
-        [x, z, y],
-        [-z, x, y],
-        [-x, -z, y],
-        [z, -x, y],
-      ][f];
-    const disk = (t, r, d) => q(r * Math.cos(t), 15.95 + d, 73.9 + r * Math.sin(t));
-    for (let i = 0; i < 36; i++) {
-      const a = (i * Math.PI) / 18,
-        b = ((i + 1) * Math.PI) / 18;
-      face(disk(a, 0.01, 0), disk(b, 0.01, 0), disk(b, 5.26, 0), disk(a, 5.26, 0), white);
-      face(disk(a, 5, 0.05), disk(b, 5, 0.05), disk(b, 5.73, 0.05), disk(a, 5.73, 0.05), gold);
-      if (i % 3 === 0)
-        face(
-          disk(a, 3.89, 0.12),
-          disk(a + 0.07, 3.89, 0.12),
-          disk(a + 0.07, 4.87, 0.12),
-          disk(a, 4.87, 0.12),
-          bronze,
-        );
-    }
-    for (const a of [0.57, 2.71])
-      face(
-        disk(a - 1.57, 0.21, 0.16),
-        disk(a + 1.57, 0.21, 0.16),
-        disk(a + 0.04, 3.95, 0.16),
-        disk(a - 0.04, 3.95, 0.16),
-        bronze,
-      );
-    for (const sign of [-1, 1]) {
-      face(
-        q(7.98 * sign, 9.72, 98),
-        q(4.44 * sign, 9.72, 98),
-        q(4.44 * sign, 9.72, 118.25),
-        q(7.98 * sign, 9.72, 118.25),
-        white,
-      );
-      for (let i = 0; i < 10; i++) {
-        const pt = (t, r) => q(r * sign * Math.cos(t * 0.15708), 9.8, 109.71 + r * Math.sin(t * 0.15708));
-        face(
-          pt(i, 4.5),
-          pt(i + 1, 4.5),
-          q(4.5 * sign * Math.cos((i + 1) * 0.15708), 9.8, 118.1),
-          q(4.5 * sign * Math.cos(i * 0.15708), 9.8, 118.1),
-          white,
-        );
-      }
-    }
-    face(q(-8, 7, 98), q(8, 7, 98), q(8, 7, 118.08), q(-8, 7, 118.08), 0x28282a);
-  }
-  for (let i = 0; i < 24; i++)
-    for (let j = 0; j < 9; j++) {
-      const p = (k, l) => {
-        const a = (k * Math.PI) / 12,
-          b = (l * Math.PI) / 18,
-          r = 10.05 * Math.cos(b);
-        return [r * Math.cos(a), r * Math.sin(a), 126.32 + 8.2 * Math.sin(b)];
-      };
-      face(p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1), 0x5b8e7b);
-    }
-  box(0, 0, 134.44, 0.61, 0.61, 8.7, gold);
-  box(0, 0, 141.8, 6.78, 0.71, 0.84, gold);
-  finish();
+// The course has a fixed grade. Walk instead mounts this mesh with
+// the selected river buildings so it shares their terrain and picking.
+export function eliotClock(scene) {
+  const kit = builder(scene, "Eliot House belfry", [-2425.41, -2785.52], [0.8463, 0.5327]);
+  drawEliotClock(kit);
+  const mesh = kit.finish();
+  mesh.userData.rows = new Uint32Array(mesh.geometry.index.count / 3).fill(16957);
+  mesh.userData.buildingRows = [[0, 16957]];
 }

@@ -328,6 +328,7 @@ function spee(f, p) {
   if (f.dist < 225) p.sign(x, 11.347, 2.201, 1.357, 0.783, "76", null, black);
   const mast = offset(p, x, 0, 0, -Math.PI / 2);
   rail(mast, 0, 17.87, 7.2, 26.86, 0, 0.183, 0.184, limestone);
+  if (p.flag) return p.flag([x, 22.59, 3.783], [x, 26.74, 7.104], [0, -4.68, .54], claret, .38);
   mast.form(
     [
       [7.104, 26.51],

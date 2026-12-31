@@ -235,6 +235,10 @@ function poles(f, p, level) {
     p.column(x, base - 0.055, z, 0.894, 0.45, granite);
     p.column(x, base + 0.285, z, 0.681, 0.75, silver);
     p.column(x, y - 0.174, z, 0.578, 0.46, gold);
+    if (p.flag) {
+      p.flag([x, y - .713, z], 4.44, 8.8, us ? "us" : "hospital");
+      continue;
+    }
     const cloth = {
       form(points, d, ink) {
         face(

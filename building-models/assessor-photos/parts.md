@@ -33,6 +33,18 @@ Front steps with the right height and number, and a railing down one side:
  ]}
 ```
 
+An outside stair in two flights, from a deck at 12.1 ft to a landing at 8 ft and back down to the ground. Plain `steps` are solid down to the ground, so an outside stair needs `open`:
+
+```json
+{"parts": [
+  {"type": "steps", "name": "upper stair", "wall": "back", "at": 24.5, "z": 12.1, "to": 8, "span": [-10.8, -7], "count": 7, "run": 0.67, "open": true, "rail": true, "from": "laser"},
+  {"type": "block", "name": "stair landing", "area": [28.5, 31.7, -14.9, -7], "z": [7.5, 8], "material": "deck", "from": "laser"},
+  {"type": "steps", "name": "lower stair", "wall": "front", "at": 28.5, "z": 8, "span": [-14.3, -11.4], "count": 13, "run": 0.8, "open": true, "rail": "low", "from": "laser"}
+ ]}
+```
+
+`wall` is the way a flight leads down: `back` is away from the street, `front` is toward it. For `steps`, `rail` follows the flight and adds a post at each end. The landing needs its own posts and railings. The laser often shows such a stair even when no photo does: try `laser.py DIR box` behind the house.
+
 A chimney. Start it below the roof so that it joins the building:
 
 ```json
@@ -145,7 +157,7 @@ For an oblique window wall, `"turn": [x, y, degrees]` rotates the window counter
 | type | fields |
 | --- | --- |
 | `column` | `at` `[[x, y], ...]`, `d`, `z`. Optional `square`, `order` (base and capital) |
-| `steps` | `wall`, `at` (edge of the floor), `z` (floor height), `span` `[from, to]`, `count` including the floor. Optional `run`, `wrap` `[low end, high end]` to turn the corners, `to`, `back` |
+| `steps` | `wall`, `at` (edge of the floor), `z` (floor height), `span` `[from, to]`, `count` including the floor. Optional `run`, `wrap` `[low end, high end]` to turn the corners, `to` (the height it leads down to, if that isn't the ground), `back`. `"open": true` for treads on two side boards with air below. `rail` (`true`, `"low"` or `"high"`: the end of `span`), `rail_h`, `rail_material` |
 | `rail` | `line` `[[x, y, z], [x, y, z]]`, optional `h` |
 | `lattice` | `line` `[[x, y], [x, y]]`, `z` |
 | `brackets` | `wall`, `at`, `span`, `every`, `out`, `width`, `z` |

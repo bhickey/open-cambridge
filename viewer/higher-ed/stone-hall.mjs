@@ -79,6 +79,10 @@ function flag(p, x, y) {
   p.box(x, y - 0.32, 0.15, 0.56, 0.67, 0.44, iron);
   p.box(x, y + 2.71, 3.15, 8.56, 0.127, 0.129, iron, 0.75, -Math.PI / 2);
   p.column(x, y + 5.67, 6.27, 0.25, 0.28, gilding);
+  if (p.flag) {
+    const hook = z => [x, y + 2.7735 + (z - 3.15) * Math.tan(.75), z];
+    return p.flag(hook(2.43), hook(6), [0, -6.2, 0], "college");
+  }
   const points = [[0, 2.43], [0.32, 3.54], [0.27, 4.28], [-0.18, 5.14], [-0.23, 6]];
   for (let i = 0; i < points.length - 1; i++) {
     const point = (j, t) => {

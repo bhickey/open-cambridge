@@ -152,7 +152,7 @@ function plant(f, p) {
     );
     billboard(f, p, 25.62, 0);
     monitor(main);
-    mast(main);
+    mast(main, p.flag);
     rail(main, shoulder, 91.615, ridge, top, 0.106, 0.585, 0.407, iron);
     rail(main, ridge, top, 45.935, 90.466, 0.106, 0.585, 0.403, iron);
     main.box(42.47, 24.854, 0.138, 0.739, 66.31, 0.36, rim);
@@ -246,14 +246,15 @@ function monitor(p) {
   for (const y of [near - 0.042, far + 0.044]) p.form([...path, [ridge, top]], -y, gold);
   p.box(ridge, capHeight + 0.034, -16.621, 0.391, 0.143, 17.315, iron);
 }
-function mast(p) {
+function mast(p, flag) {
   const x = 42.465,
     d = -0.658;
   p.column(x, 91.072, d, 1.263, 57.318, white);
   p.column(x, 91.25, d, 1.836, 1.124, rim);
   p.column(x, 148.325, d, 1.405, 0.316, gold);
   p.column(x, 111.072, d, 1.339, 0.283, light);
-  cloth(p, x, d);
+  if (flag) flag([x - shoulder, 147.79, d], 19.123, 27.2);
+  else cloth(p, x, d);
 }
 // The paired views put the sashes on the stepped wall under the
 // bin. The metal cladding is about a foot proud of the City outline.

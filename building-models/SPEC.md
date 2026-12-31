@@ -100,7 +100,7 @@ For an oblique window wall, `"turn": [x, y, degrees]` rotates the window counter
 | type | fields |
 | --- | --- |
 | `column` | `at` `[[x, y], ...]`, `d`, `z`. Optional `square`, `order` (base and capital) |
-| `steps` | `wall`, `at` (edge of the floor), `z` (floor height), `span` `[from, to]`, `count` including the floor. Optional `run`, `wrap` `[low end, high end]` to turn the corners, `to`, `back` |
+| `steps` | `wall`, `at` (edge of the floor), `z` (floor height), `span` `[from, to]`, `count` including the floor. Optional `run`, `wrap` `[low end, high end]` to turn the corners, `to` (the height it leads down to, if that isn't the ground), `back`. `"open": true` for treads on two side boards with air below. `rail` (`true`, `"low"` or `"high"`: the end of `span`), `rail_h`, `rail_material` |
 | `rail` | `line` `[[x, y, z], [x, y, z]]`, optional `h` |
 | `lattice` | `line` `[[x, y], [x, y]]`, `z` |
 | `brackets` | `wall`, `at`, `span`, `every`, `out`, `width`, `z` |

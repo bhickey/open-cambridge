@@ -51,6 +51,7 @@ function colors(f, p) {
   }
   flag(f, p, x, top - 1.338, z);
   // The second dark flag hangs beneath the striped one.
+  if (p.flag) return p.flag([x, top - 5.981, z], 2.326, 4.26, "post");
   const face = p.object ?? p.form;
   const point = (s, t) => [
     x + 0.185 + s * (2.774 - 1.016 * t),

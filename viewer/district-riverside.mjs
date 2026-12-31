@@ -457,7 +457,10 @@ function porch(f, p) {
   for (const x of [2.9, 26.3, 49.5]) p.box(x, soffit - 0.35, 0.3, 1.2, 0.5, 0.6, 0xe3e8e8);
   // The pennant hangs from a pole that leans out over the south end.
   p.box(53.1, balcony + 4.4, 0.55, 12, 0.18, 0.18, 0x3b3e42, 0.82);
-  p.form([[52.8, 3.8], [56.3, 7.8], [57, 3.3], [57.1, -0.4], [55.9, -1.6], [56.1, 1.4]].map(([x, y]) => [x, balcony + y]), 0.66, 0xc0e4f6);
+  if (p.flag) {
+    const hook = x => [x, balcony + 4.49 + (x - 53.1) * Math.tan(.82), .55];
+    p.flag(hook(52.8), hook(56.3), [1.58, -7, 0], 0xc0e4f6, .2);
+  } else p.form([[52.8, 3.8], [56.3, 7.8], [57, 3.3], [57.1, -0.4], [55.9, -1.6], [56.1, 1.4]].map(([x, y]) => [x, balcony + y]), 0.66, 0xc0e4f6);
   // The lower roof over the porch is plain gray and follows the City roof.
   const lip = 27.2 + 0.13,
     crown = 29.85 + 0.13;

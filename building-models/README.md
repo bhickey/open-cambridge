@@ -63,7 +63,7 @@ With an AI assistant, ask for "a model of 55 Fayerweather St" and point it to [W
 - `low_roofs.py`: finds flat patches among non-building lidar classes (porch, bay and ell roofs often mislabeled as vegetation).
 - `photo.py`: `zoom` (up to six regions or named parts with model edges), `feet`, `wall` (projecting an opening onto any wall, including angled faces), `pixel`, and `marks` (leave-one-out camera refit).
 - `part.py`: inspects and edits `DIR/reading.json` (`list`, `show`, `set`, `add`, `drop`, `put`, `cut`).
-- `backs.py`: sanity-checks unphotographed walls, rear doors, decks, railings, steps and neighbor overlaps.
+- `backs.py`: sanity-checks unphotographed walls, rear doors, decks, railings, steps and neighbor overlaps. It follows a stair from landing to landing, and says when nothing leads down to the ground.
 - `review.py`: builds a combined `review.png` contact sheet and prints a one-page summary.
 
 ## How the geometry is decided

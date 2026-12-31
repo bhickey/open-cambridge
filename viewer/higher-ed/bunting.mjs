@@ -128,6 +128,10 @@ function pennant(f, p, x) {
   const pole = corner(p, x, 1.217, -1);
   rail(pole, 0, 14.208, 7.43, 18.534, 0, 0.121, 0.136, white);
   p.column(x, 18.42, 8.66, 0.226, 0.263, gold);
+  if (p.flag) {
+    const hook = d => [x, 14.208 + d * (18.534 - 14.208) / 7.43, 1.217 + d];
+    return p.flag(hook(2.104), hook(7.099), [0, -5.76, 1.973], "pennant", .02);
+  }
   pole.form([[2.104, 15.397], [7.099, 18.339], [6.574, 11.139, -0.379]], 0, red);
   for (const s of pair)
     pole.form([[2.952, 15.309], [7.066, 17.816], [6.606, 12.02, -0.337]], s * 0.053, white);
