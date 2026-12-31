@@ -77,7 +77,8 @@ test("every study has a unique, current, previously generic wall", () => {
     assert.equal(districtStudy(b), study, String(row));
     assert.ok(study.name && finishes.includes(study.kind) && Number.isFinite(study.tone), String(row));
     assert.ok(
-      !pilots.has(b[0]) &&
+      // Only a study that says so may take over an original site.
+      pilots.has(b[0]) === !!study.replacesPilot &&
         !landmarkFor(b) &&
         !squareBuilding(b) &&
         !atlasColor(b) &&

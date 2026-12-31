@@ -33,6 +33,31 @@ Unless otherwise marked, **Assessing** links below point to the City of Cambridg
 * **6634 · 395-3 · Randolph Hall.** The [Harvard Planning record, exterior photograph credited to Beyer Blinder Belle, undated](https://harvardplanning.emuseum.com/sites/details/910C/adams-house--randolph-hall) shows red brick, a light granite foundation, repeated projecting bays and a broken gable line. Seven large and six small peaks in the Bow Street model determined the rhythm. Muntin layout, window depth and the side entrance are inferred.
 * **6784 · 395-4 · 6–8 Linden.** The 2022 site key shows a separate three-story brick building north of the Randolph wings. I followed the eaves at 35 to 37 ft. Trim, spacing and color are generic to the block.
 
+## The Science Center
+
+**8498 · 266-18 · Harvard Science Center.** The City gives this footprint one height, 135.9 ft, and Walk has no matched City model. Walk had drawn it from the original pilot study with red brick and house windows. The new drawing replaces that study only while the footprint, parcels, height and missing model all match this snapshot. If districts or terrain are off, the pilot drawing returns. Geometry keeps the City block.
+
+The massing follows first returns from the [USGS Central Eastern Massachusetts lidar, collected 2021-03-20 through 2021-04-24](https://www.fisheries.noaa.gov/inport/item/69417), read on 2026-12-31 from the [public point cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json). Positions were transformed from EPSG 3857 to 2249 and heights measured above the seated base at 28.37 ft NAVD88. The table gives medians over each flat roof.
+
+| Part | Height, ft |
+| --- | --- |
+| Plaza terraces, south to north | 40.7, 53.3, 66.2, 78.9, 91.7 |
+| Tower | 118.0 |
+| North laboratory bar, west to east | 52.9, 62.3 well, 78.9, 97.1, 62.5 well, 100.5 |
+| East wing, plaza wing | 53.3, 27.6 |
+| Lecture hall fan, crest and edges | 20.3, 15.2 and 13.7 |
+| Dome tops, flues, cooling towers | 133.8 and 134.8, 121.2, 110.8 |
+
+The scan also places the nine roof trusses, which rise to about 34 ft, and the equipment room over the west entrance.
+
+These views were checked on 2026-12-31. The drawing contains no photographs.
+
+* [Gunnar Klack, 2 April 2014](https://commons.wikimedia.org/wiki/File:Harvard-Science-Center-Josep-Lluis-Sert-Apr-2014.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), shows the plaza side, steel trusses, dark aggregate walls, channel glass and raised equipment room.
+* [Daderot, 24 April 2010](https://commons.wikimedia.org/wiki/File:Harvard_University_Science_Center_-_panorama.jpg), public domain, shows the terraces, domes, flue and long wing toward Oxford Street.
+* [Jacob Rus, 2004](https://commons.wikimedia.org/wiki/File:Harvard_college_-_science_center.jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), shows the white sun fins and the order of windows and panels on the west flank.
+
+No photograph here shows the north, east or courtyard elevations. Their windows are estimates over surveyed walls. Fin and panel spacing, the recessed ground floor and its piers are also estimates.
+
 ## Holyoke Street, Holyoke Place and Winthrop
 
 * **6330 · 424-5 · Fly Club.** [Maureen Meister, Buildings of Massachusetts, 2009, pp. 333–334](https://sah-archipedia.org/buildings/MA-01-HS4), distinguishes the generous portico on 2 Holyoke **Place** from the less conspicuous entrances nearby. The lot label is 64 Mt Auburn. The [Crimson’s 2010 photo](https://www.thecrimson.com/article/2010/4/29/house-club-hard-formals/) shows tall classical columns, a pediment and dark doors. The 2010 model closes the opening with a solid gable-ended volume projecting 7.5 ft. Four shafts, two shallow pilasters, a dark panel behind and a pair of roof planes extend the front without cutting away that volume.
