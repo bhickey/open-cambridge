@@ -1,6 +1,6 @@
 # The Charles River waterfront
 
-The [waterfront module](../viewer/memorial-waterfront.mjs) renders illustrations along Memorial Drive. Walk shares the banks, plants, boat launches and rowing shells. Its at-grade crossings and city building meshes remain available. The raised decks and Eliot House belfry are confined to the Memorial course.
+The [waterfront module](../viewer/memorial-waterfront.mjs) renders illustrations along Memorial Drive. Walk shares the banks, plants, boat launches and rowing shells. Its at-grade crossings and city building meshes remain available. The raised decks are confined to the Memorial course. The course and Walk share one [Eliot House clock study](../viewer/eliot-clock.mjs). Walk seats it with the matching illustrated river building.
 
 ## Survey anchors
 
@@ -28,11 +28,18 @@ Reviewed 25 December 2026. The source images are external references. All the ge
 * The [Western Avenue](https://commons.wikimedia.org/wiki/File:Western_Avenue_Bridge_2023c.jpg) and [River Street](https://commons.wikimedia.org/wiki/File:River_Street_Bridge_2023b.jpg) photographs guide their three pale concrete spans. Western Avenue has stepped horizontal bands. River Street has projecting cutwaters.
 * Weld Boathouse, row 5365, ID 437-11, uses its existing E-3 mesh. Two projecting wings in its footprint set the launch alignment. The [Harvard Athletics photo](https://images.sidearmdev.com/convert?type=webp&url=https%3A%2F%2Fdxbhsrqyrr690.cloudfront.net%2Fsidearm.nextgen.sites%2Fgocrimson.com%2Fimages%2F2021%2F9%2F1%2FWeld_Boathouse.jpg) and [river elevation](https://townsquare.media/site/699/files/2022/09/attachment-GettyImages-732706.jpg?q=75&w=780) informed the twin ramps, nine arched openings and balcony. The recess, windows and doors are simplified.
 * Cambridge Boat Club, row 6729, ID 383-1, uses its existing D-3 mesh. The [club's account and regatta photograph](https://cambridge-boat-club.org/page/About) informed the seven bays, white crossed rails, mast and launch. The dock dimensions, flags, racing shells and finishes at both clubs are illustrative.
-* Eliot House, row 16957, ID 437-13, retains E-3 mesh CAM_KGD4R-88F5E-DEZ4E. The four highest corners average to (−2425.41, −2785.52) with the model top 85.86 feet above catalog ground. The [Harvard Crimson photo](https://media.thecrimson.com/photos/2010/03/07/152501_1229149.jpg) informed the upper clock stage and cupola. The white openings, clock faces, copper cap and vane rise to approximately 143 feet in the illustration. These details are estimated and excluded from Walk.
+
+### Eliot House
+
+The City’s [28 October 2026 footprint](../data/building-parcel-overlaps.csv) at row 16957, ID 437-13, falls entirely on parcel 161-58, GlobalID `{B485E1F9-1ECD-4107-9759-56A935D9FE4C}`. The [2010 E-3 model](memorial-buildings-studies.csv) `CAM_KGD4R-88F5E-DEZ4E` ends at four corners centered on (−2425.41, −2785.52) in local survey feet. The deck is 85.86 ft above catalog ground and 85.13 ft above the local mesh base used for rendering. The brick shaft, adjacent chimneys and roof slopes retain the City geometry.
+
+[Daderot’s photograph of the cupola](https://commons.wikimedia.org/wiki/File:Eliot_House_cupola_-_Harvard_University.jpg) on Wikimedia Commons, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), dated 20 August 2023 by EXIF and checked 30 December 2026, shows an open balustrade, corner urns, paired columns, arches, a circular drum, a green dome and a gilded finial. The drawing estimates their proportions. Trees obscure the lower stage in that view. The pale dials, fixed hands and gold rims follow the existing course illustration. Two 76.5 ft chimney stacks closely flank the tower. The drawing puts a dial on each unobstructed face and frames the existing brick behind each stack. This arrangement is an estimate. The finial uses 144.8 ft as a visual estimate. Several footprints share that published peak so it cannot establish an independent height for the vane.
+
+Walk adds the drawing only when its illustrated waterfront pass owns the row and all four upper corners match. It follows that building’s terrain elevation and picks through to the same parcel. Geometry mode retains the unadorned City model. No photo pixels, survey edits or additional footprints are included.
 
 ## Review
 
-Run `node --test viewer/memorial-waterfront.test.mjs` from the project root. Checks cover finite geometry, bridge clearance at the bike waypoints, open water beneath each center arch and the at-grade Walk option. Useful renderer poses are (east, north, grid bearing, pitch, eye height) with angles in degrees.
+Run `node --test viewer/memorial-waterfront.test.mjs viewer/eliot-clock.test.mjs` from the project root. Checks cover finite geometry, bridge clearance at the bike waypoints, open water beneath each center arch the at-grade Walk option, tower ownership, terrain seating and selection of the clock faces. Useful renderer poses are (east, north, grid bearing, pitch, eye height) with angles in degrees.
 
 | View | Pose | Vertical field of view |
 | --- | --- | --- |
