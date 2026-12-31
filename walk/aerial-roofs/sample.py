@@ -52,19 +52,31 @@ def swatch(pixels):
     return bytes(np.rint(rgb).astype(np.uint8)).hex()
 
 
-def inside(poly, data, transform):
-    """Sample native half-resolution cells. Reject clipped insets at tile seams."""
+def cells(poly, data, transform, clip=False):
+    """Collect native half-resolution cells whose centers lie inside the inset."""
     left, bottom, right, top = poly.bounds
     x, y = ~transform @ (left, top)
     xx, yy = ~transform @ (right, bottom)
-    if x < 0 or y < 0 or xx > data.shape[2] or yy > data.shape[1]:
+    if clip:
+        x, y = max(x, 0), max(y, 0)
+        xx, yy = min(xx, data.shape[2]), min(yy, data.shape[1])
+    elif x < 0 or y < 0 or xx > data.shape[2] or yy > data.shape[1]:
         return
+    if clip and (x >= xx or y >= yy):
+        return np.empty((0, data.shape[0]), dtype=data.dtype)
     i = np.arange(int(x), int(np.ceil(xx)))
     j = np.arange(int(y), int(np.ceil(yy)))
     east = transform.c + transform.a * (i + .5)
     north = transform.f + transform.e * (j + .5)
     mask = shp.contains_xy(poly, east, north[:, None])
-    return swatch(data[:, j[0]:j[-1]+1, i[0]:i[-1]+1][:, mask].T)
+    return data[:, j[0]:j[-1]+1, i[0]:i[-1]+1][:, mask].T
+
+
+def inside(poly, data, transform):
+    """Reject clipped insets at tile seams."""
+    pixels = cells(poly, data, transform)
+    if pixels is not None:
+        return swatch(pixels)
 
 
 def outlines():
@@ -99,8 +111,8 @@ def outlines():
             yield row, identifier, core
 
 
-def images(folder, fetch):
-    for line in (HERE / 'source.sha256').read_text().splitlines():
+def images(folder, fetch, manifest=HERE / 'source.sha256'):
+    for line in manifest.read_text().splitlines():
         digest, name = line.split()
         path = folder / name
         if fetch and not path.exists():
@@ -112,6 +124,53 @@ def images(folder, fetch):
         yield path
 
 
+def measure(rows, paths, *, join_edges=False):
+    """Collect complete insets, optionally joining native samples across aligned tiles."""
+    if not rows:
+        return {}
+    bounds = np.array([poly.bounds for _, _, poly in rows])
+    result, pieces, tiles = {}, {}, []
+    for path in paths:
+        with rasterio.open(path) as src:
+            if src.crs.to_epsg() != 6348 or src.count != 4 or src.res != (.15, .15):
+                raise ValueError(f'Unexpected raster {path.name}')
+            l, b, r, t = src.bounds
+            if join_edges:
+                # No resampling and no double-counted cells. Require complete
+                # coverage on the same north-up, disjoint 1,500 m tile grid.
+                if r - l != 1500 or t - b != 1500 or l % 1500 or b % 1500 or (l, b) in tiles:
+                    raise ValueError(f'Unexpected tile grid {path.name}')
+                tiles.append((l, b))
+                selected = np.flatnonzero((bounds[:, 0] < r) & (bounds[:, 1] < t) &
+                                          (bounds[:, 2] > l) & (bounds[:, 3] > b))
+            else:
+                selected = np.flatnonzero((bounds[:, 0] >= l) & (bounds[:, 1] >= b) &
+                                          (bounds[:, 2] <= r) & (bounds[:, 3] <= t))
+            if not len(selected):
+                continue
+            data = src.read(out_shape=(4, src.height // 2, src.width // 2))
+            transform = src.transform @ rasterio.Affine.scale(2)
+            for index in selected:
+                row, identifier, poly = rows[index]
+                x1, y1, x2, y2 = bounds[index]
+                if join_edges and (x1 < l or y1 < b or x2 > r or y2 > t):
+                    pieces.setdefault(index, []).append(cells(poly, data, transform, clip=True))
+                    continue
+                color = inside(poly, data, transform)
+                if color:
+                    result[row] = identifier, color
+            print(path.name, len(selected), len(result), flush=True)
+    if pieces:
+        area = shp.union_all([shp.box(x, y, x + 1500, y + 1500) for x, y in tiles])
+        for index, chunks in pieces.items():
+            row, identifier, poly = rows[index]
+            if area.covers(poly):
+                color = swatch(np.concatenate(chunks))
+                if color:
+                    result[row] = identifier, color
+    return result
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
@@ -121,25 +180,7 @@ def main():
     if args.fetch:
         args.folder.mkdir(exist_ok=True, parents=True)
     rows = list(outlines())
-    bounds = np.array([poly.bounds for _, _, poly in rows])
-    result = {}
-    for path in images(args.folder, args.fetch):
-        with rasterio.open(path) as src:
-            if src.crs.to_epsg() != 6348 or src.count != 4 or src.res != (.15, .15):
-                raise ValueError(f'Unexpected raster {path.name}')
-            l, b, r, t = src.bounds
-            selected = np.flatnonzero((bounds[:, 0] >= l) & (bounds[:, 1] >= b) &
-                                      (bounds[:, 2] <= r) & (bounds[:, 3] <= t))
-            if not len(selected):
-                continue
-            data = src.read(out_shape=(4, src.height // 2, src.width // 2))
-            transform = src.transform @ rasterio.Affine.scale(2)
-            for index in selected:
-                row, identifier, poly = rows[index]
-                color = inside(poly, data, transform)
-                if color:
-                    result[row] = identifier, color
-            print(path.name, len(selected), len(result), flush=True)
+    result = measure(rows, images(args.folder, args.fetch))
     lines = [f'"{row}/{identifier}":"{color}"' for row, (identifier, color) in sorted(result.items())]
     args.out.write_text('{\n' + ',\n'.join(lines) + '\n}\n')
     print(f'{len(result)} colors from {len(rows)} eligible insets')

@@ -375,7 +375,7 @@ function wholeRiver(poly) {
 }
 
 // Every building as a light shell in tiles, plus an index of roofs that keeps the drone out of them.
-export function* raise({ buildings, paintOf, detailed = false, skip = () => false }) {
+export function* raise({ buildings, roofColors, paintOf, detailed = false, skip = () => false }) {
   const tiles = new Map(), roofs = new Map(), tile = (x, y) => {
     const key = Math.floor(x / TILE) + "," + Math.floor(y / TILE);
     if (!tiles.has(key)) tiles.set(key, { walls: batch(detailed), trees: [] });
@@ -398,7 +398,7 @@ export function* raise({ buildings, paintOf, detailed = false, skip = () => fals
     const seed = detailed ? chance(i + .82) : 0;
     const [color, style] = detailed ? finishBoston(x, y, top, seed, paint, glass) : [paint, 0];
     into.profile(style, seed);
-    for (const [height, rings] of steps) {
+    for (const [level, [height, rings]] of steps.entries()) {
       if (style === front.crown && height === top && steps.length > 1) {
         huntingtonCap(into, base + steps.at(-2)[0], base + height);
         continue;
@@ -414,8 +414,17 @@ export function* raise({ buildings, paintOf, detailed = false, skip = () => fals
         into.profile(style, seed);
       }
       const eave = screen ? height - screen.rise : height;
-      shell(rings.map((r) => [r.map((v) => v * 5)]), eave, (a, up, z, normal, part, u, v) =>
-        into.add(a, base + up, z, normal, part === "wall" ? color : part === "hip" ? pitched : flat, part === "wall" && glass, u, v, part === "wall" && up <= 0 ? 0.75 : 1));
+      // Each exposed ring has its own optional spring swatch. Keep authored
+      // caps, mechanical screens, glazing and the wall shader independent.
+      const colors = roofColors?.[i]?.[level];
+      for (const [j, ring] of rings.entries()) {
+        const tint = colors?.[j];
+        shell([[ring.map(v => v * 5)]], eave, (a, up, z, normal, part, u, v) => {
+          const wall = part === "wall";
+          const roof = tint ?? (part === "hip" ? pitched : flat);
+          into.add(a, base + up, z, normal, wall ? color : roof, wall && glass, u, v, wall && up <= 0 ? 0.75 : 1);
+        });
+      }
     }
     // A coarse index of roofs keeps the drone out of the buildings.
     for (let a = Math.floor(box[0] / 200); a <= box[2] / 200; a++)
@@ -512,7 +521,10 @@ export function* bostonSteps({ data, map = null, river = null, compact = false, 
     const i = Math.floor(u), j = Math.floor(v), s = u - i, t = v - j, k = j * cols + i;
     return ((values[k] * (1 - s) + values[k + 1] * s) * (1 - t) + (values[k + cols] * (1 - s) + values[k + cols + 1] * s) * t) / 10;
   };
-  const { tile, tiles, roofAt } = yield* raise({ buildings: data.buildings, paintOf: material, detailed, skip: (ring) => REPLACED.some(([a, b]) => inside(ring, 2 * a, 2 * b)) });
+  const { tile, tiles, roofAt } = yield* raise({
+    buildings: data.buildings, roofColors: data.roofColors, paintOf: material, detailed,
+    skip: (ring) => REPLACED.some(([a, b]) => inside(ring, 2 * a, 2 * b)),
+  });
   // The riverbank already has its own detailed trees where the river parks were drawn.
   const planted = new Set(), spot = (x, y) => Math.round(x / 60) + "," + Math.round(y / 60);
   for (const line of [shores.east, shores.bank])

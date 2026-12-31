@@ -22,6 +22,7 @@ A separate [aerial layer](DISTANCE.md) fills the view beyond this footprint with
 | Trees | Tall treetops in parks and near the river from the scan. Shapes and colors are generic. Trees touching a building are left out |
 | Wall colors and windows | **Guessed** from height and neighborhood. Not a survey of materials |
 | Lit windows at night | **Made up** |
+| [Generic roof colors](roof-colors.md) | Spring 2025 MassGIS imagery for exposed sections with a consistent color. Unsampled roofs keep the illustrative palette |
 
 ## Landmarks drawn by hand
 
