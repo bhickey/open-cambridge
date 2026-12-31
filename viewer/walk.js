@@ -2823,6 +2823,9 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
   // Background sites with a City mesh go to the ordinary house renderer.
   const omit = new Set(meshed);
   for (const b of studies) if (byId.get(b[0]) === b) omit.add(b[0]);
+  // A study fitted to a later survey can take over one of the original sites.
+  if (frontages) for (const b of group)
+    if (frontages.get(b[4])?.replacesPilot && byId.get(b[0]) === b) omit.add(b[0]);
   // A tall pilot can have a stepped roof or a different setback from
   // its survey mesh. Keep its silhouette until it leaves the block.
   const retain = new Set();
