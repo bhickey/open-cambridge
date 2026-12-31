@@ -14,6 +14,7 @@ import { commercialRoofs, useCityRoof } from "./commercial-roofs.mjs";
 import { kendallTiers } from "./commercial.mjs";
 import { drawnOnFootprint } from "./shared-peak.mjs";
 import { estimatedHeight } from "./avenue-catalog.mjs";
+import { windowUnitCandidate } from "./window-units.mjs";
 import { relief, frontageStyle } from "./frontage.js";
 import { addEntry, planEntrySteps } from "./entry.js";
 import { pitchedHouse, residentialHeight } from "./residential.mjs";
@@ -773,7 +774,8 @@ export function* housesSteps(group, near, skip, mats, plain, streets, x, y, stud
       );
     });
     if (view.detailed) yield;
-    view.windows = view.detailed ? decoration.building(view, reliefFaces, levels, site, style, distance, streets,next,mask)
+    const cool = site && windowUnitCandidate(b, home, look || portrait || avenueFront || isMeasured(b));
+    view.windows = view.detailed ? decoration.building(view, reliefFaces, levels, site, style, distance, streets,next,mask,cool)
       + (portrait?.windows ?? 0) + (details?.windows ?? 0) : 0;
     if (equipment || (closeWork && (walls || view.workFront || project || (edge && Object.values(edge).some(Boolean)))))
       workplaces.set(row, { walls, equipment, edge, front:view.workFront, project });
