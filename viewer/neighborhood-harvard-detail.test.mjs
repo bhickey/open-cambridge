@@ -1,3 +1,4 @@
+import { slab, inset } from "./neighborhood-harvard-james.mjs";
 import { arches, tower } from "./neighborhood-harvard-austin.mjs";
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
@@ -698,4 +699,36 @@ test("Old Cambridge Baptist keeps the eight stone facets above twelve surveyed d
         if (op==="glass") assert.ok(frame.base+base+h<77.2);
     }
   }
+});
+
+test("William James Hall sets its walls back beneath the surveyed roof slab", () => {
+  const row = 8688, b = stock.get(row), model = models.get(row), size = dimensions(model), study = studies[row];
+  assert.deepEqual(b[6].slice(0, 5), ["2010-04-14", 97.7, "id+overlap", "E-3", study.sourcePeak]);
+  assert.equal(b[1], study.sourceHeight);
+  const t = (16.1 * Math.PI) / 180, local = (v, i) => {
+    const x = v[3 * i] + 394, y = v[3 * i + 1] + 300;
+    return [x * Math.cos(t) + y * Math.sin(t), y * Math.cos(t) - x * Math.sin(t), v[3 * i + 2] - size.base];
+  };
+  const display = study.displayShape(model, size), count = model.vertices.length / 3;
+  assert.equal(display.index, model.index);
+  assert.equal(display.vertices.length, model.vertices.length);
+  const all = Array.from({ length: count }, (_, i) => [local(model.vertices, i), local(display.vertices, i)]);
+  const edge = (points, k, pick) => pick(...points.map((q) => q[k]));
+  const low = (k) => all.filter(([q]) => q[2] < slab.top + 0.5 && q[1] < slab.back + 1).map((pair) => pair[k]);
+  // The slab drawn above follows the City outline, eight feet beyond the walls.
+  for (const [k, pick, at] of [[0, Math.min, slab.left], [0, Math.max, slab.right], [1, Math.min, slab.front]]) {
+    assert.ok(Math.abs(edge(low(0), k, pick) - at) < 0.4);
+    assert.ok(Math.abs(Math.abs(edge(low(1), k, pick) - at) - inset) < 0.4);
+  }
+  // Heights, the stair tower and the penthouse do not move.
+  for (const [q, r] of all) {
+    assert.ok(Math.abs(q[2] - r[2]) < 0.001);
+    if (q[2] > slab.top + 0.5 || q[1] > slab.back + 1) assert.deepEqual(q, r);
+  }
+  const moved = { ...model, vertices: model.vertices.map((v, i) => (i % 3 === 0 ? v + 20 : v)) };
+  assert.equal(study.displayShape(moved, size), moved);
+  const frames = survey(row), front = frames.find((f) => f.front);
+  assert.ok(Math.abs(front.bearing - 163.9) < 0.1);
+  for (const f of frames) if (f !== front) assert.deepEqual(record(f), []);
+  assert.ok(record(front, 600).length < record(front, 45).length / 4);
 });

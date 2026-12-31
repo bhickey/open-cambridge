@@ -335,3 +335,18 @@ These views were checked on 2026-12-31. The drawing contains no photographs.
 * [The City’s 2026 aerial](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=759040,2962590,759300,2962750&bboxSR=2249&imageSR=2249&size=1560,960&format=jpg&f=image) shows slate roofs with copper ridges and the cone.
 
 The front inscription is Exodus 18:20. Carved capitals and arch ornament are simplified. The rear hall’s window spacing, the curved bays’ windows and the second wing’s end panel are estimates. The glazed roof section behind the main ridge is not drawn.
+
+## William James Hall
+
+**8688 · 241-53 · William James Hall, 33 Kirkland Street.** Minoru Yamasaki’s concrete tower of the 1960s. Walk had drawn it from the original pilot study as a blue glass office tower. The new drawing replaces that study only while the 2010 City model (peak 216.868 ft) and recorded height (211.3 ft) match this snapshot. If districts or terrain are off, the pilot drawing returns.
+
+The City model is a solid block at the outline of the roof slab, 154.5 by 73 ft and 200.7 ft high, with a lift and stair tower on the north side. Near Walk views set the walls back 8 ft beneath the slab. The piers, floors and open top storey then sit inside the City outline. Geometry, distant Walk views, picking and movement keep the City block.
+
+These views were checked on 2026-12-31. The drawing contains no photographs.
+
+* [Daderot, 25 May 2008](https://commons.wikimedia.org/wiki/File:William_James_Hall,_Harvard_University.jpg), public domain, shows five flaring piers, four bays, 13 floors of windows, the open storey below the slab and a blank end wall.
+* [Another Believer, 9 November 2019](https://commons.wikimedia.org/wiki/File:William_James_Hall,_Harvard_University,_Cambridge,_Massachusetts_(2019)_-_114.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), shows the patterned panels, ten windows to a bay and the glazed lobby.
+* [Pingswept, 27 February 2005](https://commons.wikimedia.org/wiki/File:Northwest_Science_Building_site_from_Hammond_050227.jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), shows the windowless tower between two banks of windows on the north side.
+* [The City’s 2026 aerial](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=760500,2962600,760720,2962790&bboxSR=2249&imageSR=2249&size=1320,1140&format=jpg&f=image) shows the slab, its ribbed gutter and the tower.
+
+The 8 ft setback and floor heights are estimates from the photographs. So are the north lobby, the service door and the tower’s joints. The 2026 aerial shows construction and white covers around the base. They are not drawn.

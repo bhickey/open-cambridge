@@ -34,6 +34,7 @@ import { science, drawScience } from "./neighborhood-harvard-science.mjs";
 import { brattle, drawBrattle } from "./neighborhood-harvard-brattle.mjs";
 import { museum, drawMuseum } from "./neighborhood-harvard-museum.mjs";
 import { austin, drawAustin } from "./neighborhood-harvard-austin.mjs";
+import { james, drawJames } from "./neighborhood-harvard-james.mjs";
 export const studies = {
   ...kennedy,
   ...winthrop,
@@ -69,6 +70,7 @@ export const studies = {
   ...brattle,
   ...museum,
   ...austin,
+  ...james,
 };
 export function draw(f, p, s) {
   return (
@@ -105,6 +107,7 @@ export function draw(f, p, s) {
     drawScience(f, p, s) ||
     drawBrattle(f, p, s) ||
     drawMuseum(f, p, s) ||
-    drawAustin(f, p, s)
+    drawAustin(f, p, s) ||
+    drawJames(f, p, s)
   );
 }
