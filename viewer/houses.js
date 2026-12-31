@@ -706,6 +706,8 @@ export function* housesSteps(group, near, skip, mats, plain, streets, x, y, stud
     if (site) addEntry({ row, faces, b: view, group, streets, site, glazing: fitted && homes.entry(row, site) });
     view.shop = null;
     if (fitted) homes.paving.add(b, portrait?.shell ?? faces, site, portrait,next);
+    if (site && housing && !look && !work && !avenueFront && !isMeasured(b))
+      homes?.bins?.(b, faces, site);
     const windowFaces = mask ? mask.visibleFaces(site) : ordinaryFaces;
     const details = fitted &&
       homes.elevations(b, windowFaces, style, site, distance, portrait && home.spec,next,upperRoof,mask);
