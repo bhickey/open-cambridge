@@ -16,6 +16,19 @@ At **16833** the shorter offsets carry the upper windows and trim of the long si
 
 [USGS MA Central Eastern 2021 point cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json). I compared building returns 2.5 feet inside the footprints against median ground within a 35-foot exterior band. The 95th percentiles were 41.9 and 43.9 feet at 2101 and 2107. The drawings use eaves at 31.8 and 33.2 feet and high points at 41.55 and 44.21 feet. On the courtyard row the same check found 40.7, 40.1 and 40.6 feet on 18058, 18059 and 18062. Individual points can include equipment, trees and reconstruction artifacts. The illustrated slopes are approximate. The replacement is conditional on the original height, ID, type and lack of a City mesh.
 
+## Hooper-Lee-Nichols House
+
+**8798 · 264-46 · 159 Brattle Street.** History Cambridge's headquarters, begun in 1685. The City's 2010 model supplies the three-story house, the side porch and the gabled wing behind. The vestibule at the front door is in the City outline but not in the model, so its plan comes from the outline (11.2 by 4.9 ft). The [USGS lidar of spring 2021](https://www.fisheries.noaa.gov/inport/item/69417) gives the chimney's place and height and checks the roof. The [state's 2025 aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) shows the parapet's return over both gables.
+
+Photographs checked on 2026-12-31. None is stored in the project.
+
+- Midnightdreary, [26 December 2008](https://commons.wikimedia.org/wiki/File:HooperLeeNichols-Dec08.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): window spacing and heights, parapet, vestibule and chimney. Front measurements were read from this view, scaled to the City model.
+- Daderot, [5 September 2005](https://commons.wikimedia.org/wiki/File:Hooper-Lee-Nichols_House,_Cambridge,_Massachusetts.JPG), CC BY-SA 3.0: door, pilasters, shutters and quoins.
+- Kbxyz, [2019](https://commons.wikimedia.org/wiki/File:2019-HLN-House-exterior-Lara-Kimmerer.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): current colors, the pink stucco west end and the screened porch.
+- Leon H. Abdalian, [31 July 1930](https://commons.wikimedia.org/wiki/File:Lee-Nichols_House,_1660,_159_Brattle_St._and_Kennedy_Road,_Cambridge,_Mass._-_DPLA_-_a1eb9ebae208c4ca839c9117ba635fd9.jpg), public domain: the west end and its two window columns behind the stucco.
+
+The east side, the back, the wing's windows and the planting are estimated. The gateposts and picket fence on Brattle Street and the brick walk are not drawn. Movement and the Geometry view are unchanged.
+
 ## St. John the Evangelist
 
 **13060**. The [Mass Ave elevation](https://commons.wikimedia.org/wiki/File:St._John_the_Evangelist_R.C._Church_North_Cambridge_Massachusetts.jpg), [oblique view](https://commons.wikimedia.org/wiki/File:Cambridge_MA_St_Johns_Roman_Catholic_Church.jpg) and [tower detail](https://commons.wikimedia.org/wiki/File:St._John_the_Evangelist_Church_tower,_Cambridge,_Massachusetts.jpg) in Wikimedia Commons show the five arches with three tall green entrances, pale patterned frieze, colored roundel and doubled belfry openings. The drawings simplify the ornament. Individual treads clear the inclined City mesh. **12987** uses the parish house front, paired arches and lawn board in its own City photograph. Lettering is abbreviated.
