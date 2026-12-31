@@ -11,7 +11,7 @@ import { ensureTiles, hasModel, shellInputs, raiseLink } from "./houses.js";
 import { landmarkFor } from "./campus/landmarks.mjs";
 import { atlasColor, squareBuilding } from "./harvard-square-data.mjs";
 import { isAvenueStudy, isNamedAvenueStudy } from "./avenue.mjs";
-import { selectPilot } from "./pilot.js";
+import { cityShapes, selectPilot } from "./pilot.js";
 import { westHeight } from "./circuit-west.mjs";
 import { createWalls } from "./roam.mjs";
 import { districtStop, districtStops, districtFocus } from "./district-stops.mjs";
@@ -62,7 +62,13 @@ test("skyline and block selection respect the same terrain requirement as fitted
 test("every study has a unique current wall and only the Longfellow meetinghouse supersedes a reviewed waterfront study", () => {
   assert.equal(wanted.size, plans.length);
   assert.equal(byRow.size, plans.length);
-  const pilots = new Set(selectPilot(0, 0, 100000).map((site) => site.id));
+  // Walk omits unillustrated background outlines with a unique City mesh.
+  // Featured sites, drawn faces and repeated IDs still reserve their walls.
+  const byId = new Map();
+  for (const b of B) byId.set(b[0], byId.has(b[0]) ? null : b);
+  const meshed = cityShapes(byId);
+  assert.ok(meshed.has(byRow.get(8306)[0]), "Memorial Hall keeps the surveyed shell");
+  const pilots = new Set(selectPilot(0, 0, Infinity, meshed).map((site) => site.id));
   const reviewed = new Set(
     ["memorial-review", "memorial-buildings-studies"].flatMap((name) =>
       read("walk/" + name + ".csv")

@@ -242,6 +242,40 @@ test("The chapel’s bands follow the nine existing spire facets in both close a
   }
 });
 
+test("Memorial Hall leaves the mansard opaque and follows all four tower elevations", () => {
+  const [south, ...rest] = survey(8306);
+  assert.equal(studies[8306].blank, true);
+  assert.ok(Math.abs(south.bearing - 189.52) < 0.02 && Math.abs(south.w - 29.51) < 0.02);
+  const high = south.walls.filter(([t]) => t.some(q => q[2] > 190));
+  assert.equal(high.length, 8);
+  assert.ok(high.every(([t]) => t.every(q => q[2] > 142)));
+  const tower = rest.filter(f => f.base + f.h > 142 && f.w > 35);
+  assert.equal(tower.length, 4);
+  for (const [dist, mobile] of [[48, false], [408, true]]) {
+    const detail = record(south, dist, mobile);
+    assert.equal(detail.filter(([op,,h,,,rise]) => op === "box" && h > 192 && rise === 4.83).length, 4);
+    assert.equal(detail.filter(([op,,h,,,rise]) => op === "box" && h > 102 && h < 104 && rise === 4.78).length, 4);
+    assert.equal(detail.filter(([op,,h,,,rise]) => op === "box" && Math.abs(h - 89.77) < 0.1 && rise === 0.58).length, 7);
+    const corner = rest.filter(f => f.base === 0 && Math.abs(f.bearing - 134.83) < 0.1);
+    assert.equal(corner.length, 3);
+    const bay = corner.flatMap(f => record(f, dist, mobile));
+    assert.equal(bay.filter(([op]) => op === "glass").length, 2);
+    assert.equal(bay.filter(([op,,,,,rise,depth]) => op === "box" && rise === 0.46 && depth === 3.06).length, 4);
+    // A few teeth cross the diagonal seams. Splitting those triangles must
+    // preserve the front projection of fifteen whole teeth on each pitch.
+    const teeth = detail.filter(([op,,,color,plane]) => op === "form" && plane === "plan" && color === 0x4c5054);
+    const area = teeth.reduce((sum, [, path]) => sum + projectedArea(path, "wall"), 0);
+    assert.ok(Math.abs(area - 30 * 9.88 * 5.41 / 2) < 0.001);
+    for (const wall of tower) {
+      const ops = record(wall, dist, mobile);
+      assert.ok(!ops.some(([op]) => op === "glass"));
+      const piers = ops.filter(([op,,h,,,rise]) =>
+        op === "box" && Math.abs(h + wall.base - 116.96) < 0.001 && rise === 8.78);
+      assert.equal(piers.length, wall.w > 39 ? 6 : 5);
+    }
+  }
+});
+
 test("Burnham keeps separate north and south ridges after lowering the fallback eaves", () => {
   const [front] = survey(16771);
   assert.ok(Math.abs(front.w - 30.897) < 0.003);
