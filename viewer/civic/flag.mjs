@@ -4,6 +4,7 @@ const cream = 0xe3ded1,
   red = 0x9d3734;
 
 export function flag(f, p, x, y, z) {
+  if (p.flag) return p.flag([x, y, z], 2.958, 5.25);
   const face = p.object ?? p.form;
   // s measured out along the cloth, t down from the upper hem.
   const cloth = (s, t) => {

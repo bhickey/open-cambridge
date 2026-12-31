@@ -14,6 +14,7 @@ import { drawnOnFootprint, sharedPeak } from "./shared-peak.mjs";
 import { districtFrames, faceDistance, openWallRuns } from "./district-frames.mjs";
 import { districtWall, finishes } from "./district-wall.mjs";
 import { cycleParking } from "./district-racks.mjs";
+import { addFlag } from "./flag-cloth.mjs";
 import { ornaments } from "./district-ornament.mjs";
 import { frontage } from "./district-frontage.mjs";
 import { wallSections } from "./shopfronts/arcade.mjs";
@@ -444,6 +445,7 @@ export function districtLayer({
         }
         if (summerPreview && textured && study.photoDetails && ground && sky) study.photoDetails(f, group);
         pen.object = loose.writer(f);
+        pen.flag = (...cloth) => addFlag(group, f, ...cloth);
         pen.apron = (path, tint = 0xf5f1ea, marking = false, finish) => {
           // A long apron can reach much closer than its wall. Use the
           // same camera allowance as the doors and columns above it.

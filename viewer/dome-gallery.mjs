@@ -1,3 +1,4 @@
+import { poseCloth } from "./flag-cloth.mjs";
 import * as T from "three";
 import { painted, label, objectModel } from "./dome-objects.mjs";
 import { createCruiser } from "./dome-cruiser.mjs";
@@ -495,11 +496,17 @@ function banner(group, id) {
     if (pirate) mesh(group, new T.CylinderGeometry(0.31, 0.43, 26, 14), 0x433330, 0, 13, 0);
     const fabric = new T.PlaneGeometry(w, w * 0.64, 48, 18),
       p = fabric.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i) + w / 2;
-      p.setZ(i, 0.7 * Math.sin(x * 0.74 + p.getY(i) * 0.14));
-    }
-    fabric.computeVertexNormals();
+    // Keep the artwork facing the gallery while the cloth ripples.
+    // The pirate flag has a pole; the others hang by their upper hem.
+    const a = new T.Vector3(-w / 2, w * .32, 0);
+    const b = new T.Vector3(pirate ? -w / 2 : w / 2, pirate ? -w * .32 : w * .32, 0);
+    const fly = pirate ? w : new T.Vector3(0, -w * .64, 0);
+    // The display pole is shorter than the unfurled panel. Keep enough
+    // tension in this reconstruction to clear the oculus in a lull.
+    const wave = (time, { wind = 5, from = 100 } = {}) =>
+      poseCloth(fabric, a, b, fly, 1, wind ? time : 0, pirate ? { wind: Math.max(5, wind), from: 270 } : { wind, from });
+    p.setUsage(T.DynamicDrawUsage);
+    wave(0);
     mesh(
       group,
       fabric,
@@ -508,6 +515,7 @@ function banner(group, id) {
       pirate ? 18 : galleryView(id).aim,
       pirate ? 0 : id === "donkey" ? 64 : 120,
     );
+    return wave;
   }
 }
 function ring(group) {
@@ -650,7 +658,7 @@ export function mountGallery(court, id) {
       mesh(group, new T.PlaneGeometry(14, 9), panel, s * 24, -20, 54.2).rotation.y = s * 0.43;
     }
   }
-  if (signs[id] || ["flag", "ten", "donkey"].includes(id)) banner(group, id);
+  if (signs[id] || ["flag", "ten", "donkey"].includes(id)) animate = banner(group, id) ?? animate;
   if (
     lights[id] ||
     [
