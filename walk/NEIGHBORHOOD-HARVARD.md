@@ -46,6 +46,19 @@ These views were checked on 2026-12-31. The drawing contains no photographs.
 
 The date on the northwest gable was not legible in any view and is left blank. Tile spacing, iron anchors, glazing divisions, star ornaments and the pattern on the Bow Street side door, mostly hidden in the 2017 view, are estimates. The front steps fill the raised island in front of the tower and do not change where a visitor can walk. The survey, picking and Geometry view are unchanged.
 
+## Harvard Museum of the Ancient Near East
+
+**9018 · 241-43 · Harvard Museum of the Ancient Near East, 6 Divinity Avenue.** Opened in 1903 as the Semitic Museum, the name still cut over its door. The [City's 2010 model](https://www.cambridgema.gov/gis/3d/3ddata) supplies the walls, the front gable, the hipped roofs and both chimneys, all unchanged. The new drawing replaces the original pilot study.
+
+The copper skylight on the ridge uses the City model's own corners. The [state's 2025 aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) shows its glazing ribs and the length of the front steps.
+
+Photographs checked on 2026-12-31. Neither is stored in the project.
+
+* ajay_suresh, [7 November 2025](https://commons.wikimedia.org/wiki/File:Harvard_Museum_of_the_Ancient_Near_East_(54939978547).jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the Divinity Avenue front, straight on. Window and course heights were read from it, scaled to the City model's eave and widths.
+* Daderot, [25 May 2008](https://commons.wikimedia.org/wiki/File:Semitic_Museum,_Harvard_University.jpg), public domain: the blind arches, brick quoins, cornice and steps from the northwest.
+
+The sides and back repeat the front's windows and are estimated. The north fire escape and a low rear addition are left out. The plaques beside the door are drawn without words. The survey, picking and movement are unchanged.
+
 ## The University Museum
 
 **16929 · 241-17 · Harvard Museum of Natural History, Museum of Comparative Zoology and Peabody Museum.** One footprint covers all three museums. The City gives it one height, 86.5 ft, and Walk has no matched City model. Walk had drawn a flat-topped block from the original pilot study. The new drawing replaces that study only while the footprint, parcels, height and missing model all match this snapshot. If districts or terrain are off, the pilot drawing returns. Geometry keeps the City block.
