@@ -12,7 +12,8 @@ import { oneShotWorker } from "./one-shot-worker.mjs";
 import { atlasBytes, layerBytes, paintAtlas, facadeAtlas, buildingFinish } from "./memorial-buildings-finish.mjs";
 import { sectorPlan, sectorSteps } from "./memorial-buildings.mjs";
 import { addPathsSteps, walkExclusions } from "./memorial-paths.mjs";
-import { addWaterfrontSteps } from "./memorial-waterfront.mjs";
+import { hasEliotDeck } from "./eliot-clock.mjs";
+import { addWaterfrontSteps, eliotClock } from "./memorial-waterfront.mjs";
 import { addBeachSteps } from "./magazine-beach.mjs";
 import { courtBuildings, courtWingHeight, memorialDistance, memorialRecords, nearMemorial, riverDistance } from "./memorial-bounds.mjs";
 
@@ -223,6 +224,7 @@ export function* illustrateBankSteps(group, nearby, byRow, records, skip, reserv
       if (previous) yield;
     }
   }
+  if (rows.has(16957) && hasEliotDeck(records.get(16957))) eliotClock(group);
   // Building 1 has a separate Mass Ave facade. In the overlap keep the
   // other four wings, including the dome, with the waterfront model.
   const avenueFront = reserved.has(17066);
