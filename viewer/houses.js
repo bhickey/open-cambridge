@@ -15,6 +15,7 @@ import { kendallTiers } from "./commercial.mjs";
 import { drawnOnFootprint } from "./shared-peak.mjs";
 import { estimatedHeight } from "./avenue-catalog.mjs";
 import { windowUnitCandidate } from "./window-units.mjs";
+import { residentialMarks, weatheredHome } from "./residential-weathering.mjs";
 import { relief, frontageStyle } from "./frontage.js";
 import { addEntry, planEntrySteps } from "./entry.js";
 import { pitchedHouse, residentialHeight } from "./residential.mjs";
@@ -352,7 +353,10 @@ export function* housesSteps(group, near, skip, mats, plain, streets, x, y, stud
     if (!groups.has(mat)) groups.set(mat, new Batch(mat));
     return groups.get(mat);
   }
-  const decoration = relief(group, mats, { ...detail, eye: [x, y], footings: homes?.footings });
+  const weathered = new Set();
+  const decoration = relief(group, mats, { ...detail, eye: [x, y], footings: homes?.footings,
+    weather: (glass, footings) => residentialMarks(group, weathered, glass, footings),
+  });
   const roofs = residentialRoofs(group, detail.facadeCell);
   const attic = gableBatch(group, detail.windowBlend);
   const workWalls = commercialWalls(group, mats, { ...detail, eye: [x, y] });
@@ -709,6 +713,7 @@ export function* housesSteps(group, near, skip, mats, plain, streets, x, y, stud
     if (fitted) homes.paving.add(b, portrait?.shell ?? faces, site, portrait,next);
     if (site && housing && !look && !work && !avenueFront && !isMeasured(b))
       homes?.bins?.(b, faces, site);
+    if (fitted && site && weatheredHome(b, home, look || portrait || avenueFront || isMeasured(b))) weathered.add(row);
     const windowFaces = mask ? mask.visibleFaces(site) : ordinaryFaces;
     const details = fitted &&
       homes.elevations(b, windowFaces, style, site, distance, portrait && home.spec,next,upperRoof,mask);

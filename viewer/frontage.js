@@ -272,6 +272,7 @@ export function relief(group, mats, opts = {}) {
     for (const item of panes) glass.push(item);
   }
   function* flushSteps() {
+    opts.weather?.(glass, footings);
     const shape = trimShapes();
     for (const [items, material, isGlass, profile] of [
       ...Array.from(cells.lists(), items => [items, mats.solid.mat, false]),
