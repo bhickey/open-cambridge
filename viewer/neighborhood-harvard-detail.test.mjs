@@ -78,7 +78,9 @@ test("Old Cambridge studies keep their City IDs and leave Square and Yard studie
     const s = studies[row];
     assert.equal(b[0], s.id, String(row));
     assert.equal(b[2], s.type ?? "BLDG");
-    assert.ok(!b[9] && !Object.hasOwn(older, row), String(row));
+    // A reviewed exterior record needs a study that names it, as in Walk.
+    assert.equal(b[9]?.name, s.recorded, String(row));
+    assert.ok(!Object.hasOwn(older, row), String(row));
     assert.equal(Boolean(b[6]), models.has(row), String(row));
     if (row === 8273) {
       assert.ok(!b[6] && s.sourcePeak === null && s.sourceDate === null);
@@ -469,4 +471,28 @@ test("The Mount Auburn return fits inside the original parish footprint", () => 
     assert.ok(b[3].some((ring) => insidePolygon(ring, 10 * x, 10 * y)));
   }
   assert.ok(!wall.walkLevel && !wall.omit);
+});
+
+test("The Lampoon’s tower and four gables sit on the E-3 survey with one drawing for the angled walls", () => {
+  const b = stock.get(6363), study = studies[6363];
+  assert.deepEqual(b[6].slice(0, 4), ["2010-04-14", 95.7, "id+overlap", "E-3"]);
+  assert.equal(b[6][4], study.sourcePeak);
+  const frames = survey(6363), front = frames.find((f) => f.front);
+  for (const f of frames) if (f !== front) assert.deepEqual(record(f), []);
+  const { vertices } = models.get(6363);
+  // Tower wall vertices stay within the drawn drum and its eaves.
+  const [cx, cy] = [-1433.4, -2321], drum = [];
+  for (let i = 0; i < vertices.length; i += 3) {
+    const r = Math.hypot(vertices[i] - cx, vertices[i + 1] - cy);
+    if (r < 9.7 && r > 8) drum.push(r);
+  }
+  assert.ok(drum.length > 20);
+  assert.ok(drum.every((r) => r < 9.62), "dome covers the surveyed drum");
+  for (const [dist, mobile] of [[45, false], [240, false], [410, false], [60, true], [200, true]]) {
+    const ops = record(front, dist, mobile);
+    const flat = ops.flatMap((op) => op.flat(Infinity)).filter((v) => typeof v === "number");
+    assert.ok(ops.length > 200 && flat.every(Number.isFinite));
+  }
+  const near = record(front, 45).length, away = record(front, 410).length;
+  assert.ok(away < near / 4, away + " / " + near);
 });
