@@ -46,6 +46,19 @@ These views were checked on 2026-12-31. The drawing contains no photographs.
 
 The date on the northwest gable was not legible in any view and is left blank. Tile spacing, iron anchors, glazing divisions, star ornaments and the pattern on the Bow Street side door, mostly hidden in the 2017 view, are estimates. The front steps fill the raised island in front of the tower and do not change where a visitor can walk. The survey, picking and Geometry view are unchanged.
 
+## Conant Hall
+
+**9497 · 241-14 · 36 Oxford Street.** The City's 2010 model supplies the hipped roof, dormers and eleven of the twelve chimneys. It stands the walls at the edge of the eaves. The [USGS lidar of spring 2021](https://www.fisheries.noaa.gov/inport/item/69417) has them about 2 ft farther in, so the illustration sets them back under a full cornice. It also has the twelfth chimney, at the southwest corner. The eight bows follow the curves in the City outline.
+
+Photographs checked on 2026-12-31. None is stored in the project.
+
+- John Phelan, [15 June 2013](https://commons.wikimedia.org/wiki/File:Conant_Hall_at_Harvard,_Cambridge_MA.jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the nearly straight view of the front. Heights and window spacing were read from it, scaled to the City model.
+- Daderot, [25 May 2008](https://commons.wikimedia.org/wiki/File:Conant_Hall,_Harvard_University.jpg), public domain: the front, downspouts and north end.
+- Mbpl19, [20 August 2017](https://commons.wikimedia.org/wiki/File:Conant_Hall,_Harvard_University,_Graduate_School_of_Arts_and_Sciences_(GSAS).jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): the south end, its fire escape, the back and the chimney pots.
+- Bostonian13, [the doors](https://commons.wikimedia.org/wiki/File:Conant_Hall_Door.jpg) and [the corner](https://commons.wikimedia.org/wiki/File:Conant_Hall.JPG), 14 June 2013, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+The back's window spacing, the north end's fire escape, the dormers at the back and the planting are partly estimated. The bicycle racks and front walk are left out. Movement and the Geometry view are unchanged.
+
 ## The University Museum
 
 **16929 · 241-17 · Harvard Museum of Natural History, Museum of Comparative Zoology and Peabody Museum.** One footprint covers all three museums. The City gives it one height, 86.5 ft, and Walk has no matched City model. Walk had drawn a flat-topped block from the original pilot study. The new drawing replaces that study only while the footprint, parcels, height and missing model all match this snapshot. If districts or terrain are off, the pilot drawing returns. Geometry keeps the City block.
