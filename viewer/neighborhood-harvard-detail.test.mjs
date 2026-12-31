@@ -1,3 +1,4 @@
+import { spire, stage, drum } from "./neighborhood-harvard-busch.mjs";
 import { slab, inset } from "./neighborhood-harvard-james.mjs";
 import { arches, tower } from "./neighborhood-harvard-austin.mjs";
 import { strict as assert } from "node:assert";
@@ -731,4 +732,31 @@ test("William James Hall sets its walls back beneath the surveyed roof slab", ()
   assert.ok(Math.abs(front.bearing - 163.9) < 0.1);
   for (const f of frames) if (f !== front) assert.deepEqual(record(f), []);
   assert.ok(record(front, 600).length < record(front, 45).length / 4);
+});
+
+test("Adolphus Busch Hall keeps its spire on the City dome and its trim on the surveyed walls", () => {
+  const s = studies[8656], shape = models.get(8656), size = dimensions(shape);
+  const shown = s.displayShape(shape, size);
+  assert.notEqual(shown, shape);
+  let moved = 0;
+  for (let i = 0; i < shape.vertices.length; i += 3) {
+    assert.equal(shown.vertices[i], shape.vertices[i]);
+    assert.equal(shown.vertices[i + 1], shape.vertices[i + 1]);
+    if (shown.vertices[i + 2] !== shape.vertices[i + 2]) moved++;
+  }
+  assert.ok(moved > 0 && moved < 10, String(moved));
+  // Clock stage and drum follow corners of the City mesh.
+  const turn = (16.1 * Math.PI) / 180, local = [];
+  for (let i = 0; i < shape.vertices.length; i += 3) {
+    const x = shape.vertices[i] + 620, y = shape.vertices[i + 1] + 370;
+    local.push([x * Math.cos(turn) + y * Math.sin(turn), y * Math.cos(turn) - x * Math.sin(turn), shape.vertices[i + 2] - size.base]);
+  }
+  for (const [ring, h] of [[stage, 82.1], [drum, 91.2], [[spire], 100.6]])
+    for (const [a, n] of ring) assert.ok(local.some(([b, m, k]) => Math.hypot(a - b, n - m) < 0.6 && Math.abs(k - h) < 1.6), `${a},${n}`);
+  const front = survey(8656).find((f) => f.front);
+  for (const dist of [44, 300, 500]) {
+    const ops = record(front, dist);
+    assert.ok(ops.length > 0 && ops.length < 12000);
+    assert.ok(ops.flat(9).filter((v) => typeof v === "number").every(Number.isFinite));
+  }
 });

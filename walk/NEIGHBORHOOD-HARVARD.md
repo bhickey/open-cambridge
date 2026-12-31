@@ -71,6 +71,18 @@ These views were checked on 2026-12-31. The drawing contains no photographs.
 
 No photograph here shows the north, south, Divinity Avenue or other courtyard walls. They repeat the Oxford Street bays as an estimate. The Divinity Avenue door repeats the courtyard entrance without its name panel lettering. The 2026 aerial also shows construction along the south side, which is not drawn.
 
+## Adolphus Busch Hall
+
+Adolphus Busch Hall (row 8656, City ID 241-54) replaces an early pilot drawing. German Bestelmeyer of Munich designed it as the Germanic Museum. The [museum's plaque](https://commons.wikimedia.org/wiki/File:The_Germanic_Museum_of_Harvard_University_-_Adolphus_Busch_Hall_-_Harvard_University_-_DSC05655.jpg) gives a 1912 cornerstone and a 1917 opening.
+
+The 2010 City mesh supplies the footprint, walls, tiled roofs, dormers, copper domes and tower. It draws the slender spire as a broad cone, so the illustration lowers that one point by 4.6 feet and draws the spire above it. Footprint, picking, movement and Geometry keep the City shape.
+
+- [Daderot's 2009 view](https://commons.wikimedia.org/wiki/File:Augustus_Busch_Hall_-_stitched_view_1.jpg) (public domain) shows the east side: stucco fields between limestone piers, triple windows under broad arches, the copper-domed bay, the lion-head fountain, the pedimented door, the clocks and the iron sphere on the spire.
+- [Z3lvs's 2023 view](https://commons.wikimedia.org/wiki/File:Adolphus_Busch_Hall_tower_from_Kirkland_Street,_Harvard_University,_Cambridge,_Massachusetts.jpg) (CC0) confirms the tower.
+- The City's 2026 aerial guides the flat roofs, terrace, skylight and garden side.
+
+No openly licensed photograph found for this study shows the Kirkland Street front, the garden walls, or the west and north sides at eye level. Their windows and doors are estimates that repeat the photographed east side. The pediment relief, keystone figure and window garlands are simplified, and the stone eagles are left out. The clocks are fixed at ten past ten.
+
 ## The Science Center
 
 **8498 · 266-18 · Harvard Science Center.** The City gives this footprint one height, 135.9 ft, and Walk has no matched City model. Walk had drawn it from the original pilot study with red brick and house windows. The new drawing replaces that study only while the footprint, parcels, height and missing model all match this snapshot. If districts or terrain are off, the pilot drawing returns. Geometry keeps the City block.
