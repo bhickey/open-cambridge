@@ -5,6 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { drawnOnFootprint } from "./shared-peak.mjs";
 import { dimensions, fallback, wallPlanes } from "./building-geometry.mjs";
 import { districtFrames } from "./district-frames.mjs";
+import { insidePolygon } from "./footprint.mjs";
 import { frontage } from "./district-frontage.mjs";
 import { buildingSite, createTerrain } from "./terrain.js";
 import { studies as older } from "./district-harvard.mjs";
@@ -281,4 +282,58 @@ test("Friends link fits the retained neighboring eaves and ridge at current terr
   assert.equal(slope.length, 18);
   assert.ok(slope.every(([, , h]) => h > ceiling + 0.95));
   assert.equal(slope.filter(([x, z, h]) => x < -26 && z > -19 && z < -18 && h > 15.4).length >= 1, true);
+});
+
+test("St. Paul’s keeps the four belfry and eight lantern openings on the E-3 survey", () => {
+  const b = stock.get(16653), study = studies[16653], shape = models.get(16653);
+  assert.deepEqual(b[6], ["2010-04-14", 87.3, "id+overlap", "E-3", 162.729]);
+  assert.ok(study.requiresTerrain, "Circuit has its own church");
+  const { faces } = wallPlanes(shape, dimensions(shape), null, null, null, () => {});
+  const source = structuredClone(faces.map(([triangle]) => triangle));
+  const openings = [], finials = [], sides = districtFrames(b, faces, study, streets);
+  for (const { f, tris } of sides) {
+    const peak = f.base + f.h;
+    if (peak < 128 || f.w < 3) continue;
+    const lantern = peak > 150;
+    // Use the same triangles as the renderer, including the split Bow Street elevation.
+    const surface = (triangles) =>
+      triangles.reduce((sum, [tri]) => sum + projectedArea(
+        tri.map(([x, y, h]) => [(x - f.X) * f.u + (y - f.Y) * f.v, h]), "wall",
+      ), 0);
+    const ops = record(f);
+    const pillars = ops.filter(([op, , , , , h, c]) => op === "column" && h > 8 && c === 0xd9bd8e);
+    for (const [op, , y, , , h] of ops)
+      if (op === "column" && f.base + y + h > 170) finials.push(f);
+    assert.equal(pillars.length, lantern ? 1 : 2);
+    if (!lantern) {
+      const hands = ops.filter(([op, path, , c]) => op === "form" && path.length === 4 && c === 0xf5ce6d);
+      assert.equal(hands.length, 2);
+    }
+    for (const dist of [45, 410]) {
+      const wall = { ...f, dist, fine: dist < 195 };
+      assert.ok(draw(wall, { column() {}, box() {}, form() {} }, study));
+      const loss = surface(tris) - surface(tris.flatMap(wall.recess));
+      assert.ok(Math.abs(loss - (lantern ? 4.98 * 12.28 : 7.56 * 19.31)) < 0.002);
+    }
+    openings.push(lantern);
+  }
+  assert.equal(finials.length, 1);
+  assert.equal(openings.length, 12);
+  assert.equal(openings.filter(Boolean).length, 8);
+  assert.deepEqual(faces.map(([triangle]) => triangle), source);
+});
+
+test("The Mount Auburn return fits inside the original parish footprint", () => {
+  const row = 16653, b = stock.get(row);
+  const f = survey(row).find((g) => Math.abs(g.bearing - 205.39) < .05 && Math.abs(g.w - 33.79) < .05);
+  const wall = { ...f, dist: 50, fine: true };
+  assert.ok(draw(wall, { column() {}, box() {}, form() {} }, studies[row]));
+  const point = (x, h) => [f.X + f.u * x, f.Y + f.v * x, h];
+  const reg = { nx: f.v, ny: -f.u };
+  const [[corners]] = wall.recess([[point(0, 0), point(f.w, 0), point(0, 52)], null, reg]);
+  for (const [x, y] of corners) {
+    assert.ok(Math.abs((x - f.X) * f.v - (y - f.Y) * f.u - 19.89) < .001);
+    assert.ok(b[3].some((ring) => insidePolygon(ring, 10 * x, 10 * y)));
+  }
+  assert.ok(!wall.walkLevel && !wall.omit);
 });

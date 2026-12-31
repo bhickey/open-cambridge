@@ -22,6 +22,7 @@ import { divinity, drawDivinity } from "./neighborhood-harvard-divinity.mjs";
 import { francis, drawFrancis } from "./neighborhood-harvard-francis.mjs";
 import { garden, drawGarden } from "./neighborhood-harvard-garden.mjs";
 import { radcliffe, drawRadcliffe } from "./neighborhood-harvard-radcliffe.mjs";
+import { parish, drawParish } from "./neighborhood-harvard-paul.mjs";
 import { johns, drawJohns } from "./neighborhood-harvard-johns.mjs";
 import { quadrangle, drawQuadrangle } from "./neighborhood-harvard-quadrangle.mjs";
 import { library, drawLibrary } from "./neighborhood-harvard-library.mjs";
@@ -49,6 +50,7 @@ export const studies = {
   ...francis,
   ...garden,
   ...radcliffe,
+  ...parish,
   ...johns,
   ...quadrangle,
   ...library,
@@ -78,6 +80,7 @@ export function draw(f, p, s) {
     drawFrancis(f, p, s) ||
     drawGarden(f, p, s) ||
     drawRadcliffe(f, p, s) ||
+    drawParish(f, p, s) ||
     drawJohns(f, p, s) ||
     drawQuadrangle(f, p, s) ||
     drawLibrary(f, p, s) ||
