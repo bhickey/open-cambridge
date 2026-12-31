@@ -5,10 +5,10 @@
 | Message | What to do |
 | --- | --- |
 | `not a building row` | Look the building up with `find.py` |
-| `no saved photo for this building` | Ask for an [authorized local photo](city-photos.md) or choose another building |
-| `the City's page has no photo`, or `only the photo(s) already saved` | There is nothing better. Skip the building |
-| `has 40 accounts` | Choose one, and run the row alone with `--account` |
-| `The City server said 403`, `429` or `503` | Stop. Don't retry or work around it. Tell the person |
+| `no photo for this building` | Ask for an [authorized local photo](city-photos.md#use-a-photo-a-person-saved) or choose another building |
+| `may show a neighbor` | Those pictures come from the lot next door. Use one only if it clearly matches this building's outline |
+| `missing from the mirrors` | A listed file isn't on the mirror. The other photos are used. If there are none, ask for an [authorized local photo](city-photos.md#use-a-photo-a-person-saved) |
+| `no photo from those years` | Leave out `--years`, or name others |
 | `the photo's address should start with` | Copy the address of the photo itself, not the page |
 | `is not a picture` | You may have saved the page. Open the photo by itself and save that |
 | `account ... is on lot ...` | The City page is for another lot. Check the address you searched for |
