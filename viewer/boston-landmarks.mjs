@@ -7,6 +7,7 @@ import { front } from "./boston-fronts.mjs";
 import { addBostonWest, westReplaced } from "./boston-west.mjs";
 import { computingCenter } from "./boston-cds.mjs";
 import { baker, stateHouse } from "./boston-classical.mjs";
+import { unionBoathouse } from "./union-boathouse.mjs";
 import { graphics } from "./summer-preview.mjs";
 import { campuses, campusReplaced } from "./boston-campuses.mjs";
 import { kenmore } from "./boston-kenmore.mjs";
@@ -252,6 +253,8 @@ export function* landmarks({ walls, groundAt, detailed = graphics === "full" }) 
     }
   }
   baker({ k, block, tops, detailed });
+  yield;
+  group.add(unionBoathouse({ batch, kit, hazy, tops, detailed }));
   yield;
 
   // The Zakim Bridge: two split towers, 745 ft apart, with cables down to the I-93 deck.
