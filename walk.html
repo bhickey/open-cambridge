@@ -8,7 +8,7 @@
     <script defer src="audio/music.js"></script>
     <!-- In the story page, report a failure before the first frame (no WebGL, a script error) so the page can show the article without the view. -->
     <script>if (/[?&]embed=1/.test(location.search) && parent !== window) addEventListener("error", (e) => parent.postMessage({ gj: "error", message: String(e.message || "") }, location.origin));</script>
-    <script type="module" src="walk/app.js?v=56184dc9d2" fetchpriority="high"></script>
+    <script type="module" src="walk/app.js?v=f903d60052" fetchpriority="high"></script>
     <!-- Start the first view's scripts and models too. Geometry skips the illustration. -->
     <script>
       {
@@ -1039,12 +1039,14 @@
         border:1px solid var(--edge);border-radius:9px;background:var(--paper);padding:10px;margin:0 0 6px}
       #trafficGame {margin-top:6px;border-top:1px solid var(--edge);border-radius:0 0 9px 9px}
       #placeOptions {right:0;padding:16px}
-      #placeOptions,#citySettings,#sceneSettings {gap:13px}
+      #placeOptions,#citySettings,#sceneSettings {gap:13px;grid-template-columns:minmax(0,1fr)}
+      #placeOptions :is(a,button,label) {white-space:normal;overflow-wrap:anywhere}
       #citySettings,#sceneSettings {display:grid}
       #placeOptions label {display:flex;align-items:center;gap:8px;cursor:pointer}
       #placeOptions select {font:inherit;color:inherit;padding:6px;border-radius:6px;background:var(--paper)}
-      #placeOptions input {margin:0;accent-color:var(--pine);width:17px;height:17px}
-      #stopSignNote {display:block;margin:3px 0 0 25px;font-size:12px;line-height:1.35;color:#475566}
+      #placeOptions input {flex:none;margin:0;accent-color:var(--pine);width:17px;height:17px}
+      #stopSignNote,#displayWireStatus {display:block;margin:3px 0 0 25px;font-size:12px;line-height:1.35;color:#475566}
+      #displayWireStatus {padding:3px 0;text-decoration:underline;text-underline-offset:2px}
       #busJump {margin:6px 0 0 25px}
       .simulated button {margin:6px 0 0 25px;padding:6px 9px;background:#dfe9db;color:var(--pine);font-size:13px}
       .simulated button[aria-pressed=true] {background:var(--pine);color:white}
@@ -1695,9 +1697,9 @@
       }
       #networkRecord a,#networkRecord p{overflow-wrap:anywhere}
       #networkRecord strong{display:block;max-width:92%;font-size:16px}
-      #layerLinks{display:flex;align-items:center;gap:15px}
+      #layerLinks{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px}
       #layerLinks button{background:var(--pine);color:white;padding:7px 12px}
-      #layerLinks a{color:inherit;font-size:14px}
+      #layerLinks a{color:inherit;font-size:14px;padding:7px 4px}
       body:has(#networkPanel:not([hidden])) #underStreet{display:none}
       @media(max-height:960px),(max-width:740px){body:has(#networkPanel:not([hidden]) #networkFold[aria-expanded=true]) #map{display:none}}
       #dailyPanel {display:block;position:fixed;left:20px;top:92px;z-index:6;width:min(324px,calc(100vw - 40px));max-height:calc(100dvh - 208px);overflow:auto;overscroll-behavior:contain;padding:12px 14px;font-size:13px;line-height:1.42}
@@ -1936,7 +1938,10 @@
             <label><input id="mouseLook" type="checkbox"> Capture mouse on click (Esc to exit)</label>
             <div id="citySettings">
               <div id="layerLinks"><button id="networkShow" type="button">Street layers</button><a href="grid/">City grid ↗</a></div>
-              <label><input id="showWires" type="checkbox" checked> Utility poles and wires</label>
+              <div>
+                <label title="City pole records and historical surveys cover parts of Cambridge. Heights, sag and the trolley wires on Huron and Concord are illustrative."><input id="showWires" type="checkbox" checked aria-describedby="displayWireStatus"> Utility poles and wires</label>
+                <a id="displayWireStatus" href="grid/">Wire surveys ↗</a>
+              </div>
               <label><input id="grade" type="checkbox" checked> Film contrast</label>
               <label><input id="textures" type="checkbox" checked> Brick and clapboard detail</label>
               <label title="Illustrated buildings, waterfront and paths. Geometry retains the city records."><input id="memorial" type="checkbox" checked> Memorial Drive details</label>
