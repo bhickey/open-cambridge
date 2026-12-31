@@ -1709,9 +1709,13 @@ async function planTrip({ from, to, mode, stops }) {
 function previewTrip(route) {
   planned = route;
   $("map").toggleAttribute("data-route", !!route);
-  if (route) return tripMap.draw();
+  if (route) return drawTripPreview();
   lastUI = 0;
   dirty = true;
+}
+function drawTripPreview() {
+  $("mapLocation").hidden = true;
+  return tripMap.draw();
 }
 const departure = packs.request(); // a trip that is still loading
 // Answers false if the visitor closed the form or chose another trip meanwhile.
@@ -3391,10 +3395,7 @@ function* mapPaths(group, x, y) {
   return { roads, shapes, lots };
 }
 function updateMap(s) {
-  if (planned && !ride?.trip) {
-    $("mapLocation").hidden = true;
-    return tripMap.draw();
-  }
+  if (planned && !ride?.trip) return drawTripPreview();
   if (mini.width !== 344) {
     mini.width = mini.height = 344;
     mini.removeAttribute("title");
