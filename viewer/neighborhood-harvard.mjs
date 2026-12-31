@@ -44,6 +44,7 @@ import { swartz, drawSwartz } from "./neighborhood-harvard-swartz.mjs";
 import { semitic, drawSemitic } from "./neighborhood-harvard-semitic.mjs";
 import { conant, drawConant } from "./neighborhood-harvard-conant.mjs";
 import { currier, drawCurrier } from "./neighborhood-harvard-currier.mjs";
+import { cabot, drawCabot } from "./neighborhood-harvard-cabot.mjs";
 
 export const studies = {
   ...kennedy,
@@ -90,6 +91,7 @@ export const studies = {
   ...semitic,
   ...conant,
   ...currier,
+  ...cabot,
 };
 export function draw(f, p, s) {
   return (
@@ -136,6 +138,7 @@ export function draw(f, p, s) {
     drawSwartz(f, p, s) ||
     drawSemitic(f, p, s) ||
     drawConant(f, p, s) ||
-    drawCurrier(f, p, s)
+    drawCurrier(f, p, s) ||
+    drawCabot(f, p, s)
   );
 }
