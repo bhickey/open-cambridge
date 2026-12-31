@@ -293,6 +293,14 @@
         background: linear-gradient(var(--high) 20%, var(--low) 85%);
         box-shadow: inset 0 0 0 1px #26375233;
       }
+      #lightMenu [data-value="lateNight"] i {
+        background: radial-gradient(circle at 62% 36%, #fff6dc 0 1.5px, transparent 2px),
+          linear-gradient(var(--high) 20%, var(--low) 85%);
+      }
+      #lightPicker[data-value="lateNight"] .sunIcon,
+      #lightPicker:not([data-value="lateNight"]) .moonIcon {
+        display: none;
+      }
       #lightMenu [data-value="live"] i {
         background: radial-gradient(circle, var(--pine) 0 2.5px, transparent 3px);
         box-shadow: inset 0 0 0 1.5px var(--pine);
@@ -1905,8 +1913,14 @@
           <button type="button" id="light" aria-haspopup="listbox" aria-expanded="false" aria-controls="lightMenu"
             aria-label="Illustrative sunlight: Spring mist" title="Illustrated light only. Shadows are approximate.">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="5" fill="#f6d691"/>
-              <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6L20 4"/>
+              <g class="sunIcon">
+                <circle cx="12" cy="12" r="5" fill="#f6d691"/>
+                <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6L20 4"/>
+              </g>
+              <g class="moonIcon">
+                <path d="M10 2.7A9.4 9.4 0 1 0 21.3 14 8 8 0 0 1 10 2.7Z" fill="#b9cbea"/>
+                <path d="M17 3v6m-3-3h6"/>
+              </g>
             </svg>
             <span data-sky-label>Spring mist</span>
           </button>
@@ -1917,6 +1931,7 @@
             <button type="button" role="option" tabindex="-1" data-value="autumn" aria-selected="false"><i aria-hidden="true" style="--high:#1365a3;--low:#c6d9e6"></i>Autumn sun</button>
             <button type="button" role="option" tabindex="-1" data-value="golden" aria-selected="false"><i aria-hidden="true" style="--high:#506ba7;--low:#ffc3a4"></i>Golden hour</button>
             <button type="button" role="option" tabindex="-1" data-value="blueHourEmber" aria-selected="false"><i aria-hidden="true" style="--high:#1e3465;--low:#c68c74"></i>Blue hour</button>
+            <button type="button" role="option" tabindex="-1" data-value="lateNight" aria-selected="false"><i aria-hidden="true" style="--high:#070e25;--low:#46577f"></i>Late night</button>
             <button type="button" role="option" tabindex="-1" data-value="rain" aria-selected="false"><i aria-hidden="true" style="--high:#10254c;--low:#8f87a0"></i>After rain</button>
             <hr role="presentation" />
             <button type="button" role="option" tabindex="-1" data-value="time" aria-selected="false"><i aria-hidden="true" style="--high:#273455;--low:#ef996a"></i>Time Machine</button>
