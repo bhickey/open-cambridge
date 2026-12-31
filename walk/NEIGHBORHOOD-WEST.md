@@ -165,3 +165,16 @@ Photographs checked on 2026-12-31. None is stored in the project.
 - Leon H. Abdalian, [31 July 1930](https://commons.wikimedia.org/wiki/File:Lee-Nichols_House,_1660,_159_Brattle_St._and_Kennedy_Road,_Cambridge,_Mass._-_DPLA_-_a1eb9ebae208c4ca839c9117ba635fd9.jpg), public domain: the west end and its two window columns behind the stucco.
 
 The east side, the back, the wing's windows and the planting are estimated. The gateposts and picket fence on Brattle Street and the brick walk are not drawn. Movement and the Geometry view are unchanged.
+
+## Oliver Hastings House
+
+**8507 · 288-12 · 101 Brattle Street.** A National Historic Landmark of the 1840s beside Longfellow House. The City's 2010 model supplies the walls, roofs and four chimneys, but fills the curved front porch and the small east porch with solid wall. The illustration opens both. The bow's roof curve is fitted to the City outline. The [USGS lidar of spring 2021](https://www.fisheries.noaa.gov/inport/item/69417) puts the porch canopy at about 26 ft, reaching about 7.5 ft from the wall, and confirms the attic and east porch roofs.
+
+Photographs checked on 2026-12-31. None is stored in the project.
+
+- Daderot, [31 March 2007](https://commons.wikimedia.org/wiki/File:Oliver_Hastings_House_(Cambridge,_MA).JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): columns, ironwork, canopies, colors and chimneys. Front heights were read from this view, scaled to the City model.
+- Sokoljan, [undated](https://commons.wikimedia.org/wiki/File:Cambr_Brattle_Hastings_house_CIMG0653.JPG), CC BY-SA 3.0: a nearly straight view that places the columns and doorway.
+- Unknown author, [undated](https://commons.wikimedia.org/wiki/File:Oliver_Hastings_House_(Cambridge,_MA)_-_date_unknown.jpg), public domain: the doorway and the east porch.
+- Leon H. Abdalian, [October 1920](https://commons.wikimedia.org/wiki/File:103_and_105_Brattle_Street,_near_Longfellow_House_-_DPLA_-_f6dfa7dd958e900b710e59e4d295c945.jpg), public domain: the east wing's bow.
+
+The depth of the curved wall behind the columns, the iron pattern, the west side, the back and the planting are estimated. The survey shows a terrace about 2.5 ft higher than Walk's ground at the front, so the granite base and steps are drawn taller than they look in life. Movement and the Geometry view are unchanged.

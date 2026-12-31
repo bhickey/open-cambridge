@@ -14,6 +14,7 @@ import { auburnGate, studies as gateway } from "./neighborhood-auburn-gate.mjs";
 import { cooperFrostAustin, studies as firstPeriod } from "./neighborhood-cooper-frost-austin.mjs";
 import { elmwood, elmwoodHouse } from "./neighborhood-elmwood-house.mjs";
 import { hooperHouse, hooperLeeNichols } from "./neighborhood-hooper-lee-nichols.mjs";
+import { hastingsHouse, oliverHastings } from "./neighborhood-oliver-hastings.mjs";
 // North and West Cambridge. See walk/NEIGHBORHOOD-WEST.md.
 function site(id, name, kind, tone, floors, use, bearing, extra = {}) {
   return { id, name, kind, tone, floors, use, bearing, ...extra };
@@ -25,6 +26,7 @@ export const studies = {
   ...firstPeriod,
   ...elmwood,
   ...hooperLeeNichols,
+  ...oliverHastings,
   12333: site("82-13", "Station 4 · North Cambridge", "brick", 0x9a4b35, 2, "civic", 224, {
     blank: true,
     entry: false,
@@ -359,5 +361,6 @@ export function draw(f, p, study) {
   if (cooperFrostAustin(f, p)) return true;
   if (elmwoodHouse(f, p)) return true;
   if (hooperHouse(f, p)) return true;
+  if (hastingsHouse(f, p)) return true;
   return false;
 }
