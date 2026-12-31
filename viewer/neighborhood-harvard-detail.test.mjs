@@ -78,7 +78,9 @@ test("Old Cambridge studies keep their City IDs and leave Square and Yard studie
     const s = studies[row];
     assert.equal(b[0], s.id, String(row));
     assert.equal(b[2], s.type ?? "BLDG");
-    assert.ok(!b[9] && !Object.hasOwn(older, row), String(row));
+    // A reviewed exterior record needs a study that names it, as in Walk.
+    assert.equal(b[9]?.name, s.recorded, String(row));
+    assert.ok(!Object.hasOwn(older, row), String(row));
     assert.equal(Boolean(b[6]), models.has(row), String(row));
     if (row === 8273) {
       assert.ok(!b[6] && s.sourcePeak === null && s.sourceDate === null);
@@ -99,6 +101,9 @@ test("Old Cambridge studies keep their City IDs and leave Square and Yard studie
       assert.ok(drawnOnFootprint(b, s) && s.sourceHeight === b[1] && s.sourceHeight === 68.4);
       assert.equal(s.height, 14.2);
       assert.equal(s.peak, 38.2);
+    } else if (row === 8498) {
+      assert.ok(!b[6] && s.sourceHeight === b[1] && s.sourceHeight === 135.9);
+      assert.equal(s.height, 118);
     } else assert.ok(!s.height && !s.peak && !s.soffit);
   }
 });
@@ -469,4 +474,56 @@ test("The Mount Auburn return fits inside the original parish footprint", () => 
     assert.ok(b[3].some((ring) => insidePolygon(ring, 10 * x, 10 * y)));
   }
   assert.ok(!wall.walkLevel && !wall.omit);
+});
+
+test("The Lampoon’s tower and four gables sit on the E-3 survey with one drawing for the angled walls", () => {
+  const b = stock.get(6363), study = studies[6363];
+  assert.deepEqual(b[6].slice(0, 4), ["2010-04-14", 95.7, "id+overlap", "E-3"]);
+  assert.equal(b[6][4], study.sourcePeak);
+  const frames = survey(6363), front = frames.find((f) => f.front);
+  for (const f of frames) if (f !== front) assert.deepEqual(record(f), []);
+  const { vertices } = models.get(6363);
+  // Tower wall vertices stay within the drawn drum and its eaves.
+  const [cx, cy] = [-1433.4, -2321], drum = [];
+  for (let i = 0; i < vertices.length; i += 3) {
+    const r = Math.hypot(vertices[i] - cx, vertices[i + 1] - cy);
+    if (r < 9.7 && r > 8) drum.push(r);
+  }
+  assert.ok(drum.length > 20);
+  assert.ok(drum.every((r) => r < 9.62), "dome covers the surveyed drum");
+  for (const [dist, mobile] of [[45, false], [240, false], [410, false], [60, true], [200, true]]) {
+    const ops = record(front, dist, mobile);
+    const flat = ops.flatMap((op) => op.flat(Infinity)).filter((v) => typeof v === "number");
+    assert.ok(ops.length > 200 && flat.every(Number.isFinite));
+  }
+  const near = record(front, 45).length, away = record(front, 410).length;
+  assert.ok(away < near / 4, away + " / " + near);
+});
+
+test("The Science Center steps down to the plaza on surveyed levels and gives way to a changed record", () => {
+  const b = stock.get(8498), study = studies[8498], shape = study.fittedFallback(b);
+  // Highest roof over a point, in feet along and across the building.
+  const roofAt = (a, n) => {
+    const t = (15.7 * Math.PI) / 180, x = -1269.85 + a * Math.cos(t) - n * Math.sin(t), y = -565.15 + a * Math.sin(t) + n * Math.cos(t);
+    let top = 0;
+    for (let i = 0; i < shape.index.length; i += 3) {
+      const [p, q, r] = [0, 1, 2].map((k) => shape.vertices.slice(3 * shape.index[i + k], 3 * shape.index[i + k] + 3));
+      const area = (q[0] - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (q[1] - p[1]);
+      if (Math.abs(area) < 1e-6) continue;
+      const u = ((x - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (y - p[1])) / area;
+      const v = ((q[0] - p[0]) * (y - p[1]) - (x - p[0]) * (q[1] - p[1])) / area;
+      if (u >= 0 && v >= 0 && u + v <= 1) top = Math.max(top, p[2] + u * (q[2] - p[2]) + v * (r[2] - p[2]));
+    }
+    return top;
+  };
+  // Median first returns from the 2021 USGS survey over each flat roof.
+  for (const [a, n, h] of [[16, -129, 40.7], [16, -100, 53.3], [16, -72, 66.2], [16, -41, 78.9], [16, -13, 91.7], [16, 50, 118],
+    [16, 76, 90.1], [-186, 62, 52.9], [-82, 62, 78.9], [120, -110, 27.6], [170, -30, 53.3]])
+    assert.ok(Math.abs(roofAt(a, n) - h) < 0.3, a + "," + n + " " + roofAt(a, n));
+  // The lecture hall roof crests partway out from the shared center.
+  assert.ok(Math.abs(roofAt(-138, -11) - 20.3) < 0.6 && roofAt(-138, 12) < 18 && roofAt(-138, -55) < 16);
+  for (const [k, v] of [[1, 140], [3, []], [5, []], [6, ["2030-01-01", 90, "id", "E-3", 118]]]) assert.equal(study.fittedFallback(b.with(k, v)), undefined);
+  const frames = survey(8498), front = frames.find((f) => f.front);
+  for (const f of frames) if (f !== front) assert.deepEqual(record(f), []);
+  assert.ok(record(front, 500).length < record(front, 45).length / 2);
 });

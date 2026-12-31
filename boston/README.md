@@ -22,12 +22,13 @@ A separate [aerial layer](DISTANCE.md) fills the view beyond this footprint with
 | Trees | Tall treetops in parks and near the river from the scan. Shapes and colors are generic. Trees touching a building are left out |
 | Wall colors and windows | **Guessed** from height and neighborhood. Not a survey of materials |
 | Lit windows at night | **Made up** |
+| [Generic roof colors](roof-colors.md) | Spring 2025 MassGIS imagery for exposed sections with a consistent color. Unsampled roofs keep the illustrative palette |
 
 ## Landmarks drawn by hand
 
 Newell Boathouse, the river bridges and the Museum of Science have their own models. Nothing here is drawn on top of them, and `../viewer/hand-drawn.test.mjs` checks that. A bridge added to `riverCrossings` is protected the same way.
 
-WHOOP's headquarters, the Citgo sign, BU's Center for Computing & Data Sciences, the Prudential Tower, the old John Hancock building and its beacon, the State House, the Custom House roof, Harvard Stadium, Baker Library, the BU West Campus towers, One Western Avenue, DoubleTree Suites and the former Genzyme plant, the Zakim Bridge and the Hatch Shell. Their details are simplified. Signs are redrawn from scratch and show where things are; they suggest no sponsorship.
+WHOOP's headquarters, the Citgo sign, BU's Center for Computing & Data Sciences, the Prudential Tower, the old John Hancock building and its beacon, the State House, the Custom House roof, Harvard Stadium, Baker Library, [BU Law, Student Village I and six Business School buildings](river-exteriors.md#bu-and-harvard-business-school-river-buildings), the BU West Campus towers, One Western Avenue, DoubleTree Suites and the former Genzyme plant, the Zakim Bridge and the Hatch Shell. Their details are simplified. Signs are redrawn from scratch and show where things are; they suggest no sponsorship.
 
 Several buildings changed after the laser scan.
 

@@ -33,6 +33,44 @@ Unless otherwise marked, **Assessing** links below point to the City of Cambridg
 * **6634 · 395-3 · Randolph Hall.** The [Harvard Planning record, exterior photograph credited to Beyer Blinder Belle, undated](https://harvardplanning.emuseum.com/sites/details/910C/adams-house--randolph-hall) shows red brick, a light granite foundation, repeated projecting bays and a broken gable line. Seven large and six small peaks in the Bow Street model determined the rhythm. Muntin layout, window depth and the side entrance are inferred.
 * **6784 · 395-4 · 6–8 Linden.** The 2022 site key shows a separate three-story brick building north of the Randolph wings. I followed the eaves at 35 to 37 ft. Trim, spacing and color are generic to the block.
 
+## The Harvard Lampoon
+
+**6363 · 424-2 · Harvard Lampoon Building, 44 Bow Street.** The parcel label reads 59 Mt Auburn. The City’s 2010-04-14 model `CAM_VS408-TZAI1-PRWTH` on tile E-3 supplies the round tower, the four stepped gables, six dormers, paired chimneys and octagonal ventilator. Its peak is 45.94 ft above the model base. The illustrated ibis stands higher.
+
+These views were checked on 2026-12-31. The drawing contains no photographs.
+
+* [City preservation awards presentation, slide 181](https://www.cambridgema.gov/-/media/files/historicalcommission/pdf/awards_slides.pdf#page=181), undated here, and [Pi.1415926535, September 2026](https://commons.wikimedia.org/wiki/File:MBTA_route_1_bus_and_Harvard_Lampoon_Building,_September_2026.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), show orange clay tile on the dome and main roofs, no dormer on the dome and a dark iron cage. Older photographs show a green dome and grey slate. The drawing follows the later pair.
+* [Edgar El, 28 October 2015, The Harvard Lampoon](https://commons.wikimedia.org/wiki/File:Cambridge_-_USA_-_The_Harvard_Lampoon_-_panoramio.jpg), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), shows the painted door, stone surround, lantern and round windows from the steps.
+* Beyond My Ken, 14 August 2017, views from the [west](https://commons.wikimedia.org/wiki/File:2017_Harvard_Lampoon_Building_from_west,_Cambridge,_Massachusetts.jpg), [front](https://commons.wikimedia.org/wiki/File:2017_Harvard_Lampoon_Building_front,_Cambridge,_Massachusetts.jpg) and [east](https://commons.wikimedia.org/wiki/File:2017_Harvard_Lampoon_from_east,_Cambridge,_Massachusetts.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), show the gable dates, tracery, window rhythm, balcony and chimney corbels.
+* Daderot, public domain, [October 2008](https://commons.wikimedia.org/wiki/File:Harvard_Lampoon_Building_dome,_Cambridge,_MA.JPG), [October 2009](https://commons.wikimedia.org/wiki/File:Harvard_Lampoon_Building_-_IMG_1316.jpg) and [December 2009](https://commons.wikimedia.org/wiki/File:Harvard_Lampoon_Building,_Dec_2009_-_IMG_2876.JPG), show the ibis, cage and tower masonry up close.
+
+The date on the northwest gable was not legible in any view and is left blank. Tile spacing, iron anchors, glazing divisions, star ornaments and the pattern on the Bow Street side door, mostly hidden in the 2017 view, are estimates. The front steps fill the raised island in front of the tower and do not change where a visitor can walk. The survey, picking and Geometry view are unchanged.
+
+## The Science Center
+
+**8498 · 266-18 · Harvard Science Center.** The City gives this footprint one height, 135.9 ft, and Walk has no matched City model. Walk had drawn it from the original pilot study with red brick and house windows. The new drawing replaces that study only while the footprint, parcels, height and missing model all match this snapshot. If districts or terrain are off, the pilot drawing returns. Geometry keeps the City block.
+
+The massing follows first returns from the [USGS Central Eastern Massachusetts lidar, collected 2021-03-20 through 2021-04-24](https://www.fisheries.noaa.gov/inport/item/69417), read on 2026-12-31 from the [public point cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json). Positions were transformed from EPSG 3857 to 2249 and heights measured above the seated base at 28.37 ft NAVD88. The table gives medians over each flat roof.
+
+| Part | Height, ft |
+| --- | --- |
+| Plaza terraces, south to north | 40.7, 53.3, 66.2, 78.9, 91.7 |
+| Tower | 118.0 |
+| North laboratory bar, west to east | 52.9, 62.3 well, 78.9, 97.1, 62.5 well, 100.5 |
+| East wing, plaza wing | 53.3, 27.6 |
+| Lecture hall fan, crest and edges | 20.3, 15.2 and 13.7 |
+| Dome tops, flues, cooling towers | 133.8 and 134.8, 121.2, 110.8 |
+
+The scan also places the nine roof trusses, which rise to about 34 ft, and the equipment room over the west entrance.
+
+These views were checked on 2026-12-31. The drawing contains no photographs.
+
+* [Gunnar Klack, 2 April 2014](https://commons.wikimedia.org/wiki/File:Harvard-Science-Center-Josep-Lluis-Sert-Apr-2014.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), shows the plaza side, steel trusses, dark aggregate walls, channel glass and raised equipment room.
+* [Daderot, 24 April 2010](https://commons.wikimedia.org/wiki/File:Harvard_University_Science_Center_-_panorama.jpg), public domain, shows the terraces, domes, flue and long wing toward Oxford Street.
+* [Jacob Rus, 2004](https://commons.wikimedia.org/wiki/File:Harvard_college_-_science_center.jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), shows the white sun fins and the order of windows and panels on the west flank.
+
+No photograph here shows the north, east or courtyard elevations. Their windows are estimates over surveyed walls. Fin and panel spacing, the recessed ground floor and its piers are also estimates.
+
 ## Holyoke Street, Holyoke Place and Winthrop
 
 * **6330 · 424-5 · Fly Club.** [Maureen Meister, Buildings of Massachusetts, 2009, pp. 333–334](https://sah-archipedia.org/buildings/MA-01-HS4), distinguishes the generous portico on 2 Holyoke **Place** from the less conspicuous entrances nearby. The lot label is 64 Mt Auburn. The [Crimson’s 2010 photo](https://www.thecrimson.com/article/2010/4/29/house-club-hard-formals/) shows tall classical columns, a pediment and dark doors. The 2010 model closes the opening with a solid gable-ended volume projecting 7.5 ft. Four shafts, two shallow pilasters, a dark panel behind and a pair of roof planes extend the front without cutting away that volume.
