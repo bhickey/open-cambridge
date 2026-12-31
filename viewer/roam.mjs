@@ -114,7 +114,7 @@ export function createWalls(footprints, cell = 100) {
               e = Math.hypot(x - ex, y - ey);
             if (e < dist) [dist, px, py] = [e, ex, ey];
           }
-        if (odd && !nearest) return { inside: true };
+        if (odd && !nearest) return { inside: true, building: f };
         inside ||= odd;
       }
     }
@@ -156,5 +156,5 @@ export function createWalls(footprints, cell = 100) {
     }
     return 1;
   }
-  return { move, reach, inside };
+  return { move, reach, inside, buildingAt: (x, y) => probe(x, y, false).building };
 }
