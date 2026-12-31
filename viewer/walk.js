@@ -3000,7 +3000,7 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
   const appearances = new Map();
   const homes = showHomes
     ? residentialFronts(h, nextMats, streets, walkDetail, P, g, x, y,
-        (view,e,n)=>riseAt?.(byRow.get(view[4]),e,n) ?? 0,group) : null;
+        (view,e,n)=>riseAt?.(byRow.get(view[4]),e,n) ?? 0,group,terrain) : null;
   // Carry only the published block's fallback shapes. A new destination
   // or an explicit view change always takes the latest available models.
   const keepFallback = !force && solids?.userData.fallbackHouses;
@@ -6357,6 +6357,7 @@ function describe(b) {
     "</dl>" +
     (flags.length ? '<p class="caution">' + flags.join(" ") + "</p>" : "") +
     (notes ? "<p><small>" + notes + "</small></p>" : "") +
+    (!state.plain && solids?.userData.illustratedBins?.has(b[4]) ? "<p><small>Household bins are illustrations.</small></p>" : "") +
     '<div id="refs">';
   if (detached)
     html += '<a href="' + clean(detached.url) + '" target="_blank" rel="noopener">' +
