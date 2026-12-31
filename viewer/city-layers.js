@@ -202,6 +202,13 @@ export function planVisible(flags,subset,includeInferred){
   if(subset)return subset==="ducts" && !!flags.conduit;
   return includeInferred || !flags.inferred;
 }
+// Count the records in this cell, even when neighboring cells are drawn.
+// A pole without a surveyed connection contributes no span.
+export function wireSurvey(coverage){
+  if(!coverage)return "Outside the city grid ↗";
+  const {pole=0,surveyPole=0,wire=0}=coverage.counts, n=pole+surveyPole;
+  return n+" pole record"+(n===1?"":"s")+" · "+wire+" surveyed span"+(wire===1?"":"s")+" in this cell ↗";
+}
 export function networkViewer(scene,redraw,switchMode,lights){
   let baseLights;
   let mode="",scope="wet",pack,index,block,stamp,loading,routes;
@@ -218,18 +225,21 @@ export function networkViewer(scene,redraw,switchMode,lights){
     if(mode)switchMode(mode);
     else redraw();
   };
+  const wireLinks=[$("wireStatus"),$("displayWireStatus")];
   function wireStatus(){
-    if(!wireKey)return;
-    const count=aerial.coverage[wireKey]?.counts||{};
-    const n=(count.pole||0)+(count.surveyPole||0), w=count.wire||0;
-    $("wireStatus").textContent=n+" pole"+(n===1?"":"s")+" · "+w+" span"+(w===1?"":"s")+" in grid ↗";
-    $("wireStatus").href="grid/#"+wireKey+"~wires";
+    const coverage=aerial.coverage[wireKey];
+    for(const link of wireLinks){
+      link.textContent=wireSurvey(coverage);
+      link.href=coverage?"grid/#"+wireKey+"~wires":"grid/";
+    }
   }
   load("overhead.json.gz",true).then(data=>{
     aerial=data;
     if(block){dispose(block);block=null;stamp=null;clear();}
     redraw();
-  }).catch(()=>{$("wireStatus").textContent="Wire surveys unavailable";});
+  }).catch(()=>{
+    for(const link of wireLinks)link.textContent="Wire surveys unavailable";
+  });
   // Keep the outgoing pole and wire shader programs alive until this
   // frame has drawn the replacement grid. Geometry still retires now.
   function syncOverhead(s,enabled,street,terrain,previousMaterials){
