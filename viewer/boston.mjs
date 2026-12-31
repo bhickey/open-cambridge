@@ -12,6 +12,7 @@ import { graphics } from "./summer-preview.mjs";
 import { distantTrees, applyCrownViews, crownSize } from "./distant-trees.mjs";
 import { shell } from "./far-city.mjs";
 import { clear, haze } from "./river-haze.mjs";
+import { bostonBank } from "./boston-bank.mjs";
 import { riverWater } from "./memorial-water.mjs";
 import shores from "../walk/memorial-waterfront.json" with { type: "json" };
 import { underComputingCenter } from "./boston-cds.mjs";
@@ -502,20 +503,7 @@ export function* bostonSteps({ data, map = null, river = null, compact = false, 
   ground.name = "Boston ground";
   group.add(ground);
   yield;
-  const edge = [], ix = [];
-  for (const line of data.shore)
-    for (let i = 0; i + 5 < line.length; i += 3) {
-      const k = edge.length / 3, [a, b, h, c, d, f] = line.slice(i, i + 6);
-      edge.push(a, -7, -b, c, -7, -d, c, f / 10, -d, a, h / 10, -b);
-      ix.push(k, k + 1, k + 2, k, k + 2, k + 3);
-    }
-  const bank = new T.BufferGeometry();
-  bank.setAttribute("position", new T.Float32BufferAttribute(edge, 3));
-  bank.setIndex(ix);
-  bank.computeVertexNormals();
-  const wall = new T.Mesh(bank, hazy(new T.MeshLambertMaterial({ color: 0x8f8b80, side: T.DoubleSide }), "shore"));
-  wall.name = "Boston shore";
-  group.add(wall);
+  yield* bostonBank(group, data.shore, handDrawn, hazy);
   yield;
 
   const { step, cols, values } = data.grid;

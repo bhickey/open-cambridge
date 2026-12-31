@@ -2,7 +2,7 @@ import { clear } from "./river-haze.mjs";
 import { waterHorizon } from "./memorial-water.mjs";
 import { pavingGrain, pavingGLSL } from "./paving-grain.mjs";
 import { stoneGLSL } from "./paving-stone.mjs";
-import { plantingSteps, verge, slopeFinish } from "./memorial-shore.mjs";
+import { plantingSteps, verge, slopeFinish, basinLanding } from "./memorial-shore.mjs";
 import ground from "../walk/memorial-ground.json" with { type: "json" };
 import * as T from "three";
 import { finishNow } from "./slices.mjs";
@@ -535,8 +535,7 @@ function* foliage() {
 
 // Keep the road approaches free of ground cover in both renderers.
 function inLanding(x, y, r) {
-  if (Math.abs(x - 390) < 45 + r && y < -9130) return true;
-  if (Math.abs(x - 5960 + (y + 9394) * 0.366) < 55 + r && y < -9180) return true;
+  if (basinLanding(x, y, r)) return true;
   return crossings.some(
     ({ start: [a, b], axis: [p, q], width }) =>
       Math.hypot(x - a, y - b) < 745 + r && Math.abs((x - a) * q - (y - b) * p) < width / 2 + r,
