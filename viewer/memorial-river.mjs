@@ -1,3 +1,4 @@
+import { poseCloth } from "./flag-cloth.mjs";
 // Illustrative dinghies on the Charles. Water level and station offsets
 // use the same local feet as memorial-road.mjs. No harbor survey is implied.
 import * as T from "three";
@@ -95,6 +96,7 @@ function rocking(material) {
 function flotilla(scene, material, group) {
   const pos = [],
     sway = [],
+    pennants = [],
     colors = [],
     index = [],
     tint = new T.Color();
@@ -160,7 +162,18 @@ function flotilla(scene, material, group) {
     rod([2, 0.5, 0], [1.7, 18, 0], 0.1, metal);
     rod([2, 3.7, 0], [-5.8, 3.5, 0], 0.115, cord);
     for (const sign of [-1, 1]) rod([-0.2, 1.02, 2.1 * sign], [1.75, 14, 0], 0.027, cord);
-    quad([1.72, 17.94, 0], [1.72, 17.42, 0], [0.32, 17.58, 0.13], [0.42, 17.72, 0.11], color);
+    // Keep the boats in their existing batches. These small strips use
+    // the hull's sway attribute, so the hoist rolls with its own mast.
+    const cloth = new T.PlaneGeometry(1, 1, 7, 2), first = pos.length / 3;
+    tint.setHex(color);
+    for (let i = 0; i < cloth.attributes.position.count; i++) vertex([1.705, 17.94, 0]);
+    for (const i of cloth.index.array) index.push(first + i);
+    const a = new T.Vector3().fromArray(pos, first * 3), b = a.clone().setY(a.y - .52 * scale);
+    cloth.attributes.position.setY(0, a.y);
+    const wave = (t, weather) => poseCloth(cloth, a, b, 1.4 * scale, .15, t, weather);
+    wave(0, { wind: 4, from: 100 });
+    cloth.attributes.position.array.forEach((value, i) => { pos[first * 3 + i] = value; });
+    pennants.push({ first, wave, cloth });
     if (!underWay) {
       rod([1.8, 3.85, 0], [-5.5, 3.65, 0], 0.25, color);
       rod([6, 1.56, 0], [11, 0.1, 0], 0.037, cord);
@@ -198,6 +211,27 @@ function flotilla(scene, material, group) {
   g.computeBoundingSphere();
   const boats = new T.Mesh(g, material);
   boats.name = "Charles River · sailboats";
+  g.boundingSphere.radius += 4;
+  (scene.userData.flags ??= []).push((frustum, camera, time, weather) => {
+    let changed = false;
+    for (const pennant of pennants) {
+      const { first, wave, cloth } = pennant;
+      const sphere = cloth.boundingSphere;
+      if (sphere.center.distanceToSquared(camera.position) > 215 ** 2 || !frustum.intersectsSphere(sphere)) continue;
+      if (pennant.slack && !weather.wind) continue;
+      pennant.slack = !weather.wind;
+      wave(time, weather);
+      for (const key of ["position", "normal"]) {
+        const attr = g.attributes[key], data = cloth.attributes[key].array;
+        attr.array.set(data, first * 3);
+        if (!changed) attr.clearUpdateRanges();
+        attr.addUpdateRange(first * 3, data.length);
+        attr.needsUpdate = true;
+      }
+      changed = true;
+    }
+    return changed;
+  });
   if (!still) boats.onBeforeRender = () => { material.userData.time.value = (performance.now() / 1000) % 7200; };
   scene.add(boats);
   return boats;

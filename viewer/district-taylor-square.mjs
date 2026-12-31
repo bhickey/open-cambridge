@@ -190,11 +190,16 @@ function finial(f, p) {
   p.column(x, y + 3.9, z, 0.12, 2.6, copper);
 }
 
-// Flags hang still. The dark one carries no emblem here.
+// The dark one carries no emblem here.
 function flagpole(p, x, z) {
   p.column(x, 0, z, 1.3, 0.7, 0xb9b8b1);
   p.column(x, 0, z, 0.62, 46, 0xd9dbda);
   p.column(x, 46, z, 0.95, 0.9, 0xb18d3f);
+  if (p.flag) {
+    p.flag([x, 43.7, z], 4.7, 8.1);
+    p.flag([x, 34, z], 3.4, 5.6, 0x20262b);
+    return;
+  }
   for (let i = 0; i < 9; i++) p.box(x + 0.75, 34.6 + i * 0.72, z, 1.1, 0.72, 0.18, i % 2 ? 0xe9e4da : 0xa8323a);
   p.box(x + 0.7, 41.1, z, 1, 2.6, 0.2, 0x2a3a62);
   p.box(x + 0.7, 28.4, z, 1, 5.6, 0.18, 0x20262b);

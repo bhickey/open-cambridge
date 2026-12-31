@@ -1,3 +1,4 @@
+import { addFlag } from "./flag-cloth.mjs";
 // The memorial circle on Cambridge Common: brick and granite paving, the
 // Washington stone, the Prince Hall stones, the flagpole, cobbled squares and
 // the granite fence on Garden Street. Positions come from the City's 2026
@@ -160,22 +161,14 @@ function princeHall(b, ground, parts) {
   }
 }
 
-function flagpole(b, ground) {
+function flagpole(group, b, ground) {
   const { x, y, h } = pole,
     z = ground(x, y);
   b.tube([x, y, z - 0.5], [x, y, z + h], 0.34, 0xe6e3da, 0.17, 10);
   b.tube([x, y, z + h], [x, y, z + h + 0.55], 0.3, 0xb08a35, 0.3, 9);
-  // Two flags hanging almost straight down: the national colours, then black.
-  const drop = (top, l, colours) => {
-    for (let i = 0; i < 6; i++) {
-      const a = (k) => [x + 0.2 + k * 0.32, y - 0.1 + 0.16 * Math.sin(k * 2.1), 0],
-        [p, q] = [a(i), a(i + 1)],
-        s = (k) => z + top - k * 0.45;
-      b.quad([[p[0], p[1], s(i)], [q[0], q[1], s(i + 1)], [q[0], q[1], s(i + 1) - l], [p[0], p[1], s(i) - l]], colours[i % colours.length]);
-    }
-  };
-  drop(h - 0.8, 3.4, [0x2b3560, 0x2b3560, 0xb23a3e, 0xe9e6de, 0xb23a3e, 0xe9e6de]);
-  drop(h - 5.2, 2.9, [0x16181b, 0x202327]);
+  const frame = { X: x, Y: y, u: 1, v: 0 };
+  addFlag(group, frame, [0, z + h - .8, 0], 3.4, 5.6);
+  addFlag(group, frame, [0, z + h - 5.2, 0], 2.9, 4.6, 0x1b1f23);
 }
 
 function lamp(b, [x, y], ground) {
@@ -211,7 +204,7 @@ export function cambridgeCommon(group, x, y, terrain) {
   for (let i = 1; i < edge.length; i++) b.tube([...edge[i - 1], ground(...edge[i - 1]) + 0.05], [...edge[i], ground(...edge[i]) + 0.05], 0.22, granite, 0.22, 4);
   washington(b, ground, parts);
   princeHall(b, ground, parts);
-  flagpole(b, ground);
+  flagpole(group, b, ground);
   for (const p of lamps) lamp(b, p, ground);
   for (const line of fences) postAndRail(b, line, ground, { gap: 8, post: 0x8d887c, rail: 0x3f4143, heights: [1.2, 2.3], tall: 2.9 });
   for (let i = 0; i < 3; i++) rack(b, [-2574 + i * 2.8, -605.5 - i * 1.7], [0.5, 0.86], ground);

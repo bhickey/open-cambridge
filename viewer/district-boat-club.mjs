@@ -183,6 +183,7 @@ function gable(f, p) {
   for (const k of [-1, 1]) sash(f, p, x + k * 8, 1.6, 3.4, 4.4);
   p.column(x, peak - 1, 0.8, 0.34, 13, white);
   p.column(x, peak + 12, 0.8, 0.6, 0.5, 0xd8b13e);
+  if (p.flag) return p.flag([x, peak + 11.16, 0.8], 4.16, 6);
   for (let i = 0; i < 13; i++) p.box(x + 3.2, peak + 7 + i * 0.32, 0.8, 6, 0.32, 0.1, i % 2 ? white : 0xa8323a);
   p.box(x + 1.4, peak + 8.92, 0.8, 2.5, 2.24, 0.14, 0x2c3b69);
 }
