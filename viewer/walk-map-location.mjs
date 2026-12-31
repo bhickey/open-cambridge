@@ -1,9 +1,9 @@
-// Use the same connected streets as Walk's turns. A line crossing by itself
-// does not make a junction, for example where a road passes over another.
+// Label connected streets in either direction, including branches too sharp
+// for the turn menu. A geometric crossing alone does not make a junction.
 export function nearbyJunction(nav, position, street, maxDistance) {
   let nearest = null;
   for (const dir of [1, -1]) {
-    const branches = nav.junctions({ ...position, dir }, { maxAhead: maxDistance });
+    const branches = nav.junctions({ ...position, dir }, { maxAhead: maxDistance, includeSharpBranches: true });
     for (const turns of branches) {
       const other = turns.filter((turn) => turn.name && turn.name !== street);
       const turn = other.find((option) => option.major) ?? other[0];
