@@ -46,6 +46,14 @@ These views were checked on 2026-12-31. The drawing contains no photographs.
 
 The date on the northwest gable was not legible in any view and is left blank. Tile spacing, iron anchors, glazing divisions, star ornaments and the pattern on the Bow Street side door, mostly hidden in the 2017 view, are estimates. The front steps fill the raised island in front of the tower and do not change where a visitor can walk. The survey, picking and Geometry view are unchanged.
 
+## Eliot Hall
+
+**9928 · 206-17 · 51 Shepard Street.** The 1907 Radcliffe dormitory is now part of Cabot House. The City's 2010 model supplies the walls, hipped roof, sixteen dormers and chimney, and they match the [USGS lidar of spring 2021](https://www.fisheries.noaa.gov/inport/item/69417). The model has a plain block for the raised terrace on the Quad side. The illustration redraws it in the same place with its granite base, brick parapet and steps.
+
+Daderot photographed that side on [14 February 2010](https://commons.wikimedia.org/wiki/File:Grace_Hopkinson_Eliot_Hall,_Radcliffe_Quadrangle,_51_Shepard_Street,_Cambridge,_MA_-_IMG_4449.JPG). The photograph is in the public domain, was checked on 2026-12-31 and is not stored in the project. Window rows, stonework, the arched ground floor, lanterns and the name over the doors were read from it, scaled to the City model.
+
+The two ends and the Shepard Street side are estimated from the Quad side. The State's 2023 aerial shows the street steps, and their doorway is estimated. Movement and the Geometry view are unchanged.
+
 ## The University Museum
 
 **16929 · 241-17 · Harvard Museum of Natural History, Museum of Comparative Zoology and Peabody Museum.** One footprint covers all three museums. The City gives it one height, 86.5 ft, and Walk has no matched City model. Walk had drawn a flat-topped block from the original pilot study. The new drawing replaces that study only while the footprint, parcels, height and missing model all match this snapshot. If districts or terrain are off, the pilot drawing returns. Geometry keeps the City block.
