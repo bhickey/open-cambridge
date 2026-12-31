@@ -396,7 +396,8 @@ export function* housesSteps(group, near, skip, mats, plain, streets, x, y, stud
     const roofFit = !official && (!b[6] || drawnOnFootprint(b, design)) && design?.fittedFallback?.(b);
     const upperRoof = housing && !own && !work && official && homes?.upperRoof?.(b,official);
     const shell = plain || yard?.shape || roofFit || upperRoof ? undefined : shells?.rows.get(row);
-    const home = housing && !own && !work && (official || shell) && homes?.match(b,!!upperRoof,official);
+    const home = housing && !work && (official || shell) &&
+      (own ? homes?.fitted?.(b, own) : homes?.match(b,!!upperRoof,official));
     // A simplified shell has neither the painted face assignments
     // nor the recesses of an illustrated house. Use its measured walls
     // to the end of the block. Fine trim still follows the usual range.
@@ -430,9 +431,10 @@ export function* housesSteps(group, near, skip, mats, plain, streets, x, y, stud
     view.detailed = canDetail && (measured || distance < (domestic ? detail.windows : (detail.apartments ?? 128)));
     const style = yard?.style ?? frontageStyle(b, key, home?.paint);
     if (housing) homePalette(b, style);
+    const siding = own && home?.paint?.wall || look?.wall;
     if (look) {
       style.trim = look.trim;
-      if (key === "wood") style.wall = look.wall;
+      if (key === "wood") style.wall = siding;
     }
     view.entryHint = { trim: style.trim, door: style.accent, ...b[9] };
     if (own?.steep) view.entryHint.steepRoof = true;
@@ -451,7 +453,7 @@ export function* housesSteps(group, near, skip, mats, plain, streets, x, y, stud
       : canDetail && key === "wood" && home?.spec?.scallop ? homes.fishScaleShingles() : yield* bodyFor(key, type);
     const baseTint = painted ? paint(design.tone)
       : home?.spec?.stucco && body ? paintOver(style.wall,body)
-      : look ? paintOver(look.wall, body ?? (yield* wallMaterialSteps(key, variant, true))) : body && paint(key === "wood" || b[9]?.wall ? style.wall : style.masonry || 0xfefefe);
+      : look ? paintOver(siding, body ?? (yield* wallMaterialSteps(key, variant, true))) : body && paint(key === "wood" || b[9]?.wall ? style.wall : style.masonry || 0xfefefe);
     const profile = painted && modernWall(design.kind) ? "modern" : body && windowProfile(style);
     const wood = (painted ? design.kind : key) === "wood";
     const wall = plain ? neutral : yard ? body : body ? distantWindows(body, wood, profile)
@@ -674,7 +676,7 @@ export function* housesSteps(group, near, skip, mats, plain, streets, x, y, stud
     if (housing && !aux && distance < (detail.residential ?? 230)) {
       const profile = roofs.building(view, shape, size, trimDistance, style, portrait?.plates);
       const small = home && view.detailed && homes.dormers(b, ordinaryFaces, style, slopes, distance,next);
-      const atticFaces = view.detailed && slopes ? atticOpenings(view, ordinaryFaces, h, slopes) : [];
+      const atticFaces = view.detailed && slopes && !portrait?.ownAttic ? atticOpenings(view, ordinaryFaces, h, slopes) : [];
       const visible = mask ? atticFaces.filter(a => (!next || next.visible(a)) &&
         !mask.blocked(a.x,a.y,a.u,a.v,a.w/2,a.low,a.high)) : next ? atticFaces.filter(next.visible) : atticFaces;
       const openings = small ? visible.filter(small.keep) : visible;

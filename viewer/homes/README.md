@@ -43,6 +43,23 @@ The groups below overlap.
   height cutoff, seated base and change in feet. Geometry keeps the
   source triangles. See [Roof heights](#roof-heights) below.
 
+### A fitted sunroom
+
+One [private study](sunroom.mjs) adds an open porch, glazed upper room,
+canted bay and steps to an existing Illustrated house model. The five
+contributor views were checked on 30 December 2026. No original images,
+personal details or image metadata are part of the drawing. The door
+positions, hidden walls, trim and window seat are estimates. A small dog
+at the glass is an illustration. The neighboring garage keeps its own
+footprint and selection. Its visible drive opening uses the same grade
+and clearance checks as other outbuilding doors.
+
+The study matches the existing model’s triangle signature independently
+of the ordinary house counts above. A changed model keeps its standard
+openings until the fit can be checked again. Run
+`node --test viewer/sunroom.test.mjs` to check both modes, the porch
+opening, the garage clearance and the window seat.
+
 ## Adding or retiring a building
 
 First check open work, `building-models/specs`, studies, permit lots and
