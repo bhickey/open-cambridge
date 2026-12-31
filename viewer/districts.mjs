@@ -39,6 +39,7 @@ import { fences as parkFences, walls as parkWalls } from "./jfk-park.mjs";
 import { fences as longfellowFences, walls as longfellowWalls } from "./longfellow-park.mjs";
 import { fences as aldenFences, walls as aldenWalls } from "./alden-park.mjs";
 import { fences as fieldFences } from "./sacramento-field.mjs";
+import { fences as sumnerFences } from "./charles-sumner.mjs";
 import { higherEd } from "./higher-ed/index.mjs";
 
 import * as harvardArea from "./neighborhood-harvard.mjs";
@@ -262,6 +263,7 @@ export function stationWork(sites, id, kind, path) {
   if (sites.longfellowPark && longfellowFences.has(id)) fence = longfellowFences.get(id);
   if (sites.park && parkFences.has(id)) fence = parkFences.get(id);
   if (sites.alden && aldenFences.has(id)) fence = aldenFences.get(id);
+  if (sites.sumner && sumnerFences.has(id)) fence = sumnerFences.get(id);
   if (sites.field && fieldFences.has(id)) fence = fieldFences.get(id);
   if (churchFences.has(id) && sites.get(8513)?.railFence) fence = churchFences.get(id);
   if (id === 3995 && sites.get(3504)) fence = magazineFence;
