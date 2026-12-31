@@ -8,11 +8,11 @@
     <script defer src="audio/music.js"></script>
     <!-- In the story page, report a failure before the first frame (no WebGL, a script error) so the page can show the article without the view. -->
     <script>if (/[?&]embed=1/.test(location.search) && parent !== window) addEventListener("error", (e) => parent.postMessage({ gj: "error", message: String(e.message || "") }, location.origin));</script>
-    <script type="module" src="walk/app.js?v=56184dc9d2" fetchpriority="high"></script>
+    <script type="module" src="walk/app.js?v=c7897b9667" fetchpriority="high"></script>
     <!-- Start the first view's scripts and models too. Geometry skips the illustration. -->
     <script>
       {
-        const files = {"geometry":["walk/packs/core-drawings.js?v=003576d86cef","walk/packs/core.js?v=9a4b55b5f56d","walk/packs/models.js?v=213b08768950","walk/packs/drawings-models.js?v=3a6704f01414","walk/packs/drawings-models-riverside.js?v=9bb67e303188","walk/packs/drawings-models-sources.js?v=7b90daa57e2b","walk/packs/drawings-extras-models-place-riverside-sources-underground.js?v=df2821137de9","viewer/commercial-roofs.json?v=ab0892c397cb","viewer/photo-stairs.json?v=d1bccadd7233","viewer/summer-roofs.json?v=455850b8464c","walk/house-details/index.json?v=d40a605d1735","walk/house-models/index.json?v=b9915d5ec7f5"],"illustrated":["walk/packs/drawings.js?v=8f8f84726c70","walk/packs/drawings-riverside.js?v=3e9ad70622ea","walk/packs/drawings-place.js?v=6dfa875e595e","walk/packs/drawings-extras.js?v=1ec523f15221","walk/packs/drawings-extras-riverside.js?v=943edddeeedf","data/central-transit.json?v=9d99cb633d56","viewer/campus/stata-shell.json?v=70113672b8d0","viewer/campus/west-roofs.json?v=d4583957f0b7","viewer/civic/auburn-roof.json?v=9671ef8cce0b","viewer/coachwork.json?v=65da8b217dc0","viewer/homes/colors.json?v=fb46144d0c86","viewer/homes/roofs.json?v=0b1e76d0fd33","viewer/homes/rows.json?v=e5863a5cfeed","viewer/neighborhoods/decks.json?v=8a5230d77eea","viewer/outbuildings/drawings.json?v=6e811f4f9a4f","viewer/pavement-311.json?v=1ba07794156a","viewer/shopfronts/snapshot.json?v=4cdd0ca2b73d","walk/aerial-roofs/colors.json?v=5153ca3246bd","walk/avenue-life.json?v=b298b5af1596","walk/avenue-paint.json?v=7757a8a236f2","walk/roof-levels/profiles.json?v=4e10425556c6","walk/tactile.json?v=ddc12325ffb8"]}, plain = location.hash.split("~").includes("geometry");
+        const files = {"geometry":["walk/packs/core-drawings.js?v=003576d86cef","walk/packs/core.js?v=197fbb58996e","walk/packs/models.js?v=7b291ff8e2d1","walk/packs/drawings-models.js?v=31364acf1041","walk/packs/drawings-models-riverside.js?v=e44c737f7988","walk/packs/drawings-models-sources.js?v=da17f9f3d84a","walk/packs/drawings-extras-models-place-riverside-sources-underground.js?v=df2821137de9","viewer/commercial-roofs.json?v=ab0892c397cb","viewer/photo-stairs.json?v=d1bccadd7233","viewer/summer-roofs.json?v=455850b8464c","walk/house-details/index.json?v=d40a605d1735","walk/house-models/index.json?v=b9915d5ec7f5"],"illustrated":["walk/packs/drawings.js?v=1927bff6d62e","walk/packs/drawings-riverside.js?v=700bcaf14600","walk/packs/drawings-place.js?v=6d58850f9423","walk/packs/drawings-extras.js?v=b31b9f7a2225","walk/packs/drawings-extras-riverside.js?v=ea8301f20efa","data/central-transit.json?v=9d99cb633d56","viewer/campus/stata-shell.json?v=70113672b8d0","viewer/campus/west-roofs.json?v=d4583957f0b7","viewer/civic/auburn-roof.json?v=9671ef8cce0b","viewer/coachwork.json?v=65da8b217dc0","viewer/homes/colors.json?v=fb46144d0c86","viewer/homes/roofs.json?v=0b1e76d0fd33","viewer/homes/rows.json?v=e5863a5cfeed","viewer/neighborhoods/decks.json?v=8a5230d77eea","viewer/outbuildings/drawings.json?v=6e811f4f9a4f","viewer/pavement-311.json?v=1ba07794156a","viewer/shopfronts/snapshot.json?v=4cdd0ca2b73d","walk/aerial-roofs/colors.json?v=5153ca3246bd","walk/avenue-life.json?v=b298b5af1596","walk/avenue-paint.json?v=7757a8a236f2","walk/roof-levels/profiles.json?v=4e10425556c6","walk/tactile.json?v=ddc12325ffb8"]}, plain = location.hash.split("~").includes("geometry");
         for (const href of plain ? files.geometry : [...files.geometry, ...files.illustrated]) {
           const code = /\.js\?/.test(href), link = document.createElement("link");
           link.rel = code ? "modulepreload" : "preload";
@@ -2276,7 +2276,7 @@
         <text x="300" y="117" text-anchor="middle" fill="#b4d3c8" font-size="15">mph</text>
         <rect x="560" y="104" width="190" height="104" rx="12" fill="#1c252e" stroke="#42525f" stroke-width="3" />
         <path id="carVents" d="M578 128 H732 M578 156 H732 M578 184 H732" stroke="#42525f" stroke-width="6" stroke-linecap="round" />
-        <g id="carMeter"><text x="572" y="133" fill="#b4d3c8" font-size="17">Boost</text><rect x="572" y="144" width="166" height="13" rx="6" fill="#42525f" /><rect id="carBoost" x="572" y="144" width="124" height="13" rx="6" fill="#ffd257" /></g>
+        <g id="carMeter"><text id="carMeterLabel" x="572" y="133" fill="#b4d3c8" font-size="17">Boost</text><rect x="572" y="144" width="166" height="13" rx="6" fill="#42525f" /><rect id="carBoost" x="572" y="144" width="124" height="13" rx="6" fill="#ffd257" /></g>
         <rect x="900" y="126" width="210" height="62" rx="12" stroke="#42525f" stroke-width="3" />
         <g id="carWheel">
           <circle cx="300" cy="176" r="126" stroke="#11181f" stroke-width="27" />
@@ -2286,7 +2286,7 @@
         </g>
       </svg>
     </div>
-    <div id="carPrompt" class="card" hidden><button id="carEnter" type="button"><kbd>F</kbd> Drive this car</button></div>
+    <div id="carPrompt" class="card" hidden><button id="carEnter" type="button"><kbd>F</kbd> <span id="carPromptText">Drive this car</span></button></div>
     <div id="bikePrompt" class="card" hidden><button id="bikeEnter" type="button"><kbd>F</kbd> <span id="bikeAction">Ride this bike</span></button></div>
     <div id="quadPrompt" class="card" hidden><button id="quadBoard" type="button"><kbd>F</kbd> Take the free seat</button></div>
     <section id="quadPanel" class="card" aria-label="Your quad" hidden>
@@ -2322,7 +2322,7 @@
       <button type="button" data-act="atlas">Back to the atlas</button>
     </dialog>
     <div id="carPad" role="group" aria-label="Drive the car">
-      <button type="button" data-key="a" aria-label="Steer left">◀</button><button type="button" data-key="d" aria-label="Steer right">▶</button><button type="button" data-key=" ">Boost</button><button type="button" data-key="s">Brake</button><button type="button" data-key="w">Go</button>
+      <button type="button" data-key="a" aria-label="Steer left">◀</button><button type="button" data-key="d" aria-label="Steer right">▶</button><button id="carPower" type="button" data-key=" ">Boost</button><button type="button" data-key="s">Brake</button><button type="button" data-key="w">Go</button>
     </div>
     <section id="droneBar" class="card" aria-label="Drone" hidden>
       <dl><div><dt>Height</dt><dd><b id="droneHeight">0</b> ft</dd></div><div><dt>Away</dt><dd><b id="droneFar">0</b> ft</dd></div><div><dt>Speed</dt><dd><b id="droneSpeed">0</b> mph</dd></div><div><dt>Facing</dt><dd><b id="droneFacing">N</b></dd></div><div><dt>Health</dt><dd><b id="droneHealth">100</b>%</dd></div></dl>
