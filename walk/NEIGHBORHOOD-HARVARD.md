@@ -71,6 +71,30 @@ These views were checked on 2026-12-31. The drawing contains no photographs.
 
 No photograph here shows the north, south, Divinity Avenue or other courtyard walls. They repeat the Oxford Street bays as an estimate. The Divinity Avenue door repeats the courtyard entrance without its name panel lettering. The 2026 aerial also shows construction along the south side, which is not drawn.
 
+## Farkas Hall, the Hasty Pudding clubhouse
+
+**7055 · 389-9 · Farkas Hall, 12 Holyoke Street.** The building is matched to City mesh E-3, dated 2010-04-14. Walk had drawn it as a plain brick block with repeated windows. The theater, stage house and every roof stay on that mesh. Two parts of the clubhouse change for display only:
+
+* The City runs the front walls out to the roof edge. The photographs show an eave of about 2.6 feet, so the walls move back under it. The roof edge stays where the City has it.
+* The City shows the south porch as a solid block. The drawing opens it and closes the wall behind.
+
+Both changes need the exact matched mesh. An edited mesh is left alone. Footprint, picking, movement and Geometry keep the City shape.
+
+The eave and porch roofs were checked against first returns from the [USGS Central Eastern Massachusetts lidar, collected 2021-03-20 through 2021-04-24](https://www.fisheries.noaa.gov/inport/item/69417), read on 2026-12-31 from the [public point cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json). Heights are above the base at 19.2 ft NAVD88: front eave 38.2, south porch roof 16.0, stage house 52.3.
+
+These views were checked on 2026-12-31. The drawing contains no photographs.
+
+* [Daderot, 13 February 2010](https://commons.wikimedia.org/wiki/File:Hasty_Pudding_Club,_12_Holyoke_Street,_Cambridge,_MA_-_IMG_4333.JPG), public domain, shows the front straight on. It sets the arches, windows, marble disks and north porch. A [second view](https://commons.wikimedia.org/wiki/File:Hasty_Pudding_Club,_12_Holyoke_Street,_Cambridge,_MA_-_IMG_4331.JPG), public domain, shows the south porch, blank south wall and glass corner of the stage house.
+* [Tim Pierce, 26 April 2010](https://commons.wikimedia.org/wiki/File:Hasty_Pudding_Club.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), shows the brick arches and number board.
+* [Prayitno, 2012](https://www.flickr.com/photos/34128007@N04/8291562000), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), shows the later “Farkas Hall” banner and the carved ends of the window bars.
+* The [state's 2025 aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) shows the pale roofs.
+
+The City maps a fence along this side of Holyoke Street. None of the photographs shows it in front of the clubhouse, so Walk leaves a gap there. The 2D map keeps the full line.
+
+The [Memorial Drive review](memorial-review.csv) lists this building as hidden from both the road and the bike path. This closer study now takes its place in Walk.
+
+**Estimated:** the spacing of the basement windows, the lobby glass behind the south porch, and the metal and glass on the stage house beyond the one visible corner. The north door stands three feet right of its photographed place, clear of a stray block of the neighboring shop's City mesh. The rear and side walls of the theater have no open photograph here and stay plain. The banner may have changed since 2012.
+
 ## The Science Center
 
 **8498 · 266-18 · Harvard Science Center.** The City gives this footprint one height, 135.9 ft, and Walk has no matched City model. Walk had drawn it from the original pilot study with red brick and house windows. The new drawing replaces that study only while the footprint, parcels, height and missing model all match this snapshot. If districts or terrain are off, the pilot drawing returns. Geometry keeps the City block.
