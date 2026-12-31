@@ -16,6 +16,19 @@ At **16833** the shorter offsets carry the upper windows and trim of the long si
 
 [USGS MA Central Eastern 2021 point cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json). I compared building returns 2.5 feet inside the footprints against median ground within a 35-foot exterior band. The 95th percentiles were 41.9 and 43.9 feet at 2101 and 2107. The drawings use eaves at 31.8 and 33.2 feet and high points at 41.55 and 44.21 feet. On the courtyard row the same check found 40.7, 40.1 and 40.6 feet on 18058, 18059 and 18062. Individual points can include equipment, trees and reconstruction artifacts. The illustrated slopes are approximate. The replacement is conditional on the original height, ID, type and lack of a City mesh.
 
+## Oliver Hastings House
+
+**8507 · 288-12 · 101 Brattle Street.** A National Historic Landmark of the 1840s beside Longfellow House. The City's 2010 model supplies the walls, roofs and four chimneys, but fills the curved front porch and the small east porch with solid wall. The illustration opens both. The bow's roof curve is fitted to the City outline. The [USGS lidar of spring 2021](https://www.fisheries.noaa.gov/inport/item/69417) puts the porch canopy at about 26 ft, reaching about 7.5 ft from the wall, and confirms the attic and east porch roofs.
+
+Photographs checked on 2026-12-31. None is stored in the project.
+
+- Daderot, [31 March 2007](https://commons.wikimedia.org/wiki/File:Oliver_Hastings_House_(Cambridge,_MA).JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): columns, ironwork, canopies, colors and chimneys. Front heights were read from this view, scaled to the City model.
+- Sokoljan, [undated](https://commons.wikimedia.org/wiki/File:Cambr_Brattle_Hastings_house_CIMG0653.JPG), CC BY-SA 3.0: a nearly straight view that places the columns and doorway.
+- Unknown author, [undated](https://commons.wikimedia.org/wiki/File:Oliver_Hastings_House_(Cambridge,_MA)_-_date_unknown.jpg), public domain: the doorway and the east porch.
+- Leon H. Abdalian, [October 1920](https://commons.wikimedia.org/wiki/File:103_and_105_Brattle_Street,_near_Longfellow_House_-_DPLA_-_f6dfa7dd958e900b710e59e4d295c945.jpg), public domain: the east wing's bow.
+
+The depth of the curved wall behind the columns, the iron pattern, the west side, the back and the planting are estimated. The survey shows a terrace about 2.5 ft higher than Walk's ground at the front, so the granite base and steps are drawn taller than they look in life. Movement and the Geometry view are unchanged.
+
 ## St. John the Evangelist
 
 **13060**. The [Mass Ave elevation](https://commons.wikimedia.org/wiki/File:St._John_the_Evangelist_R.C._Church_North_Cambridge_Massachusetts.jpg), [oblique view](https://commons.wikimedia.org/wiki/File:Cambridge_MA_St_Johns_Roman_Catholic_Church.jpg) and [tower detail](https://commons.wikimedia.org/wiki/File:St._John_the_Evangelist_Church_tower,_Cambridge,_Massachusetts.jpg) in Wikimedia Commons show the five arches with three tall green entrances, pale patterned frieze, colored roundel and doubled belfry openings. The drawings simplify the ornament. Individual treads clear the inclined City mesh. **12987** uses the parish house front, paired arches and lawn board in its own City photograph. Lettering is abbreviated.
