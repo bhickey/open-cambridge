@@ -1162,6 +1162,7 @@ function takeTheWheel() {
   ride.wheel = true;
   seatView(false);
   document.body.dataset.driving = "";
+  $("screenshotEnter").removeAttribute("aria-keyshortcuts");
   $("trafficSpeed").textContent = Math.round(Math.abs(ride.pose?.mph ?? 0)) + " mph";
   canvas.focus({ preventScroll: true });
   carsUI = 0;
@@ -2245,6 +2246,7 @@ function getOut(message, dropOff = true) {
   ride = null;
   delete document.body.dataset.riding;
   delete document.body.dataset.driving;
+  $("screenshotEnter").setAttribute("aria-keyshortcuts", "H");
   cam.clearViewOffset();
   $("carRig").toggleAttribute("hidden", true);
   $("drive").setAttribute("aria-pressed", "false");

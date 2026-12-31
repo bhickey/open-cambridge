@@ -100,6 +100,7 @@
       body.screenshot > :not(#scene,#sceneFilters,#screenshotExit),
       body.screenshot > :not(#scene,#sceneFilters,#screenshotExit) * {visibility:hidden !important}
       #screenshotEnter {background:#dfe9db;color:var(--pine);min-height:44px;gap:9px}
+      body[data-driving] #screenshotEnter kbd {display:none}
       #screenshotEnter:hover {background:#cfe2d8}
       #screenshotEnter kbd {margin-left:auto;padding:1px 6px;border:1px solid #176e7b59;border-radius:5px;font:inherit;font-size:12px}
       #screenshotExit {position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
