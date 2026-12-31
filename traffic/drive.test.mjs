@@ -227,3 +227,29 @@ test("a change of viewing range takes effect even when the clock and observer ar
     [650, 10, 100, 200, 620],
   ]);
 });
+
+test("a trip entering a delayed queue leaves room for cars already in it", () => {
+  const straight = m.read({
+    streets: [["A", "0", 520, "", 0, 1, true, [0, 0, 3000, 0], [], 6, 14, []]],
+    trips: { periods: [], routes: [] },
+  });
+  const car = (id, start) => ({
+    id, start, end: start + 1, shade: 0, trip: {},
+    legs: [{ k: 0, a: 0, b: 1, start, arrive: start + 1, leave: start + 1 }],
+  });
+  const queue = [car("front", 0), car("back", .075)], nearby = () => queue;
+  const crowd = drivers(straight);
+  crowd.update(nearby, .5, 150, 0, 200, 0);
+  for (let i = 1; i <= 17; i++) crowd.update(nearby, .5 + i * frame / 60, 150, 0, 200, frame);
+  const speed = crowd.cars.get("back").speed;
+  assert.ok(speed > 1);
+  // At the next refresh one trip is due between the two cars.
+  // A second one has plenty of space ahead of the queue.
+  queue.push(car("joining", .065), car("clear", -.2));
+  crowd.update(nearby, .521, 150, 0, 200, frame);
+  assert.ok(crowd.cars.get("back").speed >= speed);
+  const at = (id) => crowd.cars.get(id).d;
+  assert.ok(at("joining") + LENGTH.sedan <= at("back"));
+  assert.ok(at("back") + LENGTH.sedan <= at("front"));
+  assert.ok(at("clear") > at("front") + LENGTH.sedan);
+});
