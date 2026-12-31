@@ -8,7 +8,7 @@
     <script defer src="audio/music.js"></script>
     <!-- In the story page, report a failure before the first frame (no WebGL, a script error) so the page can show the article without the view. -->
     <script>if (/[?&]embed=1/.test(location.search) && parent !== window) addEventListener("error", (e) => parent.postMessage({ gj: "error", message: String(e.message || "") }, location.origin));</script>
-    <script type="module" src="walk/app.js?v=56184dc9d2" fetchpriority="high"></script>
+    <script type="module" src="walk/app.js?v=e0a105cd92" fetchpriority="high"></script>
     <!-- Start the first view's scripts and models too. Geometry skips the illustration. -->
     <script>
       {
@@ -100,6 +100,7 @@
       body.screenshot > :not(#scene,#sceneFilters,#screenshotExit),
       body.screenshot > :not(#scene,#sceneFilters,#screenshotExit) * {visibility:hidden !important}
       #screenshotEnter {background:#dfe9db;color:var(--pine);min-height:44px;gap:9px}
+      body[data-driving] #screenshotEnter kbd {display:none}
       #screenshotEnter:hover {background:#cfe2d8}
       #screenshotEnter kbd {margin-left:auto;padding:1px 6px;border:1px solid #176e7b59;border-radius:5px;font:inherit;font-size:12px}
       #screenshotExit {position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
@@ -1537,6 +1538,10 @@
       #ridePad > #rideGo {width:92px;font-size:17px;background:var(--ride-blue);color:#fff}
       #ridePad > #rideGo.held {background:#002d7a}
       #ridePad > #rideBrake.held {background:#dfe8fa}
+      #ridePad > #rideHorn {position:absolute;right:4px;bottom:calc(100% + 10px);width:84px;height:46px;
+        display:flex;align-items:center;justify-content:center;gap:5px;color:var(--ride-ink)}
+      #ridePad > #rideHorn:active {background:#dfe8fa}
+      body:not([data-ride-ui=car]) #ridePad > #rideHorn {display:none}
       #rideSteer {position:relative;flex:1;max-width:230px;min-width:0;margin-right:auto;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:var(--ride-soft)}
       #rideSteer i {position:absolute;left:calc(50% - 30px);top:6px;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--ride-blue);color:#fff}
       #rideSteer:not(.held) i {transition:transform .16s ease-out}
@@ -1556,6 +1561,7 @@
       body[data-ride-ui=bike]:has(#trafficPanel:not([hidden]) #trafficBody:not([hidden])) #map {display:none}
       body[data-ride-ui] #map {display:block;left:auto;right:14px;top:calc(max(14px,env(safe-area-inset-top)) + 60px);bottom:auto;width:84px;height:84px}
       body[data-ride-ui] #notice {top:auto;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 92px)}
+      body[data-ride-ui=car] #notice {bottom:calc(max(20px,env(safe-area-inset-bottom)) + 146px)}
       body[data-ride-panel] :is(#map,#ridePad) {display:none}
       body[data-ride-panel=views] #destinations, body[data-ride-panel=display] #placeOptions, body[data-ride-panel=light] #lightMenu, body[data-ride-panel=meet] #meet > :not(summary) {visibility:visible}
       @media(prefers-reduced-motion:reduce){#rideSteer:not(.held) i {transition:none}}
@@ -2306,6 +2312,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" /></svg>
           <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4" /></svg></i>
         </div>
+        <button type="button" id="rideHorn" aria-label="Honk horn" aria-keyshortcuts="H" title="Honk (H)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h4l7-5v14l-7-5H3zM17 9q3 3 0 6M20 6q5 6 0 12"/></svg>Horn
+        </button>
         <button type="button" id="rideBrake">Brake</button><button type="button" id="rideGo">Pedal</button>
       </div>
     </div>
