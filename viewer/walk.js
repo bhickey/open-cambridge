@@ -124,6 +124,7 @@ import { Held, rideControls } from "./ride-controls.js";
 import { screenshotMode } from "./screenshot-mode.mjs";
 import { airTraffic, flyby, frameFlight, presetStart } from "./walk-air.mjs";
 import { fleet } from "./flight-paths.mjs";
+import { flightLandmarks, landmarkInView } from "./flight-landmarks.mjs";
 import { walkingLanding } from "./drone-landing.mjs";
 import { AIR_CEILING, CEILING, column, droneCamera, droneExit, flyDrone, GEAR, launch, mph, sticks } from "./drone.mjs";
 import { droneModel, roofMap } from "./drone-model.mjs";
@@ -868,7 +869,7 @@ async function showCars(on, asked, { quiet = false, failed = false } = {}) {
   const request = ++carsRequest;
   dirty = true;
   if (!on) {
-    if (!ride?.rider) getOut();
+    if (!ride?.rider && !ride?.drone) getOut();
     offerCars(false);
     $("carPanel").hidden = true;
     carsAsked = false;
@@ -906,7 +907,8 @@ async function showCars(on, asked, { quiet = false, failed = false } = {}) {
 function setCarTime(day, minute, keep = false, seed = 1) {
   if (ride?.trip) return void (ride.before.cars = { day, minute, seed }); // for after the commute
   // Cars may join a bike ride at its own time.
-  if (!(ride?.rider && riders.sameTime(day, minute))) getOut();
+  // Default traffic can finish loading after the pilot has taken off.
+  if (!ride?.drone && !(ride?.rider && riders.sameTime(day, minute))) getOut();
   offerCars(false);
   cars.setTime(day, minute, seed);
   cars.choose(null);
@@ -2029,6 +2031,7 @@ function flyOff(illustrate = true) {
   $("flyDrone").setAttribute("aria-pressed", "true");
   $("droneHealth").textContent = "100";
   $("droneHealth").removeAttribute("data-low");
+  $("droneLandmark").textContent = "";
   $("droneBar").hidden = false;
   $("droneView").textContent = "Drone's camera";
   updateBikeUI();
@@ -2112,6 +2115,19 @@ function advanceDrone(dt) {
   put("droneSpeed", String(Math.round(mph(next))));
   put("droneFacing", ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][((Math.round(next.yaw / (pi / 4)) % 8) + 8) % 8]);
   if (needsBlock(ride.pose.at, anchor, pendingCenter)) loadBlock().catch(error);
+}
+let flightTargets;
+function showFlightLandmark() {
+  const now = performance.now();
+  if (now < (ride.labelAt ?? 0)) return;
+  ride.labelAt = now + 160;
+  const note = $("droneLandmark");
+  const name = ride.preview ? "" : landmarkInView(cam, flightTargets ??= flightLandmarks(byRow), {
+    range: droneRange(), fog: city.fog.density, ground: terrain.elevationAt, top: roofs.top,
+    buildingAt: walls.buildingAt, height: b => distantHeight(b, state, bankPeaks, terrain.enabled) || b[1] || 12,
+    trees: trees?.visible && canopy?.points, crown: crownDimensions,
+  }, note.textContent);
+  if (note.textContent !== name) note.textContent = name;
 }
 const poseNormal = new T.Vector3();
 function poseDrone() {
@@ -4530,6 +4546,7 @@ function draw() {
   // destinations recompiles the visible scene on the first lit phone frame.
   else contact.draw(city, cam, !roof && state.grade && !state.plain &&
     !wet && (summerPreview ? summerPass : (!pocket.matches && state.light !== "live" && !timedLook)));
+  if (ride?.drone) showFlightLandmark();
   poolMotion = moving && (!!pool?.active || !!ground.userData.pondMotion);
   disposeMaterials(previousMaterials);
   retiring.afterDraw();
@@ -5818,6 +5835,8 @@ function showMode() {
   $("activity").disabled = state.plain;
   $("airTraffic").disabled = state.plain;
   $("wildlife").disabled = state.plain;
+  $("raw").setAttribute("aria-pressed", String(state.plain));
+  $("art").setAttribute("aria-pressed", String(!state.plain));
   $("raw").classList.toggle("on", state.plain);
   $("art").classList.toggle("on", !state.plain);
 }
@@ -7167,13 +7186,6 @@ function controls(locate) {
       if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open=false;
     });
   }
-  const compact = matchMedia("(max-width: 790px)");
-  function fitDisplay(){
-    if (compact.matches) $("citySettings").prepend($("style"));
-    else $("toolbar").insertBefore($("style"), $("placeSettings"));
-  }
-  compact.addEventListener("change", fitDisplay);
-  fitDisplay();
   $("jumpRail").onclick = () => {
     if (onFoot() && railAhead(at())) jumpWalker();
   };
@@ -7873,6 +7885,7 @@ async function start() {
   });
   const cityWalls = createWalls(B), annex = createWalls([towerBarrier()]);
   walls = {
+    buildingAt: cityWalls.buildingAt,
     inside: (x, y) => cityWalls.inside(x, y) || (!state.plain && annex.inside(x, y)),
     reach: (...line) => state.plain ? cityWalls.reach(...line) : Math.min(cityWalls.reach(...line), annex.reach(...line)),
     move(x, y, dx, dy) {

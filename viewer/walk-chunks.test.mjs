@@ -341,3 +341,34 @@ test("closing the commute form while it loads cancels the trip", async () => {
   assert.equal(closed.env.ride, null);
   assert.deepEqual(closed.env.log, [], "nothing on the page changed");
 });
+
+test("traffic finishing its startup, changing time or failing leaves the airborne pilot in control", async () => {
+  const extras = slow(), day = "weekday", minute = 495;
+  const traffic = calls({}, "setTime", "choose");
+  const env = calls({
+    $: page(), ride: null, packs: { extras }, city: {}, terrain: {}, streets: {}, pocket: { matches: false },
+    parkedCars: () => [], walkTraffic: () => traffic, riders: { sameTime: (d, m) => d === day && m === minute },
+    cars: null, carsLoading: null, carsRequest: 0, carsURL: null, carsAsked: false, carsMoved: false, carsUI: 0,
+    cambridgeClock: () => ({ day, minute }), dirty: false,
+  }, "saveCars", "offerCars", "getOut");
+  const { showCars, setCarTime } = lift(["showCars", "setCarTime"], env);
+  const pending = showCars(true, {}, { quiet: true });
+  const pilot = env.ride = { drone: true, craft: { z: 200 } };
+  await extras.arrive();
+  await pending;
+  assert.equal(env.ride, pilot);
+  assert.deepEqual(traffic.log[0], ["setTime", day, minute, 1]);
+  setCarTime(day, minute + 5);
+  await showCars(false, null, { failed: true });
+  const exits = () => env.log.filter(([action]) => action === "getOut").length;
+  assert.equal(exits(), 0, "a drone has no car or traffic clock to leave");
+
+  env.ride = { rider: true };
+  setCarTime(day, minute);
+  assert.equal(exits(), 0, "a matching rider keeps riding");
+  setCarTime(day, minute + 5);
+  assert.equal(exits(), 1, "a rider at a different time still leaves");
+  env.ride = { car: true };
+  setCarTime(day, minute);
+  assert.equal(exits(), 2, "a selected car still exits when its clock resets");
+});
