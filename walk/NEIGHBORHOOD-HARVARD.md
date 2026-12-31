@@ -486,3 +486,15 @@ Photographs checked on 2026-12-31. None is stored in the project.
 - Bostonian13, [the doors](https://commons.wikimedia.org/wiki/File:Conant_Hall_Door.jpg) and [the corner](https://commons.wikimedia.org/wiki/File:Conant_Hall.JPG), 14 June 2013, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
 The back's window spacing, the north end's fire escape, the dormers at the back and the planting are partly estimated. The bicycle racks and front walk are left out. Movement and the Geometry view are unchanged.
+
+## Currier House entrance
+
+**17012 · 206-13 · 64 Linnaean Street.** This row is the two-story entrance and dining pavilion of Currier House, with the one-story link behind it. The City map gives 66.8 ft to every part of the complex and has no matched model of this one, so Walk showed a tower here. The [USGS lidar of spring 2021](https://www.fisheries.noaa.gov/inport/item/69417) has the roof 27.7 ft above the seated base and the link at 14.4 ft, with a skylight rising to about 31 ft. The illustration uses those heights. Its walls follow the City outline, except that the ground floor stands back under the upper floor at the front, as photographed. The steps fill the gap between the garden walls on the City map.
+
+Photographs checked on 2026-12-31. None is stored in the project.
+
+- Daderot, [19 March 2023](https://commons.wikimedia.org/wiki/File:Currier_House_-_Harvard_University.jpg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/): the front, the glass slit beside the wing, white window frames, banner and planting. Window and post positions were read from it.
+- Daderot, [31 October 2009](https://commons.wikimedia.org/wiki/File:Currier_House,_Radcliffe_Quadrangle_-_IMG_1693.jpg), public domain: the oak entrance, sign, posts, benches and steps.
+- Bostonian13, [Daniels Hall](https://commons.wikimedia.org/wiki/File:Daniels_Hall.JPG), 20 June 2013, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): a residential tower, checked for brick and concrete color.
+
+The sides, back, link windows and depth of the overhang are estimated. The residential towers keep their earlier drawing. Row 10162 beside this one also has no matched model, and the lidar has its roof lower than the City height. The sunken gardens beside the pavilion are not in Walk's ground. Movement and the Geometry view are unchanged.

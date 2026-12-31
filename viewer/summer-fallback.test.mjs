@@ -84,7 +84,7 @@ test("all summer estimates keep survey rows, footprints, peaks and authored buil
   }
   // These outlines have authored exteriors and no City mesh. The
   // estimated gables and insets must stay out of the summer roof pass.
-  for (const row of [15609, 6415, 5866, 1037, 18011, 4703, 5903, 18000, 18001, 18018, 18019, 18123, 8273, 8498, 18125, 18126, 16929, 9168, 9690]) {
+  for (const row of [15609, 6415, 5866, 1037, 18011, 4703, 5903, 18000, 18001, 18018, 18019, 18123, 8273, 8498, 18125, 18126, 16929, 9168, 9690, 17012]) {
     const b = B.find(candidate => candidate[4] === row);
     const study = districtStudy(b);
     assert.ok(study, "authored exterior at " + row);
