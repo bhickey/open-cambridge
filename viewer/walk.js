@@ -691,7 +691,7 @@ function loadMeetup() {
 }
 // Sidewalk poems and public art. The module, its styles and its records are fetched the first time
 // the option is turned on, so this bundle carries only the switch.
-const artModule = "../viewer/walk-public-art.js?v=20261228-portal";
+const artModule = "../viewer/walk-public-art.js?v=20261230-moon";
 let publicArt = null, artLoading = null, artRequest = 0;
 const artShown = () => $("publicArt").checked && !(state.roof && !ride?.pose) && !network?.mode && !utilities?.mode;
 function loadArt() {
@@ -1657,7 +1657,7 @@ function dailyClock() {
   if (ride?.trip) return ride.trip.minute * 60;
   if (state.light === "time" && timeMachine?.active) return localSeconds(timeMachine.instant);
   if (state.light === "live") return localSeconds(Date.now());
-  const hour = { morning: 8, golden: 17, evening: 18, night: 23, blueHourEmber: 20 }[state.light] ?? 12;
+  const hour = { morning: 8, golden: 17, evening: 18, lateNight: 23, blueHourEmber: 20 }[state.light] ?? 12;
   return hour * 3600 + streetTime;
 }
 function walkWithNeighbor(resident, i, elapsed) {
@@ -1912,7 +1912,7 @@ function seeOwnCar() {
     return frameRide(cam, ride, null, innerWidth, innerHeight);
   }
   ownCar.group.visible = !ride.seat;
-  ownCar.place(ride.pose, ride.rolled, !ride.trip.paused && ride.trip.pose.speed < 4, timedLook?.nightFactor ?? 0);
+  ownCar.place(ride.pose, ride.rolled, !ride.trip.paused && ride.trip.pose.speed < 4, timedLook?.nightFactor ?? Number(lighting.windowSky.lateNight.value));
   if (ride.seat) return seatRide(cam, ride);
   // Lower and closer than the view of a bus, to stay under the street trees.
   const frame = (near) => frameRide(cam, { ...ride, zoom: ride.zoom * 0.45 * near, elevation: ride.elevation - 0.34 }, null, innerWidth, innerHeight);
@@ -1939,7 +1939,7 @@ const tripMap = createTripMap(mini, {
 });
 // Boston across the river (viewer/boston.mjs). It loads the first time the visitor comes near the
 // Charles or takes off, and stays out of the way everywhere else.
-const CLEAR_AIR = new Set(["day", "morning", "golden", "springAfterRain", "autumn", "blueHourEmber", "live"]);
+const CLEAR_AIR = new Set(["day", "morning", "golden", "springAfterRain", "autumn", "blueHourEmber", "lateNight", "live"]);
 const BOSTON_NEAR = 900, standIns = new Set(["Back Bay stand-in", "Back Bay stand-in trees", "Back Bay towers"]);
 let riverShape = null, boston = null, bostonLoading = null, standInsOf = [];
 let outerBoston, bostonStreetLoading;
@@ -2252,7 +2252,7 @@ function poseDrone() {
   const d = ride.craft, spot = survey(d.x, d.y), { floor } = column(spot, d.z);
   if (floor === spot.land && terrain.enabled) terrain.normalAt(d.x, d.y, poseNormal);
   else poseNormal.set(0, 1, 0);
-  const night = Math.max(timedLook?.nightFactor ?? liveLook?.nightFactor ?? embedNight?.nightFactor ?? 0, state.light === "blueHourEmber" ? 0.7 : 0);
+  const night = Math.max(lighting.windowSky.nightFactor.value, state.light === "blueHourEmber" ? 0.7 : 0);
   drone.pose(d, { floor, normal: poseNormal, seat: ride.seat, night, overWater: floor === spot.waterline });
   const { eye, target } = droneCamera(d, ride, (x, y, z) => {
     const c = column(survey(x, y), z);
@@ -2534,7 +2534,7 @@ function summerStreet(roof) {
 function fieldEnabled() {
   return liveLook?.precipitation !== "rain" && state.light !== "rain" &&
     (state.light === "day" || state.light === "morning" || state.light === "golden" ||
-      state.light === "blueHourEmber" || !!timedLook || !!liveLook || !!embedNight);
+      state.light === "blueHourEmber" || state.light === "lateNight" || !!timedLook || !!liveLook || !!embedNight);
 }
 const summerBudget = summerPreview && performanceBudget(graphics);
 function resolution() {
@@ -3134,7 +3134,7 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
   const appearances = new Map();
   const homes = showHomes
     ? residentialFronts(h, nextMats, streets, walkDetail, P, g, x, y,
-        (view,e,n)=>riseAt?.(byRow.get(view[4]),e,n) ?? 0,group) : null;
+        (view,e,n)=>riseAt?.(byRow.get(view[4]),e,n) ?? 0,group,terrain) : null;
   // Carry only the published block's fallback shapes. A new destination
   // or an explicit view change always takes the latest available models.
   const keepFallback = !force && solids?.userData.fallbackHouses;
@@ -4312,6 +4312,7 @@ function draw() {
   if (!jumped) drawnAt = here;
   if (utilities.mode&&!utilities.valid(at())) setUnderground("");
   const wet = !state.plain && (state.light === "rain" || liveLook?.precipitation === "rain");
+  const night = timedLook?.nightFactor ?? liveLook?.nightFactor ?? Number(lighting.windowSky.lateNight.value);
   parcelOverlay();
   // Following a vehicle temporarily borrows the street camera without
   // changing the visitor's rooftop setting when the trip ends.
@@ -4445,7 +4446,7 @@ function draw() {
   if (person && (kaiju || !chasing()) && !abroad && !ride?.beside) person.group.visible = false;
   showWalkerControls();
   yieldTraffic(roof ? null : s, solids, carsShown());
-  const vehicleNight = Math.max(timedLook?.nightFactor ?? liveLook?.nightFactor ?? 0, state.light === "blueHourEmber" ? 0.7 : 0);
+  const vehicleNight = Math.max(night, state.light === "blueHourEmber" ? 0.7 : 0);
   if (cars) cars.night = vehicleNight;
   parkSpecial(s, roof, vehicleNight);
   if (summerPreview) summerTime.value = streetTime;
@@ -4469,7 +4470,7 @@ function draw() {
     // From the bow seat, draw the oars without the rower the eye belongs to.
     quad.guest.first = !!ride?.boat && ride.seat;
     sails ??= techDinghies(city, moored, pocket.matches);
-    const dim = Math.max(timedLook?.nightFactor ?? liveLook?.nightFactor ?? 0, state.light === "blueHourEmber" ? 0.6 : 0);
+    const dim = Math.max(night, state.light === "blueHourEmber" ? 0.6 : 0);
     crews.update(cam, riverClock(), dim);
     sails.update(cam, riverClock(), riverNow, dim);
     if ($("launches").checked) {
@@ -4530,7 +4531,7 @@ function draw() {
     outerBoston ??= distantBoston(city, () => { dirty = true; });
     const flying = ride?.drone && nearRiver && !(trains?.visible && trains.xray);
     outerBoston.update(cam, flying ? ride.craft.z - terrain.elevationAt(s.x, s.y) : 0, innerWidth < 700,
-      timedLook?.nightFactor ?? liveLook?.nightFactor ?? (state.light === "blueHourEmber" ? .65 : 0),
+      state.light === "blueHourEmber" ? .65 : night,
       state.light === "rain" || !!(liveLook?.precipitation || liveLook?.foggy));
   }
   neighbors.update({
@@ -4549,9 +4550,11 @@ function draw() {
   // Keep the large relief maps off ordinary street and waterfront visits.
   region.update(regional && !!ride?.drone,
     ride?.drone ? ride.craft.z - terrain.elevationAt(s.x, s.y) : 0,
-    timedLook?.nightFactor ?? liveLook?.nightFactor ?? (state.light === "blueHourEmber" ? .65 : 0),
+    state.light === "blueHourEmber" ? .65 : night,
     state.light === "rain" || !!(liveLook?.precipitation || liveLook?.foggy));
   visibleTrim(solids, cam, shadowFade.value);
+  if (solids?.userData.windowUnits?.show(shadowFade.value ? (animalTime ?? animalClock(state.light)).month : 0))
+    renderer.shadowMap.needsUpdate = true;
   skybox.position.copy(cam.position);
   // Recalculate for a new viewpoint, even if the clock is paused.
   if (timedLook && Math.hypot(cx - timedLook.x, cy - timedLook.y) > (ride?.trip ? 1000 : 30)) applyLighting();
@@ -4559,8 +4562,7 @@ function draw() {
   if (airOn) {
     flights ??= airTraffic(city, pocket.matches);
     flights.group.visible = true;
-    const night = timedLook?.nightFactor ?? liveLook?.nightFactor ?? (state.light === "blueHourEmber" ? .65 : 0);
-    flights.update(cam, airTime, city.fog.color, night, wet ? 1 : 0, ride?.preview);
+    flights.update(cam, airTime, city.fog.color, state.light === "blueHourEmber" ? .65 : night, wet ? 1 : 0, ride?.preview);
   } else if (flights) flights.group.visible = false;
   const tile = shadowTile(cx, cy);
   if (tile[0] !== shadowCenter[0] || tile[1] !== shadowCenter[1]) {
@@ -4617,17 +4619,17 @@ function draw() {
   // The pavement mirror and the main view must share the current wire layer.
   network.syncOverhead(s, !localView && !roof && (!state.plain || network.mode) &&
     !utilities.mode && !riverDesign, avenue?.life?.userData, terrain, previousMaterials);
-  const glow = wet || (embedNight || liveLook)?.nightFactor > 0 || timedLook?.nightFactor > 0;
+  const glow = wet || lighting.windowSky.nightFactor.value > 0;
   // The transparent X-ray copies have no mirror sampler.
   const reflective = wet && !utilities.mode && !network.mode && !(trains?.visible && trains.xray);
   if (evening && (!glow || evening.wet !== reflective)) {
     evening.dispose();
     evening = null;
   }
-  if (glow) evening ??= afterRain(city, renderer, ground, solids, groundMats, skybox, reflective);
+  if (glow) evening ??= afterRain(city, renderer, ground, solids, groundMats, skybox, reflective, lighting.windowSky.lateNight);
   if (publicArt?.visible) {
     publicArt.look({ geometry: state.plain, rain: reflective ? evening : null, light: state.light,
-      night: timedLook?.nightFactor ?? liveLook?.nightFactor ?? embedNight?.nightFactor ?? 0 });
+      night: lighting.windowSky.nightFactor.value });
     publicArt.frame(cam);
   }
   if (libraryFence) libraryFence.visible = !publicArt?.libraryGarden;
@@ -5141,7 +5143,7 @@ function bikeActive() {
 }
 function syncMusic() {
   const light = liveLook?.name ?? state.light;
-  const quiet = ["rain", "blueHourEmber"].includes(light);
+  const quiet = ["rain", "blueHourEmber", "lateNight"].includes(light);
   const mix = bikeActive() ? "ride" : quiet ? "evening" : light === "morning" ? "morning" : "walk";
   const music = $("music");
   if (music.getAttribute("mix") !== mix) music.setAttribute("mix", mix);
@@ -6438,6 +6440,7 @@ function describe(b) {
     const source = solids?.userData.housingDetails?.get(b[4])?.source;
     html += line("Window layout", source ? "Photo-guided front" : "Illustrative");
   }
+  if (!state.plain && solids?.userData.weathered?.has(b[4])) html += line("Weathering", "Illustrated");
   if (b[9]?.completed) html += line("Project completion", String(b[9].completed));
   if (b[9]?.reviewed) html += line("Source checked", b[9].reviewed);
   if (b[9]?.name) html += line("Building", b[9].name);
@@ -6499,6 +6502,8 @@ function describe(b) {
     "</dl>" +
     (flags.length ? '<p class="caution">' + flags.join(" ") + "</p>" : "") +
     (notes ? "<p><small>" + notes + "</small></p>" : "") +
+    (!state.plain && solids?.userData.illustratedBins?.has(b[4]) ? "<p><small>Household bins are illustrations.</small></p>" : "") +
+    (!state.plain && solids?.userData.windowUnits?.rows.has(b[4]) ? "<p><small>The summer window air conditioner is an illustration.</small></p>" : "") +
     '<div id="refs">';
   if (detached)
     html += '<a href="' + clean(detached.url) + '" target="_blank" rel="noopener">' +
