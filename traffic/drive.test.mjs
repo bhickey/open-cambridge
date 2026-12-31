@@ -136,6 +136,16 @@ test("parked cars use the spaces in the parking study", () => {
   for (const s of city.streets) for (const [d, off] of s.spaces) assert.ok(d > 0 && d < s.length && Math.abs(off) < 50 && (off > 0 || s.oneWay));
 });
 
+test("the west curb of Lexington Avenue has spaces on both segments", () => {
+  const west = (from, to) => city.streets.find((s) => s.street === "Lexington Ave" && s.from === from && s.to === to);
+  // The study puts 52 spaces on one face. One is too close to a corner.
+  const blocks = [west(672, 786), west(786, 896)];
+  assert.deepEqual(blocks.map((s) => s.spaces.length), [32, 19]);
+  for (const s of blocks) for (const [d, off] of s.spaces) {
+    assert.ok(d > 12 && d < s.length - 12 && off > 0);
+  }
+});
+
 test("parked cars line up with the street", () => {
   const tilts = [];
   watch(1050, frame, places["Porter Square"], (cars) => {
