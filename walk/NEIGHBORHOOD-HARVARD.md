@@ -46,6 +46,18 @@ These views were checked on 2026-12-31. The drawing contains no photographs.
 
 The date on the northwest gable was not legible in any view and is left blank. Tile spacing, iron anchors, glazing divisions, star ornaments and the pattern on the Bow Street side door, mostly hidden in the 2017 view, are estimates. The front steps fill the raised island in front of the tower and do not change where a visitor can walk. The survey, picking and Geometry view are unchanged.
 
+## Currier House entrance
+
+**17012 · 206-13 · 64 Linnaean Street.** This row is the two-story entrance and dining pavilion of Currier House, with the one-story link behind it. The City map gives 66.8 ft to every part of the complex and has no matched model of this one, so Walk showed a tower here. The [USGS lidar of spring 2021](https://www.fisheries.noaa.gov/inport/item/69417) has the roof 27.7 ft above the seated base and the link at 14.4 ft, with a skylight rising to about 31 ft. The illustration uses those heights. Its walls follow the City outline, except that the ground floor stands back under the upper floor at the front, as photographed. The steps fill the gap between the garden walls on the City map.
+
+Photographs checked on 2026-12-31. None is stored in the project.
+
+- Daderot, [19 March 2023](https://commons.wikimedia.org/wiki/File:Currier_House_-_Harvard_University.jpg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/): the front, the glass slit beside the wing, white window frames, banner and planting. Window and post positions were read from it.
+- Daderot, [31 October 2009](https://commons.wikimedia.org/wiki/File:Currier_House,_Radcliffe_Quadrangle_-_IMG_1693.jpg), public domain: the oak entrance, sign, posts, benches and steps.
+- Bostonian13, [Daniels Hall](https://commons.wikimedia.org/wiki/File:Daniels_Hall.JPG), 20 June 2013, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): a residential tower, checked for brick and concrete color.
+
+The sides, back, link windows and depth of the overhang are estimated. The residential towers keep their earlier drawing. Row 10162 beside this one also has no matched model, and the lidar has its roof lower than the City height. The sunken gardens beside the pavilion are not in Walk's ground. Movement and the Geometry view are unchanged.
+
 ## The University Museum
 
 **16929 · 241-17 · Harvard Museum of Natural History, Museum of Comparative Zoology and Peabody Museum.** One footprint covers all three museums. The City gives it one height, 86.5 ft, and Walk has no matched City model. Walk had drawn a flat-topped block from the original pilot study. The new drawing replaces that study only while the footprint, parcels, height and missing model all match this snapshot. If districts or terrain are off, the pilot drawing returns. Geometry keeps the City block.
