@@ -4,6 +4,8 @@
 import * as T from "three";
 import { appearance, clockText, crashes, details, read, story, traffic } from "../traffic/model.mjs";
 import { drivers, LENGTH, rides } from "../traffic/drive.mjs";
+import { MPH, PLAID_NAME } from "./plaid.mjs";
+import { plaidGeometry } from "./plaid-model.mjs";
 import { bodyGeometry, PAINT_MARK } from "./vehicles.js";
 import { services, responseRates } from "./response-rates.mjs";
 import { responderGeometry, signalPart } from "./response-vehicles.mjs";
@@ -63,7 +65,7 @@ function paintwork() {
 }
 
 function shape(kind, close = false) {
-  const g = services[kind] ? responderGeometry(kind) : bodyGeometry(kind, close);
+  const g = kind === "plaid" ? plaidGeometry() : services[kind] ? responderGeometry(kind) : bodyGeometry(kind, close);
   const stretch = STRETCH[kind] ?? 1, c = g.attributes.color, part = new Float32Array(c.count), color = new T.Color();
   for (let i = 0; i < c.count; i++) {
     const hex = color.fromBufferAttribute(c, i).getHex();
@@ -89,21 +91,27 @@ function shading(count) {
   return shade;
 }
 
-// The visitor's own car on My commute, painted like the simulated ones but not one of them.
-export function commuteCar() {
-  const group = new T.Group(), material = paintwork(), body = new T.InstancedMesh(shape("sedan", true), material, 1), shade = shading(1);
-  const pose = new T.Object3D(), paint = new T.Color(PAINTS.Orange);
+// An independent illustration for My commute or the parked fastback.
+export function commuteCar(parked) {
+  const group = new T.Group(), material = paintwork(), body = new T.InstancedMesh(shape(parked?.kind ?? "sedan", true), material, 1), shade = shading(1);
+  const pose = new T.Object3D(), paint = new T.Color(parked?.color ?? PAINTS.Orange);
   const tint = new T.InstancedBufferAttribute(new Float32Array([paint.r, paint.g, paint.b, 1]), 4), roll = new T.InstancedBufferAttribute(new Float32Array(2), 2);
   body.geometry.setAttribute("tint", tint);
   body.geometry.setAttribute("roll", roll);
   body.receiveShadow = true;
   body.frustumCulled = false;
-  group.name = "Your car";
+  group.name = parked ? PLAID_NAME : "Your car";
   group.add(body, shade);
   return {
     group,
     // rolled is feet covered, for the wheels. climb is the street's slope along the car.
-    place({ at: [x, y], heading, lift, climb }, rolled, braking, night) {
+    place({ at: [x, y], heading, lift, climb }, rolled, braking, night, fade = 1) {
+      if (parked && tint.getW(0) !== fade) {
+        tint.setW(0, fade);
+        tint.needsUpdate = true;
+        shade.setColorAt(0, paint.setRGB(fade, fade, fade));
+        shade.instanceColor.needsUpdate = true;
+      }
       material.userData.night.value = night;
       roll.setXY(0, rolled, +braking);
       roll.needsUpdate = true;
@@ -113,7 +121,7 @@ export function commuteCar() {
       pose.updateMatrix();
       body.setMatrixAt(0, pose.matrix);
       pose.position.y += 0.05;
-      pose.scale.set(8.4, 1, LENGTH.sedan + 3.5);
+      pose.scale.set(8.4, 1, (parked?.size ?? LENGTH.sedan) + 3.5);
       pose.updateMatrix();
       shade.setMatrixAt(0, pose.matrix);
       body.instanceMatrix.needsUpdate = shade.instanceMatrix.needsUpdate = true;
@@ -156,6 +164,7 @@ export async function walkTraffic(scene, terrain, phone, outlines, parked = () =
     return paint;
   }
   const detail = c => c.details ??= details(city, c);
+  // Reserve only parked illustrations visible on the active block.
   const crowd = drivers(city, c => paintOf(c).body, (k, n, d, off) => {
     const s = city.streets[k];
     if (d === undefined) [d, off] = s.spaces[n];
@@ -213,7 +222,7 @@ export async function walkTraffic(scene, terrain, phone, outlines, parked = () =
   function roadPose(o) {
     const { x, y, heading } = o.pose, body = o.wheel ?? struck.get(o);
     const ground = surfaceAt(x, y, streetOf(o), body);
-    const lift = ground.elevationAt(x, y) + (body?.clearance ?? 0);
+    const lift = ground.elevationAt(x, y) + (o.curb?.lift?.(x, y) ?? 0) + (body?.clearance ?? 0);
     // The upper field's slope follows the bridge. The lower field has a
     // cut through the embankment, so sample both sides on that same road.
     const [east, north] = !terrain.enabled ? [0, 0] : ground === terrain ? terrain.slopeAt(x, y)
@@ -377,7 +386,8 @@ export async function walkTraffic(scene, terrain, phone, outlines, parked = () =
       candidates.push([o, body]);
       obstacles.push(body);
     }
-    drive(w, input, dt, road, obstacles, paved, blocked, height, rails);
+    const surface = mine.kind === "plaid" ? (x, y) => mine.curb.lift(x, y) > 0 || paved(x, y) : paved;
+    drive(w, input, dt, road, obstacles, surface, blocked, height, rails);
     for (const body of [w, ...obstacles]) if (body.clearance) {
       const forward = body.vx * Math.sin(body.heading) + body.vy * Math.cos(body.heading);
       const pitch = Math.atan(body.vz * Math.sign(forward) / Math.max(20, Math.abs(forward)));
@@ -411,7 +421,7 @@ export async function walkTraffic(scene, terrain, phone, outlines, parked = () =
       at: [x, y], heading, lift, below,
       climb: o.wheel?.clearance ? o.wheel.pitch : grade,
       service: o.car.service,
-      eye: o.kind === "truck" ? 7.4 : ["suv", "pickup", "van"].includes(o.kind) ? 5 : 4.1, mph: o.speed / 1.467,
+      eye: o.kind === "truck" ? 7.4 : ["suv", "pickup", "van"].includes(o.kind) ? 5 : 4.1, mph: o.speed / (o.kind === "plaid" ? MPH : 1.467),
       street: mine || o.curb ? "" : city.streets[o.path.legs[o.leg].k].street, arrived: !mine && o.parked && minute >= o.car.end, hidden: !mine && o.away >= 1 && minute >= o.car.end,
     };
   }
@@ -419,6 +429,11 @@ export async function walkTraffic(scene, terrain, phone, outlines, parked = () =
   // Rows for the panel about the selected car.
   function card() {
     if (!chosen) return null;
+    if (chosen.kind === "plaid") return {
+      status: mine ? "You're driving" : "Parked",
+      rows: [["Car", PLAID_NAME], ["Color", "Black"], ["0–60 mph", "1.99 s"], ["Top speed", "200 mph"],
+        ["Origin", "Somewhere in Huron Village"], ["Trip", "Up to you"]],
+    };
     if (chosen.curb) return {
       status: mine ? "You're driving" : "Parked",
       rows: [["Car", chosen.kind === "suv" ? "SUV" : chosen.kind], ["Origin", "Massachusetts Ave"], ["Trip", "Up to you"]],
