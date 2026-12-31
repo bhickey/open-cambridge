@@ -68,7 +68,11 @@ test("every study has a unique current wall and only named studies supersede a r
   for (const b of B) byId.set(b[0], byId.has(b[0]) ? null : b);
   const meshed = cityShapes(byId);
   assert.ok(meshed.has(byRow.get(8306)[0]), "Memorial Hall keeps the surveyed shell");
-  const pilots = new Set(selectPilot(0, 0, Infinity, meshed).map((site) => site.id));
+  // Declare every pilot overlap, even if the current City mesh already
+  // takes precedence. The source overlap also matters when the mesh changes.
+  const pilots = new Set(selectPilot(0, 0, Infinity).map((site) => site.id));
+  const active = selectPilot(0, 0, Infinity, meshed);
+  assert.ok(!active.some(site => site.id === "266-20"));
   const reviewed = new Set(
     ["memorial-review", "memorial-buildings-studies"].flatMap((name) =>
       read("walk/" + name + ".csv")

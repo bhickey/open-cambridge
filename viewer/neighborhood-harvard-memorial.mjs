@@ -10,7 +10,7 @@ const middle=f=>f.dist<(f.mobile?224:376);
 
 export const memorialHall = {
   8306: {
-    id: "266-20", name: "Memorial Hall", use: "academic", kind: "brick", tone: brick,
+    id: "266-20", replacesPilot: true, name: "Memorial Hall", use: "academic", kind: "brick", tone: brick,
     roof: slate, crown: [142.25,slate,"stone"], upper: true, section: true, seams: true,
     bearing: 189.52, frontWidth: 29.5, minH: 2, minW: 1.15, floors: 1, blank: true,
     sourceDate: "2010-04-14", sourceHeight: 210.2, sourcePeak: 196.723, requiresTerrain: true,
