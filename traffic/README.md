@@ -82,6 +82,14 @@ Open **Display > Traffic clock** to show the controls. Click the time beside **T
 
 Cars come in six plain shapes with no badges or plates. While the simulation is visible, Walk hides its staged vehicles on Memorial Drive and in Harvard Square. Cars slow down behind [simulated bikes](../bikes/README.md#in-walk) in their lane when both are on.
 
+### Illustrated parked cars
+
+The curbside cars stay on when you switch off simulated traffic. Turn off **Display > Parked cars (illustrated)** or use `?parked=0` to hide them. The cars are scenery. They do not show real vehicles, vacant spaces or permission to park.
+
+Walk checks for enough clear curb for a whole vehicle using the [parking study](../parking/), road outlines and mapped bike markings. It tries moving each estimated space by up to six feet along the street and skips it if no position fits. `RESIDENTIAL_FILL` in [parked-cars.mjs](../viewer/parked-cars.mjs) fills about 70% of the remaining spaces on local streets, our proxy for residential blocks. Other streets use 45%. Both rates are guesses for the illustration. A fixed seed picks the spaces, vehicles, colors and small offsets on each visit.
+
+Walk draws up to 50 nearby cars, or 22 on a phone, and leaves room around the existing Mass Ave cars. Simulated trips look for unoccupied spaces. A trip already parked when you switch this layer on, or traffic passing in a narrow lane, can temporarily hide an illustration. An illustration fades out before a passing car could touch it and returns as the lane clears. These new parked cars stay fixed in Drive. A bike or low drone can hit a visible parked car even when simulated traffic is off.
+
 ### Drive
 
 On foot, walk up to a parked or slow-moving car and press **F** or tap **Drive this car**. You start at the wheel of that car. If several vehicles are in reach, turn toward the one you want. Walk shows one prompt for the nearest car or bicycle, with a preference for the direction you face. A tie goes to the bicycle. The prompt appears within five feet of the body for simulated vehicles moving at most 10 mph. It also works on Mass Ave’s illustrated curbside cars, turning on simulated traffic if needed. Press **F** again or **Esc** to get out. Both shortcuts also work as a passenger or during a driving commute.
@@ -90,7 +98,7 @@ On foot, walk up to a parked or slow-moving car and press **F** or tap **Drive t
 
 **Take the wheel** starts behind the car. Use Driver's seat to switch views. Steer across lanes, reverse, travel against traffic or leave the pavement. Road outlines and lane widths affect grip. A missing street segment won't stop you. The Charles Circuit controls provide gas, brakes and boost, with a 40 mph cruising limit and 60 mph under boost. The edge of the traffic dataset no longer blocks the car. You can drive over open ground, including across gaps between mapped roads, and get out there. Building footprints still block the car. Driving into open water returns you to shore on foot.
 
-Impacts can push and spin simulated cars, dent body panels, scrape paint, break lights and crack glass. The meter shows the most damaged panel. Cars carry their momentum over drops and lose steering and braking in the air. Hard landings dent both ends and damage the suspension, reducing grip for the rest of the drive. The collision shape stays the same. Struck cars keep their positions and damage until they leave the local simulation or you get out. Decorative parked cars stay fixed. The other illustrated curbside cars stay fixed. A borrowed Mass Ave model returns to its original parking space when you get out.
+Impacts can push and spin simulated cars, dent body panels, scrape paint, break lights and crack glass. The meter shows the most damaged panel. Cars carry their momentum over drops and lose steering and braking in the air. Hard landings dent both ends and damage the suspension, reducing grip for the rest of the drive. The collision shape stays the same. Struck cars keep their positions and damage until they leave the local simulation or you get out. Decorative parked cars stay fixed. A borrowed Mass Ave model returns to its original parking space when you get out.
 
 While moving on foot or by bike with the building card closed, you can bump into simulated cars or get knocked sideways by one. Hard collisions can knock you off the bicycle. Choose **Bike** to remount. Hills affect coasting speed and hard falls briefly interrupt movement. Try crossing a busy street around [Central Square](../walk.html?cars=weekday-1050#street=central). Guided walks, commutes and ride-alongs keep their own routes.
 
@@ -110,6 +118,16 @@ node --test traffic/*.test.mjs
 ```
 
 The Python steps need `requirements.txt` plus `scipy` and `pyproj` (reproduced with 1.18.1 and 3.8.0, respectively). The page and the tests do not.
+
+After changing `traffic/data.json`, the parking inputs, the Walk street outlines or the illustrated cars on Mass Ave, rebuild Walk's clearance table and bundle from the repository root. The table ships in Walk's existing extras pack.
+
+```
+python3 walk/curb-clearance.py
+node viewer/walk-build.mjs
+node --test viewer/walk-traffic.test.mjs viewer/avenue-life.test.mjs
+```
+
+Use `python3 walk/curb-clearance.py --check` to compare against the checked-in table without rewriting it.
 
 A few City street lines have wrong corner numbers or are stored back to front. `rejoin` in `build.py` corrects them for this map only.
 

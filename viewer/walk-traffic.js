@@ -12,19 +12,13 @@ import { parkedPose } from "./vehicle-sweep.mjs";
 import { trafficContact } from "./street-physics.mjs";
 import { underBridge } from "./commute.mjs";
 import { initDamage, writeDamage } from "./car-damage.mjs";
+import { parkingLayer, reserved } from "./parked-cars.mjs";
 export { DAY_NAMES, readCars } from "./cars-link.mjs";
 
 const RANGE = { street: 950, phone: 620, above: 1500 }, MAX = 220, HOLD = 20;
 // Plain paints for the colors in the City's tow log. No badges, plates or logos.
 const PAINTS = { Gray: 0x7d848a, Black: 0x1e2226, White: 0xe6e7e3, Blue: 0x2c5078, Red: 0x8c2b2c, Green: 0x2f5243, Brown: 0x5f4a3b, Silver: 0xb4babd, Yellow: 0xd9b23c, Orange: 0xc4622d, Purple: 0x51406b, Maroon: 0x5e2230, Tan: 0xb5a27f };
 const STRETCH = { sedan: 1, suv: 1.02, wagon: 0.98, pickup: 1.2, van: 1.24, truck: 1 };
-function beside(s, d) {
-  let i = 1;
-  while (i < s.along.length - 1 && s.along[i] < d) i++;
-  const [ax, ay] = s.points[i - 1], [bx, by] = s.points[i], size = s.along[i] - s.along[i - 1] || 1, t = (d - s.along[i - 1]) / size;
-  return [ax + (bx - ax) * t, ay + (by - ay) * t, (bx - ax) / size, (by - ay) / size];
-}
-
 function paintwork() {
   const material = new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, shininess: 56, specular: 0x43444a });
   const night = (material.userData.night = { value: 0 });
@@ -162,15 +156,10 @@ export async function walkTraffic(scene, terrain, phone, outlines, parked = () =
     return paint;
   }
   const detail = c => c.details ??= details(city, c);
-  // Reserve only visible parked props. At most ten are drawn, and the
-  // selection changes with the active block and Mass Ave detail switch.
   const crowd = drivers(city, c => paintOf(c).body, (k, n, d, off) => {
-    const cars = parked();
-    if (!cars.length) return false;
     const s = city.streets[k];
     if (d === undefined) [d, off] = s.spaces[n];
-    const [x, y, dx, dy] = beside(s, d);
-    return cars.some(c => Math.hypot(c.x - (x + dy * off), c.y - (y - dx * off)) < 17);
+    return reserved(parked, s, d, off);
   });
 
   const group = new T.Group(), material = paintwork(), batches = {};
@@ -456,9 +445,22 @@ export async function walkTraffic(scene, terrain, phone, outlines, parked = () =
     };
   }
 
+  // The curb illustration can stay on after the traffic clock is hidden.
+  // Riders still meet visible fixed cars. Ignore the last hidden traffic frame.
+  function contact(from, to, dt, options) {
+    const active = group.visible ? shown : [];
+    const fixed = options.bike && parked();
+    if (!fixed?.length) return trafficContact(from, to, dt, active, options);
+    const bodies = fixed.filter(o => Math.abs(to.x - o.x) <= 32 && Math.abs(to.y - o.y) <= 32)
+      .map(o => ({ ...o, pose: parkedPose(o, terrain), parked: true }));
+    return trafficContact(from, to, dt, active.concat(bodies), options);
+  }
+
   const [x0, y0, x1, y1] = city.view;
   return {
     group, setTime, update, pick, card,
+    // This layer shares the street data and models but has its own switch.
+    parking: () => ({ ...parkingLayer(scene, city.streets, terrain, phone, { paintwork, shape, shading }), contact }),
     advance(seconds) {
       // Wrapping at midnight would clear the active route mid-ride.
       minute += seconds / 60;
@@ -480,12 +482,7 @@ export async function walkTraffic(scene, terrain, phone, outlines, parked = () =
       else if (mine) { mine = null; struck.clear(); crowd.inTheWay.length = 0; }
     },
     takeOver, steer,
-    contact(from, to, dt, options) {
-      const fixed = options.bike && parked();
-      if (!fixed?.length) return trafficContact(from, to, dt, shown, options);
-      const bodies = fixed.map(o => ({ ...o, pose: parkedPose(o, terrain), parked: true }));
-      return trafficContact(from, to, dt, shown.concat(bodies), options);
-    },
+    contact,
     // Someone on a commute, as {x, y, size}, or null. The caller moves it, and cars behind it brake.
     yieldTo(o) {
       crowd.inTheWay.length = 0;

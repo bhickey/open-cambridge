@@ -391,6 +391,7 @@ let buses = null,
 // Simulated cars (viewer/walk-traffic.js), loaded the same way.
 let cars = null,
   carsLoading = null,
+  curbside = null,
   carsRequest = 0,
   carsURL = null,
   carsMoved = false,
@@ -402,7 +403,8 @@ let cars = null,
 const carScenario = () => riverDesign || visiblePlaza(square, false, ...anchor);
 const carsShown = () => !!cars?.group.visible;
 const rideInCar = () => !!ride?.car && !ride.boat && !ride.trip && !ride.rider; // one of the simulated cars
-const parkedCars = () => avenue?.life?.visible ? avenue.life.userData.parkedCars ?? [] : [];
+const avenueCars = () => avenue?.life?.visible ? avenue.life.userData.parkedCars ?? [] : [];
+const parkedCars = (x, y) => curbside?.parked(x, y, avenueCars()) ?? avenueCars();
 // Simulated bikes follow the car clock whenever both layers are on.
 const riders = ridersPanel({
   $, camera: cam, solids: () => solids, load: () => walkRiders(city, terrain, pocket.matches, travelSurfaces.road), notice: (...words) => notice(...words), changed: () => { dirty = true; },
@@ -858,6 +860,29 @@ async function showGrandJunction(on) {
   syncRailBridge();
   dirty = true;
 }
+function loadTraffic() {
+  return carsLoading ??= packs.extras.load().then(() => walkTraffic(city, terrain, pocket.matches, streets, parkedCars));
+}
+function tickParking() {
+  if (!curbside) return;
+  const visible = $("parked").checked && !state.roof && !localView && !state.plain && !utilities.mode && !network.mode && !carScenario();
+  const { x, y } = at();
+  if (curbside.update(x, y, visible, carsShown() ? cars.streetCars : undefined))
+    renderer.shadowMap.needsUpdate = dirty = true;
+}
+async function showParking(on, quiet) {
+  if (!quiet) {
+    const url = new URL(location.href);
+    setLayer(url.searchParams, "parked", on ? "1" : "0");
+    history.replaceState(null, "", url);
+  }
+  if (on && !curbside) {
+    const loaded = await loadTraffic();
+    if (!$("parked").checked) return;
+    curbside ??= loaded.parking();
+  }
+  tickParking();
+}
 // Traffic follows the Time Machine except during a ride, which runs in real time.
 function saveCars(value) {
   carsURL = value;
@@ -882,9 +907,8 @@ async function showCars(on, asked, { quiet = false, failed = false } = {}) {
     return;
   }
   if (!cars && !quiet) notice("Loading traffic…");
-  carsLoading ??= packs.extras.load().then(() => walkTraffic(city, terrain, pocket.matches, streets, parkedCars));
   try {
-    const loaded = await carsLoading;
+    const loaded = await loadTraffic();
     if (request !== carsRequest) return;
     cars = loaded;
     carsAsked = !quiet;
@@ -1084,7 +1108,7 @@ function listOffers() {
 function carWithinReach(curbOnly = false) {
   if (!onFoot() || state.plain || quadNear || kaiju || wardrobe || placeBusy || fall || motion.feet !== null ||
       document.body.dataset.racing || carScenario() || timeMachine.fastForwarding || !$("carOffers").hidden) return;
-  const fixed = parkedCars(), live = !curbOnly && carsShown() ? cars.streetCars : [];
+  const fixed = avenueCars(), live = !curbOnly && carsShown() ? cars.streetCars : [];
   if (!fixed.length && !live.length) return;
   const s = at();
   return carCandidate(s, state.yaw, live, fixed, (x, y, dx, dy, z) =>
@@ -1662,8 +1686,7 @@ function setTripCars(on) {
   const current = ride;
   current.cars = on;
   if (!on || cars) return;
-  carsLoading ??= packs.extras.load().then(() => walkTraffic(city, terrain, pocket.matches, streets, parkedCars));
-  carsLoading.then((loaded) => { cars = loaded; }).catch((err) => {
+  loadTraffic().then((loaded) => { cars = loaded; }).catch((err) => {
     console.warn("Simulated traffic unavailable", err);
     carsLoading = null;
     current.failed = true;
@@ -4896,7 +4919,8 @@ function visitorPhysics(dt) {
     motion.skid = push.delay || Math.hypot(push.vx, push.vy) > .1 ? push : null;
   }
   const to = at(), base = standingHeight(to.x, to.y) + (chasing() ? footing.to : 0);
-  const hit = free && $("detail").hidden && carsShown() && movingInTraffic(motion, to, riding) && cars.contact(motion, to, dt, {
+  const obstacles = carsShown() ? cars : riding && curbside?.group.visible ? curbside : null;
+  const hit = free && $("detail").hidden && obstacles && movingInTraffic(motion, to, riding) && obstacles.contact(motion, to, dt, {
     bike: riding, yaw: state.yaw, feet: motion.feet ?? base,
     still: reducedMotion.matches || state.light === "time",
   });
@@ -5571,6 +5595,7 @@ function frame() {
   tickQuad(dt);
   syncBikeLoan();
   if (!ride?.drone || !meetup?.waiting) advanceRide(dt);
+  tickParking();
   if (riding() && needsBlock(loadCenter(), anchor, pendingCenter, ridingReach)) loadBlock().catch(error);
   if (bikes?.visible && !localView) {
     const s = at();
@@ -7452,6 +7477,13 @@ function controls(locate) {
       e.target.checked = false;
       notice("The Grand Junction proposal could not load.");
     });
+  $("parked").onchange = (e) =>
+    showParking(e.target.checked, e.quiet).catch((err) => {
+      console.warn("Parked cars unavailable", err);
+      carsLoading = null;
+      e.target.checked = false;
+      if (!e.quiet) notice("Illustrative parked cars could not load.");
+    });
   $("cars").onchange = (e) =>
     showCars(e.target.checked, e.asked ?? riders.carTime, { quiet: e.quiet }).catch((err) => {
       console.error(err);
@@ -7585,6 +7617,11 @@ function controls(locate) {
       control.checked = on;
       // A link to one work still has to say when it can't open.
       control.onchange({ target: control, quiet: !params.has(name) && !location.hash.startsWith("#art=") });
+    }
+    const parking = $("parked"), on = layerValue(params, "parked") === "1";
+    if (parking.checked !== on) {
+      parking.checked = on;
+      parking.onchange({ target: parking, quiet: true });
     }
     const value = layerValue(params, "cars");
     const asked = linkedTrafficTime(readCars(value), readRiders(layerValue(params, "riders")));
