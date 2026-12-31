@@ -39,6 +39,8 @@ Several buildings changed after the laser scan.
 - **BU's Center for Computing & Data Sciences**: The stepped envelope follows the City's 2019 project model. Its west and south screens follow photographs of the completed building.
 - **Winthrop Center**, **South Station Tower** and **Raffles Boston**: plain glass blocks at their published heights.
 
+The [Union Boat Club](union-boathouse.md) boathouse follows the laser scan and two photographs.
+
 The Zakim Bridge follows its mapped road. Its tower and cable sizes are approximate and have not been checked against drawings.
 
 ## Sources

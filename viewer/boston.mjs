@@ -23,6 +23,7 @@ import { esplanadeGap } from "./esplanade.mjs";
 import { underComputingCenter } from "./boston-cds.mjs";
 import { kit, landmarks, REPLACED } from "./boston-landmarks.mjs";
 import { clearing as newell } from "./newell-boathouse.mjs";
+import { clearing as union } from "./union-boathouse.mjs";
 import { riverCrossings } from "./walk-surface.mjs";
 
 const TILE = 2600;
@@ -32,7 +33,7 @@ const WATER_TOO = [[[-3617, -3074], [-3531, -3033], [-3623, -2839], [-3726, -288
 
 // Newell Boathouse and the river bridges are drawn by hand from photographs. Scenery stays off them,
 // and off any bridge added to riverCrossings later.
-export const handDrawn = (x, y, room = 0) => newell(x, y) || riverCrossings.some(([span]) => {
+export const handDrawn = (x, y, room = 0) => newell(x, y) || union(x, y, room / 4) || riverCrossings.some(([span]) => {
   const [s, o] = span.station(x, y), [right, left] = span.edges(s);
   return s > span.from && s < span.to && o > right - room && o < left + room;
 });
