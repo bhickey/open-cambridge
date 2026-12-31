@@ -15,6 +15,7 @@ import { planes, point, wallFrame, supported } from "./frame.mjs";
 import { elevations, gambrel } from "./elevations.mjs";
 import { porch } from "./porch.mjs";
 import { reservoir } from "./reservoir.mjs";
+import { fittedSunroom, sunroom, windowSeat, driveGarage, drivePanels } from "./sunroom.mjs";
 import { huron } from "./huron.mjs";
 import { meacham } from "./meacham.mjs";
 import { windowGroup } from "./joinery.mjs";
@@ -102,6 +103,7 @@ function front(b, faces, style, spec, batch, streets, fine, riseAt, panels) {
   if (!main) return;
   if (spec.gambrel && !gambrel(main,brush(main))) return;
   const ctx = { walls, use, taken, faces, floors, bearing, brush, streets, seen, caps:[], finishes:new Map() };
+  if (spec.sunroom) return sunroom(ctx,main);
   if (spec.circle) return circle(b,ctx,main);
   if (spec.cottage) return cottage(b,ctx,main);
   if (spec.holworthy) return holworthy(b,ctx,main);
@@ -338,12 +340,14 @@ export function residentialFronts(group, mats, streets, detail, lots, ground, x,
   let nearby;
   return {
     shrubs,
+    fitted: fittedSunroom,
     match: (b,adjusted,model) => match(b,lots,adjusted,model ?? null),
     upperRoof: (b,model) => eligible.has(b[4]) && seatedRoof(b,lots,model,riseAt),
     windowMask: (b,model,faces) => windowMask(b,lots,model,faces),
-    outbuilding: (b,model)=>outbuilding(b,lots,model),
+    outbuilding: (b,model)=>outbuilding(b,lots,model) ?? driveGarage(b,model),
     roofColor,
     finishOutbuilding(b,faces,yard,distance,next) {
+      if (yard.driveGarage) return drivePanels(b,faces,batch,distance<detail.trim,riseAt,next,paving.nearby());
       if (yard.apron) paving.add(b,faces,null,yard,next);
       return finishOutbuilding(b,faces,yard,batch,distance<detail.trim,riseAt,next,paving.nearby());
     },
@@ -358,6 +362,7 @@ export function residentialFronts(group, mats, streets, detail, lots, ground, x,
     planSteps: (params,next) => homeEntranceSteps(params,paving.nearby(),riseAt,next),
     draw(b, faces, style, spec, distance, panels) {
       const study=drawStudy(b,faces,style,spec,batch,streets,distance<detail.trim,riseAt,panels);
+      if (study?.windowSeat && distance < detail.windows) windowSeat(group,b,study.windowSeat,distance<detail.trim);
       if (study?.shrubs) for (const [x,d,w,h] of study.shrubs) {
         const [e,n]=point(study.frame,x,d);
         shrubs.push([e,-n,w,h]);
