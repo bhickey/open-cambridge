@@ -81,6 +81,7 @@ import { massingModel } from "./massing-model.mjs";
 import * as T from "three";
 import earcut from "earcut";
 import { createNavigator } from "./navigation.mjs";
+import { nearbyJunction } from "./walk-map-location.mjs";
 import { faster, followTurn, turnLabel, walkRate } from "./walking.mjs";
 import { alongPath, bearing, courtFoot, createWalls, look, rejoin, pressMovement } from "./roam.mjs";
 import {
@@ -1746,9 +1747,13 @@ async function planTrip({ from, to, mode, stops }) {
 function previewTrip(route) {
   planned = route;
   $("map").toggleAttribute("data-route", !!route);
-  if (route) return tripMap.draw();
+  if (route) return drawTripPreview();
   lastUI = 0;
   dirty = true;
+}
+function drawTripPreview() {
+  $("mapLocation").hidden = true;
+  return tripMap.draw();
 }
 const departure = packs.request(); // a trip that is still loading
 // Answers false if the visitor closed the form or chose another trip meanwhile.
@@ -3437,7 +3442,7 @@ function* mapPaths(group, x, y) {
   return { roads, shapes, lots };
 }
 function updateMap(s) {
-  if (planned && !ride?.trip) return tripMap.draw();
+  if (planned && !ride?.trip) return drawTripPreview();
   if (mini.width !== 344) {
     mini.width = mini.height = 344;
     mini.removeAttribute("title");
@@ -3484,20 +3489,58 @@ function updateMap(s) {
   ctx.font = "700 23px system-ui";
   ctx.textAlign = "center";
   ctx.fillText("N", 172, 36);
+  const street = onFoot() ? s.name : "";
+  // Only look for a junction that can fit on the neighborhood map.
+  const radius = 150;
+  const junction = street && nearbyJunction(nav, pos, street, radius / k);
+  let crossStreet = "";
+  let junctionMark;
+  if (junction) {
+    const dx = k * (junction.x - s.x), dy = -k * (junction.y - s.y);
+    const distance = Math.hypot(dx, dy);
+    if (distance <= radius) {
+      crossStreet = junction.name;
+      // The nearby street remains readable when its junction is under the
+      // position arrow or too close to the north label for a separate mark.
+      if (distance > 40 && Math.hypot(dx, center + dy - 29) > 27) {
+        junctionMark = [center + dx, center + dy];
+      }
+    }
+  }
+  const location = $("mapLocation");
+  location.hidden = !street;
+  if (street) {
+    const streetLabel = $("mapStreet"), junctionLabel = $("mapJunction");
+    const nearby = crossStreet ? "Near " + crossStreet : "";
+    if (streetLabel.textContent !== street) streetLabel.textContent = street;
+    if (junctionLabel.textContent !== nearby) junctionLabel.textContent = nearby;
+    junctionLabel.hidden = !nearby;
+  }
   for(const site of places){
     const x=center+k*(site.origin[0]-s.x),y=center-k*(site.origin[1]-s.y);
     if(Math.hypot(x-center,y-center)<28||Math.hypot(x-center,y-center)>152)continue;
+    if (junctionMark && Math.hypot(x - junctionMark[0], y - junctionMark[1]) <= 24) junctionMark = null;
     ctx.fillStyle="#176e7b";ctx.strokeStyle="white";ctx.lineWidth=4;
     ctx.beginPath();ctx.arc(x,y,12,0,2*Math.PI);ctx.fill();ctx.stroke();
   }
   if (sites) for (const { lot } of sites) {
     const x = center + k * (P[lot][3] - s.x), y = center - k * (P[lot][4] - s.y);
     if (Math.hypot(x - center, y - center) > 152) continue;
+    if (junctionMark && Math.hypot(x - junctionMark[0], y - junctionMark[1]) <= 24) junctionMark = null;
     ctx.fillStyle = "#176e7b";
     ctx.strokeStyle = "white";
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(x, y, 11, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+  }
+  if (junctionMark) {
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#263752";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(...junctionMark, 8, 0, 2 * Math.PI);
     ctx.fill();
     ctx.stroke();
   }

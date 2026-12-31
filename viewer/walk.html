@@ -512,7 +512,7 @@
         width: 155px;
         height: 155px;
         cursor: crosshair;
-        overflow: hidden;
+        overflow: visible;
         z-index: 3;
       }
       #mini {
@@ -521,6 +521,23 @@
         border-radius: 50%;
         display: block;
       }
+      #mapLocation {
+        position: absolute;
+        anchor-name: --map-location;
+        display: block;
+        bottom: calc(100% + 6px);
+        left: 0;
+        width: max-content;
+        max-width: min(180px, calc(100vw - 24px));
+        border-radius: 9px;
+        padding: 5px 8px;
+        font-size: 12px;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+        pointer-events: none;
+      }
+      #mapStreet, #mapJunction { display: block; }
+      #mapStreet { font-weight: 700; }
       #nav {
         position: fixed;
         left: 50%;
@@ -1332,6 +1349,10 @@
         #map,#junction {bottom:83px}
         #nav {bottom:14px}
         #notice {bottom:200px}
+        body:has(#mapLocation:not([hidden])) #notice {
+          bottom:258px;
+          bottom:max(200px, calc(anchor(--map-location top, 250px) + 8px));
+        }
         #squareBar {bottom:auto;top:164px}
         #detail {max-height:calc(100dvh - 202px)}
         #estimateNote {top:111px;left:10px;right:10px;padding:6px 9px;font-size:12px}
@@ -2353,6 +2374,10 @@
     </aside>
     <div id="map" class="card" title="Click the map to move to a nearby street">
       <canvas id="mini" width="344" height="344" aria-label="Neighborhood map"></canvas>
+      <div id="mapLocation" class="card" role="group" aria-label="Nearby streets" hidden>
+        <span id="mapStreet"></span>
+        <span id="mapJunction" hidden></span>
+      </div>
     </div>
     <div id="carRig" aria-hidden="true" hidden>
       <svg viewBox="0 0 1200 260" fill="none" preserveAspectRatio="xMidYMin slice">
