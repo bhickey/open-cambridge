@@ -173,7 +173,7 @@ import { labelMaterials } from "./label-materials.mjs";
 import * as packs from "./walk-packs.mjs";
 import {
   longfellowLift, longfellowPark, nearLongfellowPark,
-  aldenLift, aldenPark, nearAlden, fieldLift, nearField, sacramentoField,
+  aldenLift, aldenPark, nearAlden, fieldLift, nearField, sacramentoField, johnstonGate, nearJohnston,
   addDecks, addHarvardSquare, addLandmarks, aerialRoof, auburnTree, avenueDistance,
   avenueLayerSteps, blendPaving, blockFinish, bostonSteps, bridgeBackdrop, buildPilot,
   cambridgeCommon, campusCanopy, cityShapes, clearYardDoors, commuteCar, concordHiker, CONSISTS,
@@ -2908,6 +2908,7 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
     frontages.longfellowPark = nearLongfellowPark(x, y);
     frontages.alden = nearAlden(x, y);
     frontages.field = nearField(x, y);
+    frontages.johnston = nearJohnston(x, y);
   }
   yield;
   const points = state.plain ? [] : blockTrees(x, y);
@@ -3095,6 +3096,7 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
     stage.longfellowPark = longfellowPark(g, x, y, terrain, nextMats.grass, streets.footpaths);
     aldenPark(g, x, y, terrain);
     sacramentoField(g, x, y, terrain);
+    johnstonGate(g, x, y, terrain);
   }
   if (deck) riverWall(g, x, y, terrain, basin);
   if (basin) {

@@ -39,6 +39,7 @@ import { fences as parkFences, walls as parkWalls } from "./jfk-park.mjs";
 import { fences as longfellowFences, walls as longfellowWalls } from "./longfellow-park.mjs";
 import { fences as aldenFences, walls as aldenWalls } from "./alden-park.mjs";
 import { fences as fieldFences } from "./sacramento-field.mjs";
+import { walls as johnstonWalls } from "./johnston-gate.mjs";
 import { higherEd } from "./higher-ed/index.mjs";
 
 import * as harvardArea from "./neighborhood-harvard.mjs";
@@ -215,6 +216,10 @@ const schoolWall = [-75857,22943,-75847,22658,-75314,22410,-75195,22497];
 export function stationWork(sites, id, kind, path) {
   if (kind?.endsWith("WALL") && sites?.longfellowPark && longfellowWalls.has(id)) {
     const wall = longfellowWalls.get(id);
+    return path.length === wall.length && wall.every((x, i) => path[i] === x);
+  }
+  if (kind?.endsWith("WALL") && sites?.johnston && johnstonWalls.has(id)) {
+    const wall = johnstonWalls.get(id);
     return path.length === wall.length && wall.every((x, i) => path[i] === x);
   }
   if (kind?.endsWith("WALL") && sites?.park && parkWalls.has(id)) {
