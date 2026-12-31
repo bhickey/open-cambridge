@@ -6296,6 +6296,7 @@ function describe(b) {
     const source = solids?.userData.housingDetails?.get(b[4])?.source;
     html += line("Window layout", source ? "Photo-guided front" : "Illustrative");
   }
+  if (!state.plain && solids?.userData.weathered?.has(b[4])) html += line("Weathering", "Illustrated");
   if (b[9]?.completed) html += line("Project completion", String(b[9].completed));
   if (b[9]?.reviewed) html += line("Source checked", b[9].reviewed);
   if (b[9]?.name) html += line("Building", b[9].name);
