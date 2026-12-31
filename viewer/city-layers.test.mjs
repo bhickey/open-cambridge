@@ -5,7 +5,7 @@ import { gunzipSync } from "node:zlib";
 import * as T from "three";
 import { nearWire, overheadGeometry, wirePath } from "./overhead.js";
 import { createTerrain } from "./terrain.js";
-import { cellAt, planVisible, pipeGeometry, planNetworks, syncStreetSymbols, vicinity } from "./city-layers.js";
+import { cellAt, planVisible, pipeGeometry, planNetworks, syncStreetSymbols, vicinity, wireSurvey } from "./city-layers.js";
 import { cityFixtures } from "./city-fixtures.js";
 import { createNavigator } from "./navigation.mjs";
 import { dispose } from "./dispose.js";
@@ -510,6 +510,21 @@ test("wire records have two distinct pole matches, intact source positions and a
   }
   assert.equal(seen.size,aerial.rows.length);
   t.diagnostic(poles.size+" poles and "+pairs.size+" documented overhead spans");
+});
+
+test("Walk starts with poles and wires on and reports surveyed spans only in the current cell",()=>{
+  const page=readFileSync(new URL("./walk.html",import.meta.url),"utf8");
+  for(const id of ["showWires","networkWire"])
+    assert.match(page,new RegExp(`<input id="${id}"[^>]*\\bchecked\\b`));
+  assert.match(page,/aria-describedby="displayWireStatus"/);
+  assert.match(page,/<a id="displayWireStatus"/);
+  assert.match(page,/#placeOptions :is\(a,button,label\) \{white-space:normal/);
+  assert.match(page,/#placeOptions,#citySettings,#sceneSettings [^}]*grid-template-columns:minmax\(0,1fr\)/);
+  assert.equal(wireSurvey(aerial.coverage["-9,0"]),"17 pole records · 19 surveyed spans in this cell ↗");
+  assert.equal(wireSurvey(aerial.coverage["7,3"]),"6 pole records · 0 surveyed spans in this cell ↗");
+  assert.equal(wireSurvey(aerial.coverage["-10,-1"]),"34 pole records · 30 surveyed spans in this cell ↗");
+  assert.equal(wireSurvey({counts:{surveyPole:1,wire:1}}),"1 pole record · 1 surveyed span in this cell ↗");
+  assert.equal(wireSurvey(undefined),"Outside the city grid ↗");
 });
 
 test("wire evidence retains unambiguous GIS matches separately from display poles",()=>{
