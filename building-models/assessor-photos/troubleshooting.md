@@ -52,6 +52,7 @@
 | Everything is shifted or tilted | A wrong corner name |
 | The camera is 20 ft up, or underground | One or two marks at the back are on the wrong corner |
 | Doors and steps are too high | There is no mark at ground level |
+| An outside stair is a solid block under a high deck | `steps` are solid unless you add `"open": true`. [parts.md](parts.md#examples) shows a stair with two flights |
 | A wall you can see has windows that aren't there | You listed nothing for it, so the kit guessed. List its windows, or put it in `blank` |
 | A porch is a solid box | Add it to `porches` |
 | A window is marked `BURIED` | It's behind another wall. Check which wall it's on |

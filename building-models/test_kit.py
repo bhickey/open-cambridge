@@ -536,6 +536,60 @@ class Kit(unittest.TestCase):
         got = {p["name"]: p.get("grid") for p in shorthand.expand(spec, dict(around=dict(neighbors=[]))) if p["type"] == "window"}
         self.assertEqual(got, {"front bay 1 window 1": [2, 1], "front bay 1 window 2": [0, 0]})
 
+    def flight(self, **more):
+        """Parts that build.py makes for steps from a floor at 12 ft down to a landing at 8 ft, over ground at 0."""
+        s = build.Building.__new__(build.Building)
+        s.out, s.floor = [], -2.0
+        s.ground = lambda x, y: 0.0
+        p = {"type": "steps", "name": "stair", "wall": "back", "at": 10, "z": 12, "to": 8, "span": [-2, 2], "count": 7, "run": 0.7, "from": "laser", **more}
+        with contextlib.redirect_stdout(io.StringIO()):
+            s.steps(p)
+        return {name: m for name, _, _, m in s.out}
+
+    def test_open_steps_leave_air_below(self):
+        for wall, sign, ax in (("back", 1, 0), ("front", -1, 0), ("left", 1, 1), ("right", -1, 1)):
+            got = self.flight(wall=wall, open=True)
+            self.assertEqual(list(got), ["stair"])
+            x0, y0, z0, x1, y1, z1 = got["stair"].bounding_box()
+            self.assertGreater(z0, 7.8)  # stops at the landing, not at the ground
+            self.assertLess(z1, 12)
+            along = [(x0, x1), (y0, y1)][ax]
+            far = along[1] if sign > 0 else along[0]
+            self.assertAlmostEqual(far, 10 + sign * (0.7 * 6 + 0.06), places=2)
+            for k in range(1, 7):  # each tread is where the solid steps have it
+                d = 10 + sign * 0.7 * (k - 0.5)
+                probe = [d, 0.0] if ax == 0 else [0.0, d]
+                rise = 4 / 7
+                hit = build.box(probe[0] - 0.05, probe[0] + 0.05, probe[1] - 0.05, probe[1] + 0.05, 0, 13) ^ got["stair"]
+                self.assertAlmostEqual(hit.bounding_box()[5], 12 - rise * k, places=2)
+                self.assertAlmostEqual(hit.bounding_box()[2], 12 - rise * k - 0.16, places=2)
+        solid = self.flight()["stair"]
+        self.assertLess(solid.bounding_box()[2], 0)
+        self.assertLess(self.flight(open=True)["stair"].volume(), solid.volume() / 8)
+        self.assertEqual(len(self.flight(open=True)["stair"].decompose()), 1)  # no loose boards
+
+    def test_rails_follow_steps(self):
+        self.assertEqual(list(self.flight(open=True, rail=True)), ["stair rail low", "stair rail high", "stair"])
+        self.assertEqual(list(self.flight(rail="high")), ["stair rail high", "stair"])
+        low = self.flight(rail="low", rail_h=3.2)["stair rail low"].bounding_box()
+        self.assertLess(low[4], -1.6)
+        self.assertAlmostEqual(low[5], 12 + 3.2 + 0.1, places=2)
+        for bad in (dict(rail="left"), dict(open=True, wrap=[1, 0])):
+            with self.assertRaises(SystemExit):
+                self.flight(**bad)
+
+    def test_a_flight_that_ends_on_a_landing(self):
+        import backs
+
+        deck = dict(type="block", name="deck", area=[6, 10, -2, 2], z=[11.5, 12], material="deck")
+        landing = dict(type="block", name="landing", area=[14.2, 18, -6, 2], z=[7.5, 8], material="deck")
+        down = dict(type="steps", name="upper", wall="back", at=10, z=12, to=8, span=[-2, 2], count=7, run=0.7)
+        rest = dict(type="steps", name="lower", wall="front", at=14.2, z=8, span=[-6, -3], count=13, run=0.8)
+        way = lambda *stairs: backs.way_down(backs.shape(deck["area"]), 12, [deck, landing], list(stairs), lambda q: 0.0)  # noqa: E731
+        self.assertTrue(way(down, rest))
+        self.assertFalse(way(down))  # it reaches the landing, and nothing leads on
+        self.assertTrue(way({k: v for k, v in down.items() if k != "to"}))
+
     def test_mapped_steps_move_to_the_door(self):
         body = dict(type="mass", name="A", area=[0, 30, -12, 12], top=20)
         steps = {"type": "steps", "name": "steps 1", "wall": "front", "at": -1, "z": 2.6, "span": [4, 8], "count": 4, "from": "guess"}

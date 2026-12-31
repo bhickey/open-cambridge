@@ -4,7 +4,8 @@
     python building-models/backs.py DIR
 
 Lists openings on unseen walls floor by floor, and every deck, porch and landing with its
-doors, railings and path down to ground. `<<` marks items to explain or fix; these are
+doors, railings and path down to ground. A flight of steps with `to` ends at that height, so the path goes on
+from the landing there. `<<` marks items to explain or fix; these are
 prompts for review, not automatic errors. Writes DIR/backs.json.
 """
 
@@ -116,8 +117,15 @@ def way_down(g, z, parts, stairs, ground):
             return True
         edge = a.exterior
         ring = [edge.interpolate(t) for t in np.arange(0, edge.length, 0.5)]
-        if any(abs(s["z"] - h) < 1 and any(touches(s, q) for q in ring) for s in stairs):
-            return True
+        for s in stairs:
+            if abs(s["z"] - h) < 1 and any(touches(s, q) for q in ring):
+                end, low = foot(s)
+                if low is None or low - ground(end.centroid) < 1.4:
+                    return True
+                for i, (b, k) in enumerate(flat):  # a flight that ends on a landing
+                    if i not in seen and abs(k - low) < 0.6 and b.distance(end) < 0.5:
+                        seen.add(i)
+                        todo.append((b, k))
         for i, (b, k) in enumerate(flat):
             if i not in seen and -0.15 <= h - k <= 1.2 and a.distance(b) < 0.5:
                 seen.add(i)
@@ -224,6 +232,8 @@ def main(d):
     opens = lambda g, z: [h[2] for h in holes if h[0] == "door" and g.buffer(1.5).contains(h[3]) and abs(h[4] - z) < 1.0]  # noqa: E731
     reached = [i for i, (_, g, z) in enumerate(floors) if opens(g, z)]
     for i in reached:
+        ends = [foot(q) for q in stairs if abs(q["z"] - floors[i][2]) < 1 and floors[i][1].distance(foot(q, 0)[0]) < 0.8]
+        reached += [j for j, (_, g, z) in enumerate(floors) if j not in reached and any(low is not None and abs(z - low) < 0.6 and g.distance(e) < 0.5 for e, low in ends)]
         reached += [j for j, (_, g, z) in enumerate(floors) if j not in reached and abs(z - floors[i][2]) < 1.3 and g.distance(floors[i][1]) < 0.5]
     for i, (name, g, z) in enumerate(floors):
         if (
@@ -283,6 +293,15 @@ def main(d):
     print(f"  {len(marks)} to explain or fix" if marks else "  nothing stands out. Look at views.png all the same")
     (d / "backs.json").write_text(json.dumps(marks, indent=1))
     return marks
+
+
+def foot(step, k=None):
+    """Outline of the lowest step (or step k, where 0 is the floor's edge), and the height it leads down to if `to` says so."""
+    ax, sg = (0 if step["wall"] in ("front", "back") else 1), (1 if step["wall"] in ("back", "left") else -1)
+    d = step.get("run", 0.95) * (step["count"] - 1 if k is None else k)
+    v, (lo, hi) = step["at"] + sg * d, sorted(step["span"])
+    line = [(v, lo), (v, hi)] if ax == 0 else [(lo, v), (hi, v)]
+    return LineString(line).buffer(0.1), step.get("to")
 
 
 def touches(step, q):
