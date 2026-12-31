@@ -25,7 +25,7 @@ function classical(h, side) {
   }
   function columns(centers, v, radius, lo, hi) {
     for (const u of centers) {
-      h.k.turned(...h.xy(u,v), [[radius,lo],[.85*radius,hi]], white, h.detailed ? 8 : 5);
+      h.k.turned(...h.xy(u,v), [[radius,lo],[.85*radius,hi]], white, h.detailed ? 8 : 6);
       const w = 2.7*radius;
       h.trim(u, v, w, w, hi-1.5, hi, stone);
       h.trim(u, v, w, w, lo, lo+1.6, stone);
