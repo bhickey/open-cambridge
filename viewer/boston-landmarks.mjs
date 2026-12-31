@@ -3,6 +3,7 @@
 import * as T from "three";
 import earcut from "earcut";
 import { batch, hazy } from "./boston.mjs";
+import { hatchShell } from "./hatch-shell.mjs";
 import { front } from "./boston-fronts.mjs";
 import { addBostonWest, westReplaced } from "./boston-west.mjs";
 import { computingCenter } from "./boston-cds.mjs";
@@ -289,16 +290,7 @@ export function* landmarks({ walls, groundAt, detailed = graphics === "full" }) 
   tower(15188, -8290, 118, 210, -0.38, 15, 691, 0x7694a4);
   tower(15425, -9560, 118, 190, -0.35, 14, 677, 0x86a0ab);
   tower(10010, -10735, 76, 112, 0.3, 14, 430, 0x7f97a0);
-  // The Hatch Shell's stage opens toward the lawn.
-  {
-    const x = 10392, y = -7478, g = 6;
-    for (let r = 0; r < 5; r++)
-      for (let i = 0; i < 12; i++) {
-        const p = (j, e) => { const a = Math.PI * j / 12, rad = 50 - e * 6; return [x + 0.9 * (e * 8) + 0.43 * rad * Math.cos(a), g + 8 + rad * 0.86 * Math.sin(a), -(y + 0.43 * e * 8 - 0.9 * rad * Math.cos(a))]; };
-        k.face([p(i, r), p(i + 1, r), p(i + 1, r + 1), p(i, r + 1)], 0xd8ccb2);
-        k.face([p(i, r + 1), p(i + 1, r + 1), p(i + 1, r), p(i, r)], 0xc9bb9d);
-      }
-  }
+  group.add(hatchShell({ batch, kit, hazy, tops, detailed }));
   const mesh = b.mesh(walls);
   mesh.name = "Landmark buildings";
   group.add(mesh);

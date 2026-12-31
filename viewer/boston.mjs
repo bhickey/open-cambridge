@@ -22,6 +22,7 @@ import { campusClearings } from "./boston-campuses.mjs";
 import { esplanadeGap } from "./esplanade.mjs";
 import { underComputingCenter } from "./boston-cds.mjs";
 import { kit, landmarks, REPLACED } from "./boston-landmarks.mjs";
+import { footprint as hatchShell } from "./hatch-shell.mjs";
 import { clearing as newell } from "./newell-boathouse.mjs";
 import { clearing as union } from "./union-boathouse.mjs";
 import { riverCrossings } from "./walk-surface.mjs";
@@ -36,7 +37,7 @@ const WATER_TOO = [[[-3617, -3074], [-3531, -3033], [-3623, -2839], [-3726, -288
 export const handDrawn = (x, y, room = 0) => newell(x, y) || union(x, y, room / 4) || riverCrossings.some(([span]) => {
   const [s, o] = span.station(x, y), [right, left] = span.edges(s);
   return s > span.from && s < span.to && o > right - room && o < left + room;
-});
+}) || hatchShell(x, y, room / 4);
 export const BRICK = [0x9b6a59, 0x8c5e50, 0xa67663, 0x7f584c, 0x96685a, 0xa98570], WOOD = [0xcfc8b8, 0xb9bfc0, 0xc9b48f, 0xa9b19d, 0xd8d3c8, 0x9fb0ba];
 export const STONE = [0xb7aea0, 0xa59c90, 0xc3bcb0, 0x9c948b, 0xb39d86], GLASS = [0x5f7d8f, 0x6d8894, 0x4f6d7f, 0x7b939c, 0x58727a];
 const ROOF = [0x8d8c88, 0x7f8083, 0xa09d95, 0x74736f], PITCHED = [0x5f5e61, 0x6d655f, 0x55585d, 0x6b5a52];
