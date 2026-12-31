@@ -46,6 +46,23 @@ These views were checked on 2026-12-31. The drawing contains no photographs.
 
 The date on the northwest gable was not legible in any view and is left blank. Tile spacing, iron anchors, glazing divisions, star ornaments and the pattern on the Bow Street side door, mostly hidden in the 2017 view, are estimates. The front steps fill the raised island in front of the tower and do not change where a visitor can walk. The survey, picking and Geometry view are unchanged.
 
+## Swartz Hall
+
+**9690 · 241-5 · Swartz Hall, Harvard Divinity School, 45 Francis Avenue.** Opened in 1911 as Andover Hall. The City gives the whole footprint one height, 79.2 ft, and Walk has no matched City model. Walk had drawn a flat-topped brick block. The new drawing replaces it only while the footprint, parcels, height and missing model all match this snapshot. Geometry keeps the City block.
+
+Eighteen roof solids follow first returns from the [USGS lidar of spring 2021](https://www.fisheries.noaa.gov/inport/item/69417). Heights are measured from the scan's median ground, 18.18 ft NAVD88, one foot over the seated base. The survey gives a 73 ft tower deck, 78 ft turrets, 58 ft ridges beside the tower and a 37 ft ridge on the north wing. Flat returns at 53 and 60 ft in front of the tower do not appear in any photograph. They look like scaffolding from the 2019–2021 renovation and are left out.
+
+Photographs checked on 2026-12-31. None is stored in the project.
+
+* Daderot, [27 May 2017](https://commons.wikimedia.org/wiki/File:Andover_Hall_-_Harvard_Divinity_School_-_Harvard_University_-_DSC05769.jpg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/), and [October 2008](https://commons.wikimedia.org/wiki/File:Andover_Hall,_Harvard_Divinity_School_-_general_view.JPG), public domain: the tower, oriel, door and steps.
+* Tim Sackton, [20 January 2016](https://commons.wikimedia.org/wiki/File:Collegiate_Gothic_(20-366)_(24484687996).jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/): the whole west front, with the north wing's bay window.
+* John Phelan, [20 January 2012](https://commons.wikimedia.org/wiki/File:Andover_Hall,_Harvard_University,_Cambridge_MA.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): the spacing of windows from straight ahead.
+* ajay_suresh, [7 November 2025](https://commons.wikimedia.org/wiki/File:Harvard_Divinity_School_(54939978477).jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the front after renovation.
+* Z3lvs, [15 July 2023](https://commons.wikimedia.org/wiki/File:Swartz_Hall,_formerly_Andover_Hall,_across_the_lawn_of_Harvard_Divinity_School,_Harvard_University,_Cambridge,_Massachusetts.jpg), CC0: the view across the lawn.
+* Dariusz Jemielniak, [18 November 2016](https://commons.wikimedia.org/wiki/File:Andover_Hall.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): the stone and slate.
+
+The avenue side, the south wing and the ends are estimated from the lawn front. Tracery and carving are simplified. The front has one flight of steps, because the terrain here does not include the raised terrace and its lower flight. The newer link building between Swartz Hall and the library to its southwest is missing from the City footprint and is not drawn. The survey, picking and movement are unchanged.
+
 ## The University Museum
 
 **16929 · 241-17 · Harvard Museum of Natural History, Museum of Comparative Zoology and Peabody Museum.** One footprint covers all three museums. The City gives it one height, 86.5 ft, and Walk has no matched City model. Walk had drawn a flat-topped block from the original pilot study. The new drawing replaces that study only while the footprint, parcels, height and missing model all match this snapshot. If districts or terrain are off, the pilot drawing returns. Geometry keeps the City block.

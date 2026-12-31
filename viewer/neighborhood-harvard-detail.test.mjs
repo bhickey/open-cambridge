@@ -116,6 +116,9 @@ test("Old Cambridge studies keep their City IDs and leave Square and Yard studie
     } else if (row === 16929) {
       assert.ok(!b[6] && s.sourceHeight === b[1] && s.sourceHeight === 86.5);
       assert.equal(s.height, 82.9);
+    } else if (row === 9690) {
+      assert.ok(!b[6] && s.sourceHeight === b[1] && s.sourceHeight === 79.2);
+      assert.equal(s.height, 74.4);
     } else if (row === 9168) {
       assert.ok(!b[6] && s.sourceHeight === b[1] && s.sourceHeight === 77.3);
       assert.equal(s.height, 76.6);
