@@ -228,6 +228,41 @@ test("Close and street-distance branches clear the walls and open decks", () => 
   const terrain = createTerrain(JSON.parse(readFileSync(new URL("../data/terrain.json", import.meta.url))));
   const byRow = new Map(B.map(b => [b[4], b]));
   const mesh = () => ({ pos: [], uv: [], col: [], ix: [], off: [], tone: [], fade: [] });
+  // A shopfront opts in with the same district guard as its wall. At
+  // Western and Hews two limits meet beside the striped awning.
+  for (const [row, ids] of [
+    [4727, [7021, 50153]], [4732, [5585, 6981, 15793]], [4744, [7035]], [5263, [8746, 50213]],
+  ]) {
+    for (const i of ids) {
+      const source = shapeAt(i), point = points[i];
+      const original = structuredClone(source);
+      const { variant, facade, ...other } = auburnTree(i, point, source, byRow, true);
+      assert.equal(variant, "shopfront-" + row);
+      assert.equal(facade.length, i === 7021 ? 2 : 1);
+      assert.deepEqual(other, original);
+      assert.deepEqual(source, original);
+      assert.equal(auburnTree(i, point, source, byRow, false), source);
+      assert.equal(auburnTree(i, point, source, new Map(), true), source);
+      assert.equal(auburnTree(i, point.with(1, point[1]+1), source, byRow, true), source);
+      for (const changed of [{ variant: "previous" }, { facade: [] }, { seed: -1 }, { near: [] },
+        { scientific: "different" }, { row: source.row.with(0, 0) }]) {
+        const edited = { ...source, ...changed };
+        assert.equal(auburnTree(i, point, edited, byRow, true), edited);
+      }
+      for (const level of [0, 1, 2]) {
+        const { wood, leaves } = generateTrees({ Vector3 }, [
+          [0, 0, point[2], level === 2, "", i, { ...source, facade, variant }, level],
+        ], 0, true, true);
+        for (const [east, north, gap, height] of facade) {
+          assert.ok(Math.abs(Math.hypot(east, north) - 1) < 0.0001);
+          for (const { pos } of [wood, leaves]) for (let k = 0; k < pos.length; k += 3) {
+            const toward = pos[k] * east - pos[k + 2] * north;
+            if (pos[k + 1] <= height) assert.ok(toward < gap, "tree " + i + " level " + level);
+          }
+        }
+      }
+    }
+  }
   for (const [row, trees, count] of [
     [4256, [6020], 0], [4299, [5204, 5205, 5244], 4], [4290, [5215, 5217, 5218, 5231, 5232, 5233], 6],
     [376, [52834], 0],
