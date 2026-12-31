@@ -83,6 +83,11 @@ test("Old Cambridge studies keep their City IDs and leave Square and Yard studie
     assert.equal(b[2], s.type ?? "BLDG");
     // A reviewed exterior record needs a study that names it, as in Walk.
     assert.equal(b[9]?.name, s.recorded, String(row));
+    if (row === 6490) {
+      assert.equal(b[9].name, "Old Cambridge Baptist Church");
+      assert.equal(s.recorded, b[9].name);
+      assert.equal(b[9].material, "stone");
+    }
     assert.ok(!Object.hasOwn(older, row), String(row));
     assert.equal(Boolean(b[6]), models.has(row), String(row));
     if (row === 8273) {
@@ -668,4 +673,29 @@ test("Austin Hall opens only its porch and keeps the City walls and turret", () 
   for (const [a, n] of tower)
     assert.ok(vertices.some(([A, M, H]) => Math.hypot(a - A, n - M) < 0.2 && Math.abs(H - 47.7) < 0.2), a + "," + n);
   assert.ok(record(front, 500).length < record(front, 45).length / 4);
+});
+
+test("Old Cambridge Baptist keeps the eight stone facets above twelve surveyed dormers", () => {
+  const [gable,...frames] = survey(6490);
+  assert.equal(studies[6490].blank,true);
+  assert.ok(Math.abs(gable.bearing - 33.19)<.02 && Math.abs(gable.w - 38.33)<.02);
+  const spire = gable.walls.filter(([tri]) => tri.some(q => q[2]>159));
+  assert.equal(spire.length,8);
+  const dormers = frames.filter(f => f.base>31 && f.base<33 && f.w>6.8 && f.w<7.6);
+  assert.equal(dormers.length,12);
+  for (const [dist,mobile] of [[45,false],[421,true]]) {
+    const ops = record(gable,dist,mobile);
+    assert.equal(ops.filter(([op,ring]) => op==="form" && ring.every(q => q[1]>=77.25 && q[1]<79)).length,8);
+    assert.equal(ops.filter(([op,,,,,h]) => op==="box" && h===3.76).length,1);
+    for (const f of dormers) {
+      const lights=record(f,dist,mobile).filter(([op]) => op==="glass");
+      assert.equal(lights.length,1);
+      assert.ok(Math.abs(lights[0][1]-f.w/2)<.001);
+    }
+    // The bells have shuttered openings. All glass stays below the stone spire.
+    for (const frame of [gable,...frames]) {
+      for (const [op,,base,,,h] of record(frame,dist,mobile))
+        if (op==="glass") assert.ok(frame.base+base+h<77.2);
+    }
+  }
 });

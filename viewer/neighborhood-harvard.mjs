@@ -16,6 +16,7 @@ import { hilliard, drawHilliard } from "./neighborhood-harvard-hilliard.mjs";
 import { yard, drawYard } from "./neighborhood-harvard-yard.mjs";
 import { cgis, drawCgis } from "./neighborhood-harvard-cgis.mjs";
 import { prescott, drawPrescott } from "./neighborhood-harvard-prescott.mjs";
+import { baptist, drawBaptist } from "./neighborhood-harvard-baptist.mjs";
 import { ware, drawWare } from "./neighborhood-harvard-ware.mjs";
 import { chapel, drawChapel } from "./neighborhood-harvard-chapel.mjs";
 import { kirkland, drawKirkland } from "./neighborhood-harvard-kirkland.mjs";
@@ -50,6 +51,7 @@ export const studies = {
   ...yard,
   ...cgis,
   ...prescott,
+  ...baptist,
   ...ware,
   ...chapel,
   ...kirkland,
@@ -86,6 +88,7 @@ export function draw(f, p, s) {
     drawYard(f, p, s) ||
     drawCgis(f, p, s) ||
     drawPrescott(f, p, s) ||
+    drawBaptist(f, p, s) ||
     drawWare(f, p, s) ||
     drawChapel(f, p, s) ||
     drawKirkland(f, p, s) ||
