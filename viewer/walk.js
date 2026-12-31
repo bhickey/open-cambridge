@@ -121,6 +121,7 @@ import { streetViewURL, gridHeading } from "./streetlinks.mjs";
 import { createTrips } from "./trips.js";
 import { crownSize } from "./distant-trees.mjs";
 import { createCrowns, frameBoat, frameChase, frameResponse, frameRide, rideHeading, seatRide, setRiderView, tripSeat } from "./ride-camera.js";
+import { trafficSound } from "./traffic-sound.mjs";
 import { Held, rideControls } from "./ride-controls.js";
 import { screenshotMode } from "./screenshot-mode.mjs";
 import { airTraffic, flyby, frameFlight, presetStart } from "./walk-air.mjs";
@@ -148,6 +149,7 @@ import { dockApproach, landingHeight, landingStep } from "./riverside-landing.mj
 import { techDinghies } from "./tech-dinghies.mjs";
 import { cambridgeClock, carTime } from "../traffic/model.mjs";
 import { samples as responseSamples } from "./response-rates.mjs";
+import { MPH, PLAID_NAME, PLAID_LIMIT, plaidSpot } from "./plaid.mjs";
 import { curbCar, carCandidate, inCar } from "./car-entry.mjs";
 import { vehicleKey, closestVehicle } from "./vehicle-key.mjs";
 import { DAY_NAMES, readCars } from "./cars-link.mjs";
@@ -391,6 +393,7 @@ let buses = null,
 // Simulated cars (viewer/walk-traffic.js), loaded the same way.
 let cars = null,
   carsLoading = null,
+  curbside = null,
   carsRequest = 0,
   carsURL = null,
   carsMoved = false,
@@ -402,7 +405,38 @@ let cars = null,
 const carScenario = () => riverDesign || visiblePlaza(square, false, ...anchor);
 const carsShown = () => !!cars?.group.visible;
 const rideInCar = () => !!ride?.car && !ride.boat && !ride.trip && !ride.rider; // one of the simulated cars
-const parkedCars = () => avenue?.life?.visible ? avenue.life.userData.parkedCars ?? [] : [];
+let special, parkedSpecial;
+const nearSpecial = (x, y, feet) => special && Math.abs(x - special.x) < feet && Math.abs(y - special.y) < feet;
+function borrowableCars() {
+  const avenueCars = avenue?.life?.visible ? avenue.life.userData.parkedCars ?? [] : [];
+  return parkedSpecial?.group.visible ? [...avenueCars, special] : avenueCars;
+}
+// Curb illustrations block vehicles and reserve spaces. Only the cars
+// at the specific driveways can be borrowed by a walker.
+function parkedCars(x, y) {
+  const fixed = borrowableCars();
+  return curbside?.parked(x, y, fixed) ?? fixed;
+}
+// Load one detailed model on its own block. It stays borrowable with
+// simulated traffic switched off, and returns when the drive ends.
+function parkSpecial(s, roof, night) {
+  const show = !roof && !state.plain && !utilities.mode && !network.mode &&
+    packs.extras.ready && nearSpecial(s.x, s.y, 440) && !ride?.plaid;
+  if (!show) {
+    if (parkedSpecial) parkedSpecial.group.visible = false;
+    return;
+  }
+  if (!parkedSpecial) {
+    parkedSpecial = commuteCar(special);
+    city.add(parkedSpecial.group);
+  }
+  parkedSpecial.group.visible = true;
+  const { x, y, heading } = special, [east, north] = terrain.enabled ? terrain.slopeAt(x, y) : [0, 0];
+  const sin = Math.sin(heading), cos = Math.cos(heading), dx = x - cam.position.x, dy = y + cam.position.z;
+  const clear = Math.max(Math.abs(dx * sin + dy * cos) - special.size / 2, Math.abs(dx * cos - dy * sin) - 3.5);
+  parkedSpecial.place({ at: [x, y], heading, lift: terrain.elevationAt(x, y) + special.lift(x, y),
+    climb: Math.atan(east * sin + north * cos) }, 0, false, night, T.MathUtils.smoothstep(clear, .42, 1.95));
+}
 // Simulated bikes follow the car clock whenever both layers are on.
 const riders = ridersPanel({
   $, camera: cam, solids: () => solids, load: () => walkRiders(city, terrain, pocket.matches, travelSurfaces.road), notice: (...words) => notice(...words), changed: () => { dirty = true; },
@@ -858,6 +892,29 @@ async function showGrandJunction(on) {
   syncRailBridge();
   dirty = true;
 }
+function loadTraffic() {
+  return carsLoading ??= packs.extras.load().then(() => walkTraffic(city, terrain, pocket.matches, streets, parkedCars));
+}
+function tickParking() {
+  if (!curbside) return;
+  const visible = $("parked").checked && !state.roof && !localView && !state.plain && !utilities.mode && !network.mode && !carScenario();
+  const { x, y } = at();
+  if (curbside.update(x, y, visible, carsShown() ? cars.streetCars : undefined))
+    renderer.shadowMap.needsUpdate = dirty = true;
+}
+async function showParking(on, quiet) {
+  if (!quiet) {
+    const url = new URL(location.href);
+    setLayer(url.searchParams, "parked", on ? "1" : "0");
+    history.replaceState(null, "", url);
+  }
+  if (on && !curbside) {
+    const loaded = await loadTraffic();
+    if (!$("parked").checked) return;
+    curbside ??= loaded.parking();
+  }
+  tickParking();
+}
 // Traffic follows the Time Machine except during a ride, which runs in real time.
 function saveCars(value) {
   carsURL = value;
@@ -882,9 +939,8 @@ async function showCars(on, asked, { quiet = false, failed = false } = {}) {
     return;
   }
   if (!cars && !quiet) notice("Loading traffic…");
-  carsLoading ??= packs.extras.load().then(() => walkTraffic(city, terrain, pocket.matches, streets, parkedCars));
   try {
-    const loaded = await carsLoading;
+    const loaded = await loadTraffic();
     if (request !== carsRequest) return;
     cars = loaded;
     carsAsked = !quiet;
@@ -1084,7 +1140,7 @@ function listOffers() {
 function carWithinReach(curbOnly = false) {
   if (!onFoot() || state.plain || quadNear || kaiju || wardrobe || placeBusy || fall || motion.feet !== null ||
       document.body.dataset.racing || carScenario() || timeMachine.fastForwarding || !$("carOffers").hidden) return;
-  const fixed = parkedCars(), live = !curbOnly && carsShown() ? cars.streetCars : [];
+  const fixed = borrowableCars(), live = !curbOnly && carsShown() ? cars.streetCars : [];
   if (!fixed.length && !live.length) return;
   const s = at();
   return carCandidate(s, state.yaw, live, fixed, (x, y, dx, dy, z) =>
@@ -1097,6 +1153,10 @@ function nearVehicle() {
 function vehiclePrompt() {
   const target = nearVehicle(), button = $("carPrompt");
   if (button.hidden === !!target?.body) button.hidden = !target?.body;
+  if (target?.body) {
+    const label = target.body.kind === "plaid" ? "Drive " + PLAID_NAME : "Drive this car";
+    if ($("carPromptText").textContent !== label) $("carPromptText").textContent = label;
+  }
   bikePrompt(target?.body ? undefined : target);
 }
 function enterNearby() {
@@ -1108,7 +1168,7 @@ async function driveNearby() {
   const car = carWithinReach()?.body;
   if (!car) return;
   if (!carsShown()) {
-    // An illustrated Mass Ave car can be here even with traffic off.
+    // A parked illustration can be here even with traffic off.
     // Loading the driving simulation must never move the visitor to it.
     loadingCar = true;
     try {
@@ -1163,16 +1223,26 @@ function takeTheWheel() {
   if (!ride?.car || ride.wheel || !cars.takeOver()) return;
   held.clear();
   ride.wheel = true;
+  ride.plaid = cars.chosen.kind === "plaid";
+  $("carMeterLabel").textContent = ride.plaid ? "Plaid · 200 mph" : "Boost";
+  $("carPower").textContent = ride.plaid ? "Power" : "Boost";
   seatView(false);
   document.body.dataset.driving = "";
+  $("screenshotEnter").removeAttribute("aria-keyshortcuts");
   $("trafficSpeed").textContent = Math.round(Math.abs(ride.pose?.mph ?? 0)) + " mph";
   canvas.focus({ preventScroll: true });
   carsUI = 0;
+  if (ride.plaid) {
+    ride.waiting = true;
+    return notice(thumbs.wants() || $("carPad").offsetWidth
+      ? "Hold Go to accelerate. Steer out of the driveway. Brake to stop."
+      : "Model S Plaid · W or ↑ to accelerate, S or ↓ to brake, A and D or ← and → to steer. F to get out.", 6500);
+  }
   if (thumbs.wants()) {
     seatView(false);
     return notice("The car drives on by itself. Slide to steer.", 4500);
   }
-  notice($("carPad").offsetWidth ? "Hold Go to drive. Steer with the arrows." : "W or ↑ to go, S or ↓ to brake and reverse, A and D or ← and → to steer, Space to boost. F to get out.", 6500);
+  notice($("carPad").offsetWidth ? "Hold Go to drive. Steer with the arrows." : "W or ↑ to go, S or ↓ to brake and reverse, A and D or ← and → to steer, Space to boost. H to honk. F to get out.", 6500);
 }
 const PACE = 25 * 1.467, PUSH = 40 * 1.467; // ft/s a car keeps by itself on a phone, and with Boost held
 const thumbs = rideControls({ $, held, act: {
@@ -1195,9 +1265,35 @@ const thumbs = rideControls({ $, held, act: {
     $("roof").click();
   },
 } });
+const motors = trafficSound();
+function audibleTraffic() {
+  return carsShown() && !document.hidden && !localView && !state.roof && !state.plain &&
+    !ride?.trip && !thumbs.paused && (rideInCar() || (!reducedMotion.matches && state.light !== "time"));
+}
+function soundHorn(e) {
+  if (!ride?.wheel || !audibleTraffic() || !cars.chosen?.wheel) return;
+  const music = $("music");
+  if (music.muted) return notice("Sound is muted.", 1600);
+  // A keyboard-only driver may not have clicked the canvas yet. Let
+  // the existing music control unlock its context on the real gesture.
+  if (e.isTrusted && (!music.started || music.score?.ctx.state === "suspended")) music.begin?.();
+  if (!motors.honk(music, cars.chosen) && music.score?.ctx.state === "suspended")
+    ride.hornUntil = performance.now() + 250;
+}
+function trafficAudio(dt) {
+  if (!audibleTraffic()) return motors.stop();
+  const driver = ride?.wheel && cars.chosen?.wheel ? cars.chosen : null, music = $("music");
+  if (driver && ride.hornUntil && music.score?.ctx.state === "running") {
+    if (performance.now() < ride.hornUntil) motors.honk(music, driver);
+    ride.hornUntil = 0;
+  }
+  motors.update(music, dt, cam, cars.streetCars, driver, ride?.throttle ?? 0, pocket.matches);
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) motors.stop(); });
+addEventListener("pagehide", motors.stop);
 function showThumbs() {
   const wheel = !!ride?.wheel && !!ride.pose;
-  thumbs.update(wheel ? { mode: "car", name: ride.target.route, mph: ride.pose.mph, waiting: ride.waiting }
+  thumbs.update(wheel ? { mode: "car", name: ride.target.route, mph: ride.pose.mph, waiting: ride.waiting, plaid: ride.plaid }
     : bikeActive() && $("carOffers").hidden ? { mode: "bike", name: lastStreet, mph: speedMph(bike.speed) } : null);
 }
 // Pavement affects traction only. Leave mapped roadways open through
@@ -1221,11 +1317,18 @@ function steerCar(dt) {
     if (before < 2.5 && ride.stuck >= 2.5) notice("Something is in the way. Hold Brake to back up.", 4000);
     if (push || input.gas) ride.waiting = false;
     Object.assign(input, { boost: false, pace: push ? PUSH : PACE, gas: !brake && !ride.waiting });
+    if (ride.plaid) {
+      // The phone starts at rest too. A held Go gives full power, then
+      // releasing it returns to the ordinary gentle automatic pace.
+      if (push || has("w", "ArrowUp")) delete input.pace;
+    }
     if (thumbs.paused) Object.assign(input, { gas: false, brake: !still });
   }
   const live = trains?.visible && trains.bodies, proposed = gj?.visible && gj.bodies;
   const rails = live?.length && proposed?.length ? live.concat(proposed) : live?.length ? live : proposed;
   const w = cars.steer(input, dt, carBlocked, rails);
+  ride.throttle = input.brake ? (w.back ? .45 : 0) : input.boost ? 1 :
+    input.gas ? (input.pace && w.speed >= input.pace - 1 ? .22 : .82) : 0;
   // The speed display updates before the next input frame. Remember a stop
   // now, even when the driver releases Brake as soon as the display hits 0.
   if (input.pace && brake && Math.abs(w.speed) < 1.467) ride.waiting = true;
@@ -1240,7 +1343,7 @@ function steerCar(dt) {
     return stepOut(land ?? [x, y], w.heading, true, !!land);
   }
   ride.steer = w.steer;
-  const mph = Math.round(Math.abs(w.speed) / 1.467);
+  const mph = Math.round(Math.abs(w.speed) / (ride.plaid ? MPH : 1.467));
   const damage = Math.round(100 * Math.max(...Object.values(w.damage)));
   const speed = (w.speed < -.7 ? "R · " : "") + mph + " mph";
   if ($("trafficSpeed").textContent !== speed) $("trafficSpeed").textContent = speed;
@@ -1255,7 +1358,7 @@ function steerCar(dt) {
     carsUI = 0;
     if (ride.seat) notice("Impact. Switch to Outside view to see the damage.", 2000);
   }
-  $("carBoost").setAttribute("width", (166 * w.charge).toFixed(1));
+  $("carBoost").setAttribute("width", (166 * (ride.plaid ? Math.max(0, w.speed) / PLAID_LIMIT : w.charge)).toFixed(1));
 }
 function seatView(seat) {
   ride.seat = seat;
@@ -1662,8 +1765,7 @@ function setTripCars(on) {
   const current = ride;
   current.cars = on;
   if (!on || cars) return;
-  carsLoading ??= packs.extras.load().then(() => walkTraffic(city, terrain, pocket.matches, streets, parkedCars));
-  carsLoading.then((loaded) => { cars = loaded; }).catch((err) => {
+  loadTraffic().then((loaded) => { cars = loaded; }).catch((err) => {
     console.warn("Simulated traffic unavailable", err);
     carsLoading = null;
     current.failed = true;
@@ -2239,9 +2341,11 @@ function getOut(message, dropOff = true) {
   if (ride.trip) return endTrip(message, dropOff);
   if (ride.rider) return getOff(message, dropOff);
   const { pose, yaw, wheel } = ride;
+  motors.stop();
   ride = null;
   delete document.body.dataset.riding;
   delete document.body.dataset.driving;
+  $("screenshotEnter").setAttribute("aria-keyshortcuts", "H");
   cam.clearViewOffset();
   $("carRig").toggleAttribute("hidden", true);
   $("drive").setAttribute("aria-pressed", "false");
@@ -2698,7 +2802,7 @@ async function buildBlock(seq, x, y, force) {
   const [missing, waterfront] = await Promise.all([
     ensureTiles(x, y, state.plain, sightlines?.size ? riverTile : null), studies ? walkWaterfront(modelFor) : null,
     bank || studies || station || waterfrontNear ? packs.riverside.load() : null,
-    visiblePlaza(square, state.plain, x, y) ? packs.extras.load() : null,
+    visiblePlaza(square, state.plain, x, y) || (!state.plain && nearSpecial(x, y, 950)) ? packs.extras.load() : null,
   ]);
   if (seq !== stamp) return;
   // A cached full study can cover a missing tile. Keep valid compact
@@ -4341,9 +4445,9 @@ function draw() {
   if (person && (kaiju || !chasing()) && !abroad && !ride?.beside) person.group.visible = false;
   showWalkerControls();
   yieldTraffic(roof ? null : s, solids, carsShown());
-  if (cars) {
-    cars.night = Math.max(timedLook?.nightFactor ?? liveLook?.nightFactor ?? 0, state.light === "blueHourEmber" ? 0.7 : 0);
-  }
+  const vehicleNight = Math.max(timedLook?.nightFactor ?? liveLook?.nightFactor ?? 0, state.light === "blueHourEmber" ? 0.7 : 0);
+  if (cars) cars.night = vehicleNight;
+  parkSpecial(s, roof, vehicleNight);
   if (summerPreview) summerTime.value = streetTime;
   lighting.setFog(state.plain, roof);
   if (avenue?.life) {
@@ -4896,7 +5000,8 @@ function visitorPhysics(dt) {
     motion.skid = push.delay || Math.hypot(push.vx, push.vy) > .1 ? push : null;
   }
   const to = at(), base = standingHeight(to.x, to.y) + (chasing() ? footing.to : 0);
-  const hit = free && $("detail").hidden && carsShown() && movingInTraffic(motion, to, riding) && cars.contact(motion, to, dt, {
+  const obstacles = carsShown() ? cars : riding && curbside?.group.visible ? curbside : null;
+  const hit = free && $("detail").hidden && obstacles && movingInTraffic(motion, to, riding) && obstacles.contact(motion, to, dt, {
     bike: riding, yaw: state.yaw, feet: motion.feet ?? base,
     still: reducedMotion.matches || state.light === "time",
   });
@@ -5451,7 +5556,7 @@ function frame() {
     dirty = true;
   }
   if (embedTween || embedRide || embedFollow || embedChase) embedStep();
-  if(placeBusy || $("course").open){requestAnimationFrame(frame);return}
+  if (placeBusy || $("course").open) { motors.stop(); requestAnimationFrame(frame); return; }
   timeMachine.tick();
   if (drawing?.animate && !reducedMotion.matches && !document.hidden && domeOrbit()) {
     galleryTime += dt;
@@ -5571,6 +5676,8 @@ function frame() {
   tickQuad(dt);
   syncBikeLoan();
   if (!ride?.drone || !meetup?.waiting) advanceRide(dt);
+  tickParking();
+  trafficAudio(dt);
   if (riding() && needsBlock(loadCenter(), anchor, pendingCenter, ridingReach)) loadBlock().catch(error);
   if (bikes?.visible && !localView) {
     const s = at();
@@ -7074,6 +7181,7 @@ function controls(locate) {
       (e.target.type === "number" && e.key !== "Escape") ||
       (e.target === $("riverStop") && e.key !== "Escape") ||
       e.target === q ||
+      (e.target === $("rideHorn") && (e.key === " " || e.key === "Enter")) ||
       list.contains(e.target) ||
       e.metaKey ||
       e.ctrlKey ||
@@ -7158,6 +7266,11 @@ function controls(locate) {
     if (key(e) === "v" && !e.repeat && ride?.rider) return riderSeat(!ride.seat);
     if (ride?.drone && key(e) === "v" && !e.repeat) return droneView();
     if (key(e) === "v" && !e.repeat && (onFoot() || cycling())) setWalkerView(walker.view === "third" ? "first" : "third");
+    if (ride?.wheel && key(e) === "h" && !e.target.closest?.("input,textarea,select,[contenteditable]")) {
+      e.preventDefault();
+      if (!e.repeat) soundHorn(e);
+      return;
+    }
     if (bikeActive() && key(e) === "b" && !e.repeat) {
       e.preventDefault();
       soundBell();
@@ -7452,6 +7565,13 @@ function controls(locate) {
       e.target.checked = false;
       notice("The Grand Junction proposal could not load.");
     });
+  $("parked").onchange = (e) =>
+    showParking(e.target.checked, e.quiet).catch((err) => {
+      console.warn("Parked cars unavailable", err);
+      carsLoading = null;
+      e.target.checked = false;
+      if (!e.quiet) notice("Illustrative parked cars could not load.");
+    });
   $("cars").onchange = (e) =>
     showCars(e.target.checked, e.asked ?? riders.carTime, { quiet: e.quiet }).catch((err) => {
       console.error(err);
@@ -7542,6 +7662,7 @@ function controls(locate) {
     canvas.focus({ preventScroll: true });
   };
   $("carTake").onclick = takeTheWheel;
+  $("rideHorn").onclick = soundHorn;
   $("riderTake").onclick = steerMyself;
   $("riderOut").onclick = () => getOut("Back on foot.");
   $("riderView").onclick = () => { if (ride?.rider) riderSeat(!ride.seat); };
@@ -7585,6 +7706,11 @@ function controls(locate) {
       control.checked = on;
       // A link to one work still has to say when it can't open.
       control.onchange({ target: control, quiet: !params.has(name) && !location.hash.startsWith("#art=") });
+    }
+    const parking = $("parked"), on = layerValue(params, "parked") === "1";
+    if (parking.checked !== on) {
+      parking.checked = on;
+      parking.onchange({ target: parking, quiet: true });
     }
     const value = layerValue(params, "cars");
     const asked = linkedTrafficTime(readCars(value), readRiders(layerValue(params, "riders")));
@@ -7861,6 +7987,7 @@ async function start() {
     supplement("walk/yard-trees.json.gz?v=@@YARD_TREES@@"),
   ]);
   ({ P, B, water, streets } = cityData);
+  special = plaidSpot(streets);
   onCampus = campusGate(P);
   distanceToWater = riverDistance(water);
   distanceToLake = lakeDistance(water);
