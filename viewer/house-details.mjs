@@ -636,8 +636,8 @@ function approachFor(b) {
 // On these narrow frontages the lot centre is behind foliage or faces
 // the next entrance. Tie each sight line to its model and street feature.
 const frontageViews = new Map([
-  // 28 Willow. Look between the two street trees.
-  ["6003.bin?v=ced1dc24d962", [[5182.352, -2620.674, 5159.939, -2599.025, 12],
+  // 28 Willow. Aim above the sidewalk crowd between the two street trees.
+  ["6003.bin?v=ced1dc24d962", [[5182.352, -2620.674, 5161.25, -2597.72, 15.25],
     streets => streets.walks?.[2340]?.[0]?.slice(52, 56).join() === "51672,-26159,51743,-26186"]],
   // 9 Hamlin. Look toward the gable from Hamlin, clear of 107 Webster.
   ["5352.bin?v=2f1e066f9001", [[5225.537, -3119.312, 5200.697, -3102.212, 10.25],

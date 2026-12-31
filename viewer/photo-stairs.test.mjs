@@ -98,6 +98,11 @@ test("the photo links face the intended building from the mapped street", () => 
     const [x, y, tx, ty] = houseStreetView(b, streets);
     const road = nav.nearest(x, y, { dx: tx - x, dy: ty - y, maxDist: 4 });
     assert.equal(nav.sample(road).name, name);
+    // At Willow the old center ray hit the passing pedestrian before the porch.
+    if (row === 6003) {
+      assert.ok(tx > 5161 && ty > -2598);
+      assert.ok(houseStreetView(b, streets)[4] >= 15);
+    }
     // Face the River Street porch from beyond the long curbside truck.
     if (row === 4642) {
       assert.ok(x < 985 && tx > x && ty > y);
