@@ -40,6 +40,17 @@ The earlier studies of Formaggio Kitchen, the bookstore and the intervening shop
 - **10004 and 10009**. The blue gable and pale green gambrel on the north side of Huron use different slopes and bay depths. **9921 and 9925** have similar roof profiles, but the photos show a red double porch at one and gray siding, dark shutters and an exposed balcony at the other. The 324 Huron view is marked February 2020. The stairs and hedges are estimated within the narrow front yards.
 - **9919, 9922 and 9918**. The front gables on the first pair sit off center. The porticos and three-window groups extend from the rectangular wall. At 306 the image marked July 2020 shows a deep balcony over the front entry. The drive remains open. **10081** uses the two arched doors, stone window caps and basement grille rhythm along 271 Huron.
 
+## Rindge Towers
+
+**12784, 12656 and 12788.** The three towers at 400 and 402 Rindge Avenue keep their City meshes, dated 2010-04-14, with every roof and shaft where the City has it. One plan serves all three. The middle tower, 12784, is turned end for end, so its stair shaft faces west.
+
+* One long wall has 18 columns of windows in three repeating groups of six. The third and fourth in each group are wide. I measured their spacing in the [state's 2025 aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery), which leans far enough to show the whole east face of the middle tower.
+* The opposite wall has 16 columns on either side of a stair shaft with one narrow light to a floor. [Hertz1888, 24 March 2015](https://commons.wikimedia.org/wiki/File:Rindge_Towers_-_March_2015.JPG), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and [Daderot, 31 July 2010](https://commons.wikimedia.org/wiki/File:Mayor_Danehy_Park_-_Cambridge,_MA_-_IMG_0216.JPG), public domain, show this order on two towers. They also show the blank ends, the small windows beside each end shaft and the roof fence.
+* Windows repeat every 8.6 feet down the aerial, which gives 22 rows.
+* The bowed blue-green canopy on the middle tower comes from the same aerial.
+
+I checked these views on December 31, 2026. No open photograph shows the towers from close by. The window sashes, the louvers below them, the doors under the canopy and the plain ground level are estimates. Rooftop equipment on the west tower is left as the City's plain blocks.
+
 ## Fresh Pond
 
 **10713**, the Walter J. Sullivan building at 250 Fresh Pond Parkway. The [Cambridge Water Department brochure, front cover](https://www.cambridgema.gov/-/media/files/waterdepartment/adminforms/waterbrochure.pdf#page=1) shows the stone arch, round lights above the curved window wall, the clock and the building from above. The [public reservation page](https://www.cambridgema.gov/water/freshpondreservation) places the clock facing the reservoir. [Building Design + Construction](https://www.bdcnetwork.com/home/article/55144328/aqua-pura) distinguishes the pond-side clock tower from the taller main entrance tower. The [2025 public tour poster](https://www.cambridgema.gov/-/media/files/waterdepartment/freshpondreservation/programs/2025/wtptour2025poster.pdf) shows the large tower profile. The City exterior photo is a check on the brick and trim. Only the exterior is drawn. The dial is fixed, the long side elevations are approximate and the other building on the lot retains its previous appearance.
