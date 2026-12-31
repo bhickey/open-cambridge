@@ -179,7 +179,7 @@ import {
   aldenLift, aldenPark, nearAlden, fieldLift, nearField, sacramentoField,
   addDecks, addHarvardSquare, addLandmarks, aerialRoof, auburnTree, avenueDistance,
   avenueLayerSteps, blendPaving, blockFinish, bostonSteps, bridgeBackdrop, buildPilot,
-  cambridgeCommon, campusCanopy, cityShapes, clearYardDoors, commuteCar, concordHiker, johnHarvard, CONSISTS, lechmereStation,
+  cambridgeCommon, campusCanopy, cityShapes, clearYardDoors, commuteCar, concordHiker, johnHarvard, CONSISTS, lechmereStation, civilWarMonument,
   courtPaving, courtPlantings, courtTree, createKaiju, dailyBus, distantHeight, districtLayer,
   districtSeats, districtSites, districtStudy, downeySquare, drawApproachSigns, drawnHere,
   drawTactile, eastWalkSteps, elmwoodTrees, ensureTiles, estimatedHeight, exteriorSource,
@@ -3137,6 +3137,7 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
     longyWall(g, x, y, terrain);
     downeySquare(g, x, y, terrain);
     cambridgeCommon(g, x, y, terrain);
+    civilWarMonument(g, x, y, terrain);
     jfkPark(g, x, y, terrain);
     stage.longfellowPark = longfellowPark(g, x, y, terrain, nextMats.grass, streets.footpaths);
     aldenPark(g, x, y, terrain);

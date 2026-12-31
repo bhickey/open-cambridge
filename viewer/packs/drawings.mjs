@@ -43,6 +43,7 @@ export { johnHarvard } from "../john-harvard.mjs";
 export { lechmereStation } from "../lechmere-station.mjs";
 export { downeySquare } from "../downey-square.mjs";
 export { cambridgeCommon, nearCircle } from "../cambridge-common.mjs";
+export { civilWarMonument } from "../civil-war-monument.mjs";
 export { longfellowLift, longfellowPark, nearLongfellowPark } from "../longfellow-park.mjs";
 export { jfkPark, nearPark } from "../jfk-park.mjs";
 export { sheltersAt, railingRest, riverPath, matchingRailings } from "../river-path.mjs";
