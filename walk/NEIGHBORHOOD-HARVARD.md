@@ -33,6 +33,20 @@ Unless otherwise marked, **Assessing** links below point to the City of Cambridg
 * **6634 · 395-3 · Randolph Hall.** The [Harvard Planning record, exterior photograph credited to Beyer Blinder Belle, undated](https://harvardplanning.emuseum.com/sites/details/910C/adams-house--randolph-hall) shows red brick, a light granite foundation, repeated projecting bays and a broken gable line. Seven large and six small peaks in the Bow Street model determined the rhythm. Muntin layout, window depth and the side entrance are inferred.
 * **6784 · 395-4 · 6–8 Linden.** The 2022 site key shows a separate three-story brick building north of the Randolph wings. I followed the eaves at 35 to 37 ft. Trim, spacing and color are generic to the block.
 
+## Brattle Hall
+
+**7349 · 355-8 · Brattle Hall, 40 Brattle Street.** The building is matched to City mesh E-3, dated 2010-04-14. Walls, roof planes, seven dormers, the side bay and both roof vents stay on that mesh. Walk had drawn it as an office with strip windows.
+
+The mesh carries the front marquee down to the ground as a solid block. The near display removes that block and closes the wall behind it, so the marquee hangs over the steps. Geometry, picking and movement keep the City shape.
+
+These sources were checked on 2026-12-31. The drawing contains no photographs.
+
+* [Biruitorul, 19 July 2008](https://commons.wikimedia.org/wiki/File:BrattleTheatreC.JPG), public domain, shows the brick gable straight on, with its arched window, crested marquee, steps and fenced basement areas.
+* [Beyond My Ken, 14 August 2017](https://commons.wikimedia.org/wiki/File:Brattle_Hall,_40_Brattle_Street,_Cambridge,_Massachusetts.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), shows the clapboard side, tall windows, dormers and an awning on the passage.
+* [The City’s 2026 aerial](https://gisserver.cambridgema.gov/arcgis/rest/services/Images/Cambridge_2026/MapServer/export?bbox=758348,2961287,758528,2961457&bboxSR=2249&imageSR=2249&size=1080,1020&format=jpg&f=image) shows green standing-seam metal over the front bay, red-brown shingles behind it, and both square vents.
+
+The brick ends and clapboard sides agree with the exterior record already in Walk. Window sizes, steps, railings and the flag were scaled from the photographs. The windows toward 42 Brattle Street and around the stage are estimates. Restaurant names in the photographs are left out because tenants have changed.
+
 ## Holyoke Street, Holyoke Place and Winthrop
 
 * **6330 · 424-5 · Fly Club.** [Maureen Meister, Buildings of Massachusetts, 2009, pp. 333–334](https://sah-archipedia.org/buildings/MA-01-HS4), distinguishes the generous portico on 2 Holyoke **Place** from the less conspicuous entrances nearby. The lot label is 64 Mt Auburn. The [Crimson’s 2010 photo](https://www.thecrimson.com/article/2010/4/29/house-club-hard-formals/) shows tall classical columns, a pediment and dark doors. The 2010 model closes the opening with a solid gable-ended volume projecting 7.5 ft. Four shafts, two shallow pilasters, a dark panel behind and a pair of roof planes extend the front without cutting away that volume.

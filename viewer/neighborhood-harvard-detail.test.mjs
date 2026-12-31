@@ -10,6 +10,7 @@ import { frontage } from "./district-frontage.mjs";
 import { buildingSite, createTerrain } from "./terrain.js";
 import { studies as older } from "./district-harvard.mjs";
 import { studies, draw } from "./neighborhood-harvard.mjs";
+import { gambrel } from "./neighborhood-harvard-brattle.mjs";
 import { gates } from "./neighborhood-harvard-gates.mjs";
 
 const read = (path) => readFileSync(new URL("../walk/" + path, import.meta.url));
@@ -78,7 +79,8 @@ test("Old Cambridge studies keep their City IDs and leave Square and Yard studie
     const s = studies[row];
     assert.equal(b[0], s.id, String(row));
     assert.equal(b[2], s.type ?? "BLDG");
-    assert.ok(!b[9] && !Object.hasOwn(older, row), String(row));
+    assert.equal(b[9]?.name, s.recorded, String(row));
+    assert.ok(!Object.hasOwn(older, row), String(row));
     assert.equal(Boolean(b[6]), models.has(row), String(row));
     if (row === 8273) {
       assert.ok(!b[6] && s.sourcePeak === null && s.sourceDate === null);
@@ -469,4 +471,31 @@ test("The Mount Auburn return fits inside the original parish footprint", () => 
     assert.ok(b[3].some((ring) => insidePolygon(ring, 10 * x, 10 * y)));
   }
   assert.ok(!wall.walkLevel && !wall.omit);
+});
+
+test("Brattle Hall opens its marquee without changing any other City wall or an edited mesh", () => {
+  const study = studies[7349], model = models.get(7349), size = dimensions(model);
+  assert.deepEqual(stock.get(7349)[6].slice(0, 5), ["2010-04-14", 94.3, "id+overlap", "E-3", study.sourcePeak]);
+  const local = (i) => {
+    const x = model.vertices[3 * i] + 2566, y = model.vertices[3 * i + 1] + 1628;
+    return [0.83867 * y - 0.54464 * x, -0.54464 * y - 0.83867 * x, model.vertices[3 * i + 2] - size.base];
+  };
+  const display = study.displayShape(model, size);
+  assert.equal(display.vertices, model.vertices);
+  assert.equal(display.index.length, model.index.length - 24);
+  const triangles = (shape) => Array.from({ length: shape.index.length / 3 }, (_, i) => [...shape.index.slice(3 * i, 3 * i + 3)]);
+  const before = new Set(triangles(model).map(String)), after = new Set(triangles(display).map(String));
+  const gone = [...before].filter((t) => !after.has(t)), added = [...after].filter((t) => !before.has(t));
+  assert.equal(added.length, 2);
+  // Only the block in front of the door goes, and the wall closes behind it.
+  for (const t of gone) assert.ok(t.split(",").some((i) => local(+i)[1] < -58) && t.split(",").every((i) => local(+i)[2] < 16.6));
+  for (const t of added) assert.ok(t.split(",").every((i) => Math.abs(local(+i)[1] + 55.4) < 0.1));
+  const moved = { ...model, vertices: model.vertices.map((v, i) => (i % 3 === 0 ? v + 20 : v)) };
+  assert.equal(study.displayShape(moved, size), moved);
+  // The trim and green roof follow all five surveyed points of the gable.
+  for (const [a, h] of gambrel)
+    assert.ok(Array.from({ length: model.vertices.length / 3 }, (_, i) => local(i)).some(([A, n, H]) => n < -55 && Math.hypot(a - A, h - H) < 0.15), a + "," + h);
+  const frames = survey(7349), front = frames.find((f) => f.front);
+  for (const f of frames) if (f !== front) assert.deepEqual(record(f), []);
+  assert.ok(record(front, 410).length < record(front, 45).length / 4);
 });
