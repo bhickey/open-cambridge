@@ -426,3 +426,20 @@ These views were checked on 2026-12-31. The drawing contains no photographs.
 The [Memorial Drive review](memorial-review.csv) covered only the Bow Street front of this building. This closer study now takes its place in Walk.
 
 **Estimated:** window spacing on the lane, above the dining hall and on the garden side of the Plympton Street hall, none of which has an open photograph here. The gate's scrolls are simplified. The walls of the inner courtyard stay plain. The lanterns and ball-topped wall in front of the court are left out. The photographs predate the current house renewal, so finished work there may differ.
+
+## Harvard-Yenching Library
+
+**[8958](../walk.html#F_760533_2962893~row-8958) · 241-49 · Harvard-Yenching Library and Institute, 2 Divinity Avenue.** The City's address for the whole block is 2 Oxford Street. Walk had drawn the row as a yellow clapboard house with shutters. The drawing is in [neighborhood-harvard-yenching.mjs](../viewer/neighborhood-harvard-yenching.mjs). Row 17042, across the street, is a chemistry laboratory and not this library.
+
+**Measured.** The City model, E-3 of 2010-04-14, supplies every wall, roof and stair tower. The [USGS lidar of spring 2021](https://www.fisheries.noaa.gov/inport/item/69417) agrees with the five steps along the front and with the level parapet, 38 ft above the ground. The [state's 2025 aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) places the porch and both lions.
+
+**What the photographs show.** Checked on 2026-12-31. The drawing contains no photographs.
+
+* [Shelley Zatsky, Harvard Library, 10 July 2018](https://commons.wikimedia.org/wiki/File:Harvard-Yenching_Library_exterior.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), shows the center straight on. It sets the heights of the stone courses, windows, arches and door.
+* [ajay_suresh, 7 November 2025](https://commons.wikimedia.org/wiki/File:The_Harvard-Yenching_Library_(54939979297).jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shows the south half and the start of the end pavilion.
+* [Another Believer, 9 November 2019](https://commons.wikimedia.org/wiki/File:Cambridge,_Massachusetts_(2019)_-_111.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), shows the lions, porch and tablet from close by.
+* [Daderot, 25 May 2008](https://commons.wikimedia.org/wiki/File:Harvard-Yenching_Institute,_Harvard_University.jpg), public domain, shows the north half. Daderot's close views of the roundels, such as [this ram](https://commons.wikimedia.org/wiki/File:Harvard-Yenching_Institute_decoration_-_DSC05387.JPG), are CC0.
+
+**What the drawing changes.** The City model closes the roof balustrade into a solid wall. The near drawing lowers that wall by 3 ft and draws brick piers and open stone balusters to the same height.
+
+**Estimated.** The two short sides repeat the front's bays, because no open photograph here shows them. The rear windows are plain guesses. The second window in each end pavilion is a guess from the spacing of the roundels. The lions and roundels are simplified, and four roundel designs repeat. The tablet over the door has no lettering here. Window air conditioners are left out. The front walk is brick in the photographs but keeps Walk's concrete.

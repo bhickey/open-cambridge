@@ -39,6 +39,7 @@ import { busch, drawBusch } from "./neighborhood-harvard-busch.mjs";
 import { langdell, drawLangdell } from "./neighborhood-harvard-langdell.mjs";
 import { pudding, drawPudding } from "./neighborhood-harvard-pudding.mjs";
 import { westmorly, drawWestmorly } from "./neighborhood-harvard-westmorly.mjs";
+import { yenching, drawYenching } from "./neighborhood-harvard-yenching.mjs";
 export const studies = {
   ...kennedy,
   ...winthrop,
@@ -79,6 +80,7 @@ export const studies = {
   ...langdell,
   ...pudding,
   ...westmorly,
+  ...yenching,
 };
 export function draw(f, p, s) {
   return (
@@ -120,6 +122,7 @@ export function draw(f, p, s) {
     drawBusch(f, p, s) ||
     drawLangdell(f, p, s) ||
     drawPudding(f, p, s) ||
-    drawWestmorly(f, p, s)
+    drawWestmorly(f, p, s) ||
+    drawYenching(f, p, s)
   );
 }
