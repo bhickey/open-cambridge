@@ -5,6 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { drawnOnFootprint } from "./shared-peak.mjs";
 import { dimensions, fallback, wallPlanes } from "./building-geometry.mjs";
 import { districtFrames } from "./district-frames.mjs";
+import { insidePolygon } from "./footprint.mjs";
 import { frontage } from "./district-frontage.mjs";
 import { buildingSite, createTerrain } from "./terrain.js";
 import { studies as older } from "./district-harvard.mjs";
@@ -48,7 +49,7 @@ function survey(row) {
     xs = ring.filter((_, i) => i % 2 === 0),
     ys = ring.filter((_, i) => i % 2);
   b.box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map((t) => 0.1 * t);
-  const shape = (drawnOnFootprint(b, s) ? undefined : models.get(row)) ?? fallback(b, s.height);
+  const shape = (drawnOnFootprint(b, s) ? undefined : models.get(row)) ?? s.fittedFallback?.(b) ?? fallback(b, s.height);
   const { faces } = wallPlanes(shape, dimensions(shape), b[7]?.[2], b[8]?.[2], null, (t) => roof.push(t));
   const frames = districtFrames(b, faces, s, streets).map(({ f }) => f);
   assert.equal(frames.filter((f) => f.front).length, 1, String(row));
@@ -79,7 +80,14 @@ test("Old Cambridge studies keep their City IDs and leave Square and Yard studie
     assert.equal(b[2], s.type ?? "BLDG");
     assert.ok(!b[9] && !Object.hasOwn(older, row), String(row));
     assert.equal(Boolean(b[6]), models.has(row), String(row));
-    if (row === 8418) {
+    if (row === 8273) {
+      assert.ok(!b[6] && s.sourcePeak === null && s.sourceDate === null);
+      assert.equal(s.sourceHeight, b[1]);
+      assert.equal(s.peak, 94.2);
+      assert.equal(s.height, 21.22);
+      assert.equal(s.ring, JSON.stringify(b[3]));
+      assert.equal(s.sourceParcels, JSON.stringify(b[5]));
+    } else if (row === 8418) {
       assert.ok(!b[6] && s.sourceHeight === b[1] && s.sourceHeight === 59.1);
       assert.equal(s.height, 14.2);
       assert.equal(s.peak, 53);
@@ -281,4 +289,130 @@ test("Friends link fits the retained neighboring eaves and ridge at current terr
   assert.equal(slope.length, 18);
   assert.ok(slope.every(([, , h]) => h > ceiling + 0.95));
   assert.equal(slope.filter(([x, z, h]) => x < -26 && z > -19 && z < -18 && h > 15.4).length >= 1, true);
+});
+
+test("St. John’s keeps the stair turret separate from the asymmetric spire and its terminal", () => {
+  const [front, ...sides] = survey(8355);
+  const b = stock.get(8355);
+  assert.equal(b[1], 136.1);
+  assert.deepEqual(b[5], [[4104, 100]]);
+  assert.equal(b[6][4], 121.13);
+  // The west return is shortened by the stair turret. It has a single
+  // opening, while the full Brattle Street face has two.
+  const west = sides.find((f) => f.bearing > 276 && f.bearing < 277 && f.h > 55);
+  for (const [dist, mobile] of [[46, false], [85, true], [327, true]]) {
+    const ops = record(front, dist, mobile);
+    const slats = (items) => items.filter((op) =>
+      op[0] === "box" && op[2] > 40 && op[2] < 50 && op[4] > 3 && op[5] > 1.6 && op[5] < 1.7);
+    assert.equal(slats(ops).length, 8);
+    assert.equal(slats(record(west, dist, mobile)).length, 4);
+    const cap = ops.filter(([kind, path, d, c, plane]) =>
+      kind === "form" && plane === "plan" &&
+      path.every(([x, y, z]) => x < 2 && y > 47 && y < 57 && z < -9));
+    assert.equal(cap.length, 15 * 4);
+    const shaft = ops.filter(([kind, x, y, z, w, h]) => kind === "column" && y > 120 && h > 8);
+    assert.equal(shaft.length, 1);
+    const [, x, y, z, , h] = shaft[0];
+    assert.ok(Math.abs(x - 10.75) < 0.02 && Math.abs(z + 10.99) < 0.02);
+    assert.ok(y + h > 135 && y + h <= b[1]);
+    assert.equal(ops.filter(([kind, u, v, d, width]) =>
+      kind === "box" && u === x && d === z && v > y && v < y + h && width > 4).length, 1);
+  }
+});
+
+test("Longfellow Park closes the stepped roof on the current outline and keeps the porch open", () => {
+  const b = stock.get(8273), s = studies[8273];
+  const { vertices, index } = s.fittedFallback(b);
+  const ring = b[3][0][0], edges = new Map();
+  const at = i => vertices.slice(i * 3, i * 3 + 3);
+  let roofArea = 0, outlineArea = 0;
+  for (let i = 0; i < index.length; i += 3) {
+    const face = index.slice(i, i + 3), [a, b, c] = face.map(at);
+    for (let j = 0; j < 3; j++) {
+      const edge = [face[j], face[(j + 1) % 3]].sort((a, b) => a - b).join("/");
+      edges.set(edge, (edges.get(edge) || 0) + 1);
+    }
+    if (Math.min(a[2], b[2], c[2]) > 0)
+      roofArea += ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2;
+  }
+  for (let i = 0; i < ring.length; i += 2) {
+    const k = (i + 2) % ring.length;
+    outlineArea += (ring[i] * ring[k + 1] - ring[i + 1] * ring[k]) / 200;
+  }
+  assert.ok(Math.abs(roofArea - Math.abs(outlineArea)) < 0.001);
+  assert.ok([...edges.values()].every(n => n === 2));
+  assert.deepEqual(new Set(vertices.filter((_, i) => i % 3 === 2)), new Set([0, 12.05, 21.22]));
+  const [front, ...rest] = survey(8273);
+  const pen = Object.fromEntries(["box", "column", "sign", "form", "glass", "apron"].map(kind => [kind, () => {}]));
+  const frames = [front, ...rest].map(f => ({ ...f, fine: true, mobile: false, dist: 41 }));
+  for (const f of frames) draw(f, pen, s);
+  assert.equal(frames[0].recess, 7.12);
+  assert.deepEqual(frames.filter(f => f.omit).map(f => Math.round(f.w * 100)).sort(), [702, 721]);
+  for (const [dist, mobile] of [[41, false], [85, true], [760, true]]) {
+    const ops = record(front, dist, mobile);
+    const tips = ops.filter(([kind, path]) => kind === "form" &&
+      path.some(([, y]) => y > 90) && projectedArea(path, "plan") > 1);
+    assert.equal(tips.length, 8);
+    for (const [, path] of tips) assert.deepEqual(path[2], [12.41, b[1], -11.04]);
+    assert.equal(ops.filter(([kind, x, y, z, d, h]) =>
+      kind === "column" && Math.abs(z + 0.7) < 0.02 && h > 14).length, 4);
+    assert.equal(ops.filter(([kind]) => kind === "sign").length, 0);
+  }
+});
+
+test("Holy Trinity keeps its cross on the conical roof and its hall entrance facing Sparks Street", () => {
+  const b = stock.get(9157), study = studies[9157];
+  assert.equal(study.sourceParcels, JSON.stringify(b[5]));
+  assert.equal(study.sourcePeak, b[6][4]);
+  assert.equal(study.sourceDate, b[6][0]);
+  assert.equal(study.sourceHeight, 93);
+  const frames = survey(9157), [front] = frames;
+  const fit = (bearing, width) => {
+    const found = frames.filter(f => Math.abs(f.bearing - bearing) < 0.03 && Math.abs(f.w - width) < 0.03);
+    assert.equal(found.length, 1);
+    return found[0];
+  };
+  const hall = fit(68.9, 21.8), arcade = fit(69.57, 25.18), southwest = fit(160.17, 87.84);
+  const cone = front.roof.filter(tri => tri.some(([x, y, z]) => z > 87));
+  assert.equal(cone.length, 16);
+  const [X, Y, summit] = cone[0].find(([x, y, z]) => z > 87);
+  const x = (X - front.X) * front.u + (Y - front.Y) * front.v;
+  const z = (X - front.X) * front.v - (Y - front.Y) * front.u;
+  for (const [dist, mobile] of [[37, false], [68, true], [311, true]]) {
+    const top = record(front, dist, mobile);
+    const panels = top.filter(([op, path, d, c, side]) =>
+      op === "form" && side === "plan" && path.some(([, y]) => y > 87));
+    assert.equal(panels.length, 3 * cone.length);
+    const upright = top.filter(([op, a, h, t, w, rise]) =>
+      op === "box" && a === x && t === z && h === summit && rise > 4);
+    assert.equal(upright.length, 1);
+    assert.ok(upright[0][2] + upright[0][5] <= b[1]);
+    const porch = record(hall, dist, mobile);
+    assert.equal(porch.filter(([op, a, h, t, w, rise]) => op === "column" && rise > 9).length, 4);
+    assert.equal(record(southwest, dist, mobile).filter(([op]) => op === "column").length, 0);
+    assert.equal(record(arcade, dist, mobile).filter(([op]) => op === "glass").length, 5);
+    assert.ok(porch.every(([op]) => op !== "sign"));
+  }
+});
+
+test("church approach paving stops clear of public road surfaces", () => {
+  for (const row of [8355, 8273, 9157]) {
+    let paths = 0;
+    for (const f of survey(row)) {
+      for (const [kind, path] of record(f)) {
+        if (kind !== "apron") continue;
+        paths++;
+        for (const [i, [x, z]] of path.entries()) {
+          const [a, b] = path[(i + 1) % path.length];
+          const n = Math.ceil(Math.hypot(a - x, b - z) / 3);
+          for (let j = 0; j < n; j++) {
+            const along = x + j * (a - x) / n, out = z + j * (b - z) / n;
+            const X = f.X + along * f.u + out * f.v, Y = f.Y + along * f.v - out * f.u;
+            assert.ok(!streets.roads.some(p => insidePolygon(p, 10 * X, 10 * Y)), row + " paving at " + [X, Y]);
+          }
+        }
+      }
+    }
+    assert.ok(paths > 0, String(row));
+  }
 });

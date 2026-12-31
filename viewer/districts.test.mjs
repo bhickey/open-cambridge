@@ -17,6 +17,7 @@ import { createWalls } from "./roam.mjs";
 import { districtStop, districtStops, districtFocus } from "./district-stops.mjs";
 import { returnBands, stationWork, districtSites, districts, neighborhoods, districtStudy, districtHeight } from "./districts.mjs";
 import { districtFrames, openWallRuns } from "./district-frames.mjs";
+import { illustrateBank } from "./memorial-layer.mjs";
 import { finishes } from "./district-wall.mjs";
 import { smokedBlinds, screenedGlass } from "./screened-glass.mjs";
 import { glassBlock } from "./glass-blocks.mjs";
@@ -58,7 +59,7 @@ test("skyline and block selection respect the same terrain requirement as fitted
   }
 });
 
-test("every study has a unique, current, previously generic wall", () => {
+test("every study has a unique current wall and only the Longfellow meetinghouse supersedes a reviewed waterfront study", () => {
   assert.equal(wanted.size, plans.length);
   assert.equal(byRow.size, plans.length);
   const pilots = new Set(selectPilot(0, 0, 100000).map((site) => site.id));
@@ -86,7 +87,8 @@ test("every study has a unique, current, previously generic wall", () => {
         !westHeight(b) &&
         // A study may sit beside an exterior record only by naming it.
         (!b[9] || (study.recorded && study.recorded === b[9].name)) &&
-        !reviewed.has(row),
+        (!reviewed.has(row) || (row === 8273 && b[0] === "305-6" && b[1] === 94.2 &&
+          !b[6] && study.sourcePeak === null && study.peak === b[1] && study.fittedFallback?.(b))),
       "already claimed " + row,
     );
     assert.equal(hasModel(row), !!b[6], String(row));
@@ -129,6 +131,26 @@ test("every study has a unique, current, previously generic wall", () => {
       matched[6] = ["2018-04-12", 90, "id+overlap", "E-1", b[1]];
       assert.equal(districtStudy(matched), undefined);
     }
+  }
+});
+
+test("the exact Longfellow Park outline reserves the earlier waterfront study before either renderer starts", () => {
+  const b = byRow.get(8273), study = districtStudy(b);
+  const bank = JSON.parse(read("walk/memorial-buildings.json")).find(([row]) => row === b[4]);
+  assert.equal(bank[7], "305-6");
+  const historicalPeak = Math.max(...bank[5].filter((v, i) => i % 3 === 2)) / 10;
+  assert.ok(Math.abs(historicalPeak - 40.26) < 0.001);
+  const records = new Map([[8273, bank]]);
+  for (const terrain of [false, true]) for (const offset of [0, 760]) {
+    const active = districtSites([b], b.box[0] - offset, b.box[1], true, hasModel, null, null, terrain);
+    assert.equal(active.get(8273), study);
+    const reserved = new Set(active.keys());
+    // Neither Walk nor Circuit may submit a second set of walls here.
+    assert.equal(illustrateBank(null, [b], byRow, records, new Set(), reserved).size, 0);
+  }
+  for (const other of [b.with(3, []), b.with(5, []), b.with(1, 40.26), b.with(6, ["2030", 100, "", "", 94.2])]) {
+    assert.equal(districtStudy(other), undefined);
+    assert.equal(study.fittedFallback(other), undefined);
   }
 });
 
