@@ -106,6 +106,7 @@ export let serviceFinish, summerTurfSteps, summerBank, summerPlantingSteps, summ
   longfellowLift, longfellowPark, nearLongfellowPark,
   cambridgeCommon, nearCircle, civilWarMonument, jfkPark, nearPark, aldenLift, aldenPark, nearAlden, fieldLift, nearField, sacramentoField,
   charlesSumner, islandLift, nearSumner,
+  johnstonGate, nearJohnston,
   sheltersAt, railingRest, riverPath, matchingRailings,
   selectPilot, cityShapes, walkPilot, farCitySteps, aerialRoof, roofLevels, bostonSteps, neighborSteps;
 export const drawings = lazy(() => import("./packs/drawings.mjs"), (m) => ({
@@ -124,6 +125,7 @@ export const drawings = lazy(() => import("./packs/drawings.mjs"), (m) => ({
   longfellowLift, longfellowPark, nearLongfellowPark,
   cambridgeCommon, nearCircle, civilWarMonument, jfkPark, nearPark, aldenLift, aldenPark, nearAlden, fieldLift, nearField, sacramentoField,
   charlesSumner, islandLift, nearSumner,
+  johnstonGate, nearJohnston,
   sheltersAt, railingRest, riverPath, matchingRailings,
   selectPilot, cityShapes, walkPilot, farCitySteps, aerialRoof, roofLevels, bostonSteps, neighborSteps,
 } = m), manifest.drawings);
