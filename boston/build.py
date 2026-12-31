@@ -17,6 +17,11 @@ from scipy.spatial import cKDTree
 from shapely.geometry import LineString, MultiPolygon, Polygon, box
 from shapely.ops import unary_union
 
+if __package__:
+    from .roof_colors import attach
+else:
+    from roof_colors import attach
+
 ROOT = Path(__file__).parent.parent
 OX, OY = 761000, 2963000
 WEST, SOUTH, EAST, NORTH = -9800, -13500, 16400, -1300
@@ -257,6 +262,7 @@ def main(folder):
             "box": [WEST, SOUTH, EAST, NORTH], "points": [v for p in points for v in p], "tris": tris, "shore": shore,
             "grid": {"step": STEP, "cols": grid.shape[1], "values": [round(float(v) * 10) for v in grid.ravel()]},
             "buildings": out, "trees": trees}
+    attach(data)
     raw = json.dumps(data, separators=(",", ":")).encode()
     (ROOT / "walk/boston.json.gz").write_bytes(gzip.compress(raw, 9, mtime=0))
     print(len(out), "buildings,", tall, "over 150 ft,", len(trees) // 3, "trees,", len(points), "ground points,", len(tris) // 3, "triangles")
