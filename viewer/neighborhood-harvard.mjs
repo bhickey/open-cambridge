@@ -4,6 +4,7 @@ import { kennedy, drawKennedy } from "./neighborhood-harvard-kennedy.mjs";
 import { winthrop, drawWinthrop } from "./neighborhood-harvard-winthrop.mjs";
 import { adams, drawAdams } from "./neighborhood-harvard-adams.mjs";
 import { anchors, drawAnchors } from "./neighborhood-harvard-anchors.mjs";
+import { memorialHall, drawMemorialHall } from "./neighborhood-harvard-memorial.mjs";
 import { clubs, drawClubs } from "./neighborhood-harvard-clubs.mjs";
 import { cottages, drawCottages } from "./neighborhood-harvard-cottages.mjs";
 import { corners, drawCorners } from "./neighborhood-harvard-corners.mjs";
@@ -36,6 +37,7 @@ export const studies = {
   ...winthrop,
   ...adams,
   ...anchors,
+  ...memorialHall,
   ...clubs,
   ...cottages,
   ...corners,
@@ -70,6 +72,7 @@ export function draw(f, p, s) {
     drawWinthrop(f, p, s) ||
     drawAdams(f, p, s) ||
     drawAnchors(f, p, s) ||
+    drawMemorialHall(f, p, s) ||
     drawClubs(f, p, s) ||
     drawCottages(f, p, s) ||
     drawCorners(f, p, s) ||
