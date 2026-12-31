@@ -121,6 +121,7 @@ import { streetViewURL, gridHeading } from "./streetlinks.mjs";
 import { createTrips } from "./trips.js";
 import { crownSize } from "./distant-trees.mjs";
 import { createCrowns, frameBoat, frameChase, frameResponse, frameRide, rideHeading, seatRide, setRiderView, tripSeat } from "./ride-camera.js";
+import { trafficSound } from "./traffic-sound.mjs";
 import { Held, rideControls } from "./ride-controls.js";
 import { screenshotMode } from "./screenshot-mode.mjs";
 import { airTraffic, flyby, frameFlight, presetStart } from "./walk-air.mjs";
@@ -1227,6 +1228,7 @@ function takeTheWheel() {
   $("carPower").textContent = ride.plaid ? "Power" : "Boost";
   seatView(false);
   document.body.dataset.driving = "";
+  $("screenshotEnter").removeAttribute("aria-keyshortcuts");
   $("trafficSpeed").textContent = Math.round(Math.abs(ride.pose?.mph ?? 0)) + " mph";
   canvas.focus({ preventScroll: true });
   carsUI = 0;
@@ -1240,7 +1242,7 @@ function takeTheWheel() {
     seatView(false);
     return notice("The car drives on by itself. Slide to steer.", 4500);
   }
-  notice($("carPad").offsetWidth ? "Hold Go to drive. Steer with the arrows." : "W or ↑ to go, S or ↓ to brake and reverse, A and D or ← and → to steer, Space to boost. F to get out.", 6500);
+  notice($("carPad").offsetWidth ? "Hold Go to drive. Steer with the arrows." : "W or ↑ to go, S or ↓ to brake and reverse, A and D or ← and → to steer, Space to boost. H to honk. F to get out.", 6500);
 }
 const PACE = 25 * 1.467, PUSH = 40 * 1.467; // ft/s a car keeps by itself on a phone, and with Boost held
 const thumbs = rideControls({ $, held, act: {
@@ -1263,6 +1265,32 @@ const thumbs = rideControls({ $, held, act: {
     $("roof").click();
   },
 } });
+const motors = trafficSound();
+function audibleTraffic() {
+  return carsShown() && !document.hidden && !localView && !state.roof && !state.plain &&
+    !ride?.trip && !thumbs.paused && (rideInCar() || (!reducedMotion.matches && state.light !== "time"));
+}
+function soundHorn(e) {
+  if (!ride?.wheel || !audibleTraffic() || !cars.chosen?.wheel) return;
+  const music = $("music");
+  if (music.muted) return notice("Sound is muted.", 1600);
+  // A keyboard-only driver may not have clicked the canvas yet. Let
+  // the existing music control unlock its context on the real gesture.
+  if (e.isTrusted && (!music.started || music.score?.ctx.state === "suspended")) music.begin?.();
+  if (!motors.honk(music, cars.chosen) && music.score?.ctx.state === "suspended")
+    ride.hornUntil = performance.now() + 250;
+}
+function trafficAudio(dt) {
+  if (!audibleTraffic()) return motors.stop();
+  const driver = ride?.wheel && cars.chosen?.wheel ? cars.chosen : null, music = $("music");
+  if (driver && ride.hornUntil && music.score?.ctx.state === "running") {
+    if (performance.now() < ride.hornUntil) motors.honk(music, driver);
+    ride.hornUntil = 0;
+  }
+  motors.update(music, dt, cam, cars.streetCars, driver, ride?.throttle ?? 0, pocket.matches);
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) motors.stop(); });
+addEventListener("pagehide", motors.stop);
 function showThumbs() {
   const wheel = !!ride?.wheel && !!ride.pose;
   thumbs.update(wheel ? { mode: "car", name: ride.target.route, mph: ride.pose.mph, waiting: ride.waiting, plaid: ride.plaid }
@@ -1299,6 +1327,8 @@ function steerCar(dt) {
   const live = trains?.visible && trains.bodies, proposed = gj?.visible && gj.bodies;
   const rails = live?.length && proposed?.length ? live.concat(proposed) : live?.length ? live : proposed;
   const w = cars.steer(input, dt, carBlocked, rails);
+  ride.throttle = input.brake ? (w.back ? .45 : 0) : input.boost ? 1 :
+    input.gas ? (input.pace && w.speed >= input.pace - 1 ? .22 : .82) : 0;
   // The speed display updates before the next input frame. Remember a stop
   // now, even when the driver releases Brake as soon as the display hits 0.
   if (input.pace && brake && Math.abs(w.speed) < 1.467) ride.waiting = true;
@@ -2311,9 +2341,11 @@ function getOut(message, dropOff = true) {
   if (ride.trip) return endTrip(message, dropOff);
   if (ride.rider) return getOff(message, dropOff);
   const { pose, yaw, wheel } = ride;
+  motors.stop();
   ride = null;
   delete document.body.dataset.riding;
   delete document.body.dataset.driving;
+  $("screenshotEnter").setAttribute("aria-keyshortcuts", "H");
   cam.clearViewOffset();
   $("carRig").toggleAttribute("hidden", true);
   $("drive").setAttribute("aria-pressed", "false");
@@ -5524,7 +5556,7 @@ function frame() {
     dirty = true;
   }
   if (embedTween || embedRide || embedFollow || embedChase) embedStep();
-  if(placeBusy || $("course").open){requestAnimationFrame(frame);return}
+  if (placeBusy || $("course").open) { motors.stop(); requestAnimationFrame(frame); return; }
   timeMachine.tick();
   if (drawing?.animate && !reducedMotion.matches && !document.hidden && domeOrbit()) {
     galleryTime += dt;
@@ -5645,6 +5677,7 @@ function frame() {
   syncBikeLoan();
   if (!ride?.drone || !meetup?.waiting) advanceRide(dt);
   tickParking();
+  trafficAudio(dt);
   if (riding() && needsBlock(loadCenter(), anchor, pendingCenter, ridingReach)) loadBlock().catch(error);
   if (bikes?.visible && !localView) {
     const s = at();
@@ -7148,6 +7181,7 @@ function controls(locate) {
       (e.target.type === "number" && e.key !== "Escape") ||
       (e.target === $("riverStop") && e.key !== "Escape") ||
       e.target === q ||
+      (e.target === $("rideHorn") && (e.key === " " || e.key === "Enter")) ||
       list.contains(e.target) ||
       e.metaKey ||
       e.ctrlKey ||
@@ -7232,6 +7266,11 @@ function controls(locate) {
     if (key(e) === "v" && !e.repeat && ride?.rider) return riderSeat(!ride.seat);
     if (ride?.drone && key(e) === "v" && !e.repeat) return droneView();
     if (key(e) === "v" && !e.repeat && (onFoot() || cycling())) setWalkerView(walker.view === "third" ? "first" : "third");
+    if (ride?.wheel && key(e) === "h" && !e.target.closest?.("input,textarea,select,[contenteditable]")) {
+      e.preventDefault();
+      if (!e.repeat) soundHorn(e);
+      return;
+    }
     if (bikeActive() && key(e) === "b" && !e.repeat) {
       e.preventDefault();
       soundBell();
@@ -7623,6 +7662,7 @@ function controls(locate) {
     canvas.focus({ preventScroll: true });
   };
   $("carTake").onclick = takeTheWheel;
+  $("rideHorn").onclick = soundHorn;
   $("riderTake").onclick = steerMyself;
   $("riderOut").onclick = () => getOut("Back on foot.");
   $("riderView").onclick = () => { if (ride?.rider) riderSeat(!ride.seat); };
