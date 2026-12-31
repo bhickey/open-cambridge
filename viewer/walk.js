@@ -176,7 +176,7 @@ import {
   aldenLift, aldenPark, nearAlden, fieldLift, nearField, sacramentoField,
   addDecks, addHarvardSquare, addLandmarks, aerialRoof, auburnTree, avenueDistance,
   avenueLayerSteps, blendPaving, blockFinish, bostonSteps, bridgeBackdrop, buildPilot,
-  cambridgeCommon, campusCanopy, cityShapes, clearYardDoors, commuteCar, concordHiker, CONSISTS,
+  cambridgeCommon, campusCanopy, cityShapes, clearYardDoors, commuteCar, concordHiker, lechmereStation, CONSISTS,
   courtPaving, courtPlantings, courtTree, createKaiju, dailyBus, distantHeight, districtLayer,
   districtSeats, districtSites, districtStudy, downeySquare, drawApproachSigns, drawnHere,
   drawTactile, eastWalkSteps, elmwoodTrees, ensureTiles, estimatedHeight, exteriorSource,
@@ -3088,6 +3088,7 @@ function* assembleBlockSteps(seq, x, y, force, bank, station, missing, records, 
   yield* drapePropsSteps(g, terrain, surfaceCount);
   if (frontages) {
     concordHiker(g, x, y, terrain);
+    lechmereStation(g, x, y, terrain);
     longyWall(g, x, y, terrain);
     downeySquare(g, x, y, terrain);
     cambridgeCommon(g, x, y, terrain);
