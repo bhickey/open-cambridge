@@ -610,7 +610,7 @@ class Building:
             s.add(f"{p['name']} {i + 1}", p.get("material", "trim"), p["from"], m)
 
     def steps(s, p):
-        """Steps leading outward from the edge `at` of a floor at `z`, down to measured ground (or `to`). `count` includes the floor."""
+        """Steps leading outward from the edge `at` of a floor at `z`, down to measured ground (or `to`). `count` includes the floor. `open` leaves air below them."""
         ax, sg = SIDE[p["wall"]]
         (u0, u1), n, run = p["span"], p["count"], p.get("run", 0.95)
         mid = (u0 + u1) / 2
@@ -624,6 +624,9 @@ class Building:
         to = p.get("to", s.ground(e, mid) if ax == 0 else s.ground(mid, e))
         r = (p["z"] - to) / n
         print(f"  {p['name']}: {n} risers of {r * 12:.1f} in")
+        s.stair_rails(p, n, run, r, to)
+        if p.get("open"):
+            return s.flight(p, n, run, r, to)
         wrap = p.get("wrap", [0, 0])
         s.add(
             p["name"],
@@ -645,6 +648,50 @@ class Building:
                 ]
             ),
         )
+
+    def flight(s, p, n, run, r, to):
+        """Open steps: a board for each tread between two sloping side boards, with air below."""
+        if any(p.get("wrap", [0, 0])):
+            raise SystemExit(f'{p["name"]}: "wrap" turns corners on solid steps only. Leave it out, or leave out "open"')
+        u0, u1 = p["span"]
+        deep, back, far = r + 0.35, p.get("back", 0.2), run * (n - 1)
+        side = 0.16
+        m = [s.on(p["wall"], p["at"], u0 + side / 2, u1 - side / 2, run * (k - 1), run * k + 0.06, p["z"] - r * k - 0.16, p["z"] - r * k) for k in range(1, n)]
+        slope = r / run
+        for u in (u0, u1 - side):  # the top edge of each board passes through the front edges of the treads
+            m.append(
+                hull(
+                    [
+                        s.spot(p["wall"], p["at"], d, v, p["z"] - slope * d - z)
+                        for d in (-back, far + 0.06)
+                        for v in (u, u + side)
+                        for z in (0, deep)
+                    ]
+                )
+                ^ s.on(p["wall"], p["at"], u0, u1, -back, far + 0.06, to - 0.15, p["z"] - 0.02)
+            )
+        s.add(p["name"], p.get("material", "deck"), p["from"], total(m))
+
+    def stair_rails(s, p, n, run, r, to):
+        """Handrails up a flight, with a post at each end. `low` and `high` are the two ends of `span`."""
+        want = p.get("rail")
+        if not want:
+            return
+        sides = {True: ("low", "high"), "both": ("low", "high"), "low": ("low",), "high": ("high",)}.get(want)
+        if sides is None:
+            raise SystemExit(f'{p["name"]}: "rail" on steps is true, "low" or "high", the end of "span" it stands on')
+        h, far, w = p.get("rail_h", 2.9), run * (n - 1), 0.17
+        for name in sides:
+            u = p["span"][0] + w if name == "low" else p["span"][1] - w
+            ends = [s.spot(p["wall"], p["at"], d, u, z) for d, z in ((0, p["z"]), (far, to + r))]
+            m = rail_members(dict(line=ends, h=h))
+            for (x, y, z), foot in zip(ends, (p["z"] - r, to)):
+                m.append(box(x - w, x + w, y - w, y + w, foot - 0.1, z + h + 0.1))
+            s.add(f"{p['name']} rail {name}", p.get("rail_material", p.get("material", "deck")), p["from"], total(m))
+
+    def spot(s, wall, at, d, u, z):  # a point d outward from a wall, u along it
+        ax, sg = SIDE[wall]
+        return [at + sg * d, u, z] if ax == 0 else [u, at + sg * d, z]
 
     def rail(s, p):
         s.add(p["name"], p.get("material", "trim"), p["from"], total(rail_members(p)))
