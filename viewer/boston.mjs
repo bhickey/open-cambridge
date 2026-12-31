@@ -15,6 +15,7 @@ import { clear, haze } from "./river-haze.mjs";
 import { bostonBank } from "./boston-bank.mjs";
 import { riverWater } from "./memorial-water.mjs";
 import shores from "../walk/memorial-waterfront.json" with { type: "json" };
+import { campusClearings } from "./boston-campuses.mjs";
 import { underComputingCenter } from "./boston-cds.mjs";
 import { kit, landmarks, REPLACED } from "./boston-landmarks.mjs";
 import { clearing as newell } from "./newell-boathouse.mjs";
@@ -535,7 +536,8 @@ export function* bostonSteps({ data, map = null, river = null, compact = false, 
     }
   for (let i = 0; i < data.trees.length; i += 3) {
     const x = data.trees[i], y = data.trees[i+1];
-    if (!planted.has(spot(x,y)) && !underComputingCenter(x,y)) tile(x,y).trees.push(i);
+    if (planted.has(spot(x,y)) || underComputingCenter(x,y) || campusClearings.some(r => inside(r,x,y))) continue;
+    tile(x,y).trees.push(i);
   }
   const { walls, leaf } = yield* fill(group, { tiles, trees: data.trees, groundAt, compact, detailed });
   const special = yield* landmarks({ walls, groundAt, compact, detailed });

@@ -17,6 +17,14 @@ To check a footprint, open the indicated tile in the OBJ collection, find the Mo
 | CITGO sign, former site | F_5 | BOS-28475-XE9XF-S4E2Z | 2011-04-04 | 186.6 |
 | Massachusetts State House | H_4 | BOS-1WKHX-X382F-V5VL1 | 2011-04-04 | 241.7 |
 | Baker Library | E_3 | BOS-H7QKB-GC1U7-CE4ZV | 2011-04-04 | 134.5 |
+| BU Law Tower and Redstone Building | F_4 | BOS-C0HYN-NXC44-65EJZ | 2021-04-01 | 286.9 |
+| Student Village I, 10 Buick Street | E_4 | BOS-E6DAH-DDRMN-TBTTN | 2011-04-04 | 260.4 |
+| Hamilton Hall | E_3 | BOS-T1FM0-YIOK5-DXBUO | 2011-04-04 | 64.4 |
+| Mellon Hall | E_3 | BOS-C72KW-ULTEY-SHIEX | 2011-04-04 | 63.9 |
+| McArthur Hall | E_3 | BOS-2VF3G-4MRCS-1OL1K | 2011-04-04 | 98.2 |
+| Tata Hall | E_3 | BOS-0XF12-2DEEP-ZAXZ2 | 2021-04-01 | 89.6 |
+| Klarman Hall | E_3 | BOS-IN624-XR36U-6TMMU | 2021-04-01 | 77.4 |
+| Spangler Center | E_3 | BOS-MD5HZ-820N4-RGXL0 | 2011-04-04 | 81.5 |
 | Student Village II | E_4 | BOS-TQNC9-8FYM9-4N282 | 2011-04-04 | 359.8 |
 | Claflin and Sleeper | E_4 | BOS-ZMNZZ-2TPGY-523XN | 2011-04-04 | 187.6 |
 | Rich and Case | E_4 | BOS-L50TI-4839C-5MKP0 | 2011-04-04 | 188.2 |
@@ -53,6 +61,18 @@ The following Wikimedia Commons photographs helped check the drawing. The first 
 * 4300streetcar, [October 29, 2024](https://commons.wikimedia.org/wiki/File:MBTA_buses_at_Kenmore_Oct_2024.jpg) and [March 23, 2025](https://commons.wikimedia.org/wiki/File:MBTA_57_bus_at_Kenmore_March_2025.jpg). The views across the bus station show the cornice and the window divisions.
 * Caleb Spicer, [May 1, 2026](https://commons.wikimedia.org/wiki/File:Boston_Citgo_sign_%282026%29.jpg). The old support and the adjoining side walls are visible from below.
 * Beyond My Ken, [August 16, 2017](https://commons.wikimedia.org/wiki/File:2017_Citgo_sign_Kenmore_Square_Boston.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and Fletcher6, [December 6, 2008](https://commons.wikimedia.org/wiki/File:Citgo_Sign_Profile.JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). These older views show the sign face and profile.
+
+### BU and Harvard Business School river buildings
+
+The eight drawings in `viewer/boston-campuses.mjs` use horizontal sections through the OBJ models above. The Student Village record also covers the arena and fitness center, and the McArthur record extends to McCollum. Those adjacent buildings retain their original shapes. Seven survey shells give way to the illustrations. Klarman Hall fills a gap. The same roof heights apply in High and Light. Some trim and dormers appear only in High.
+
+We checked the roof shapes, colors, panel fields and relative positions against the [2025 aerial imagery](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) from MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts EOTSS, [public domain](https://www.mass.gov/info-details/massgis-frequently-asked-questions). The tiles are 19TCG240920, 19TCG255920 and 19TCG255905. All photographs below served only as visual references. The drawings simplify window spacing, roof equipment, lighting and parts hidden from view.
+
+* **BU School of Law.** The three groups of projecting windows, concrete end walls and central shaft follow Chris Rycroft’s [BU Bridge view](https://commons.wikimedia.org/wiki/File:Boston_University_Bridge_and_the_Charles_River_%2851568795988%29.jpg) and [October skyline](https://commons.wikimedia.org/wiki/File:BU_and_Back_Bay_skyline%2C_October_2021.jpg) from 2021, both [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The [public-domain close view by EECavazos](https://commons.wikimedia.org/wiki/File:BU_Law_Tower.JPG) predates the renovation and helps explain the projecting bays. The adjacent vaults follow the city model.
+* **Student Village I.** At [10 Buick Street](https://www.bu.edu/housing/residence/student-village/10-buick-street/), staggered wings flank a low round roof. Chris Rycroft’s [river view](https://commons.wikimedia.org/wiki/File:Boston_University_buildings_and_the_Charles_River_%2851569483355%29.jpg) and [both residences](https://commons.wikimedia.org/wiki/File:BU_StuVi_1_and_2.jpg) from 2021, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), show the brick piers, lighter window bands and contrasting tops. [4300streetcar’s 2025 view from Commonwealth Avenue](https://commons.wikimedia.org/wiki/File:Mass_Turnpike_and_BU_Student_Village_Towers_from_Commonwealth_Avenue_Bridge_June_2025.jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), confirms the end profile.
+* **Hamilton and Mellon.** The [Hamilton](https://www.hbs.edu/about/campus-and-culture/campus-built-on-philanthropy/hamilton-hall) and [Mellon](https://www.hbs.edu/about/campus-and-culture/campus-built-on-philanthropy/mellon-hall) histories describe brick Georgian Revival buildings. The pale middle bays, dark slate and light dormers at Hamilton are visible in [Daderot’s 2012 photograph](https://commons.wikimedia.org/wiki/File:Hamilton_-_Harvard_Business_School_-_DSC02988.JPG), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Mellon’s openings are an estimate based on the measured wings and roof.
+* **McArthur and Tata.** [McArthur’s courtyard](https://www.hbs.edu/about/campus-and-culture/campus-built-on-philanthropy/mcarthur-hall) and [Tata’s glazed lower floors](https://www.hbs.edu/about/campus-and-culture/campus-built-on-philanthropy/tata-hall) follow the school’s descriptions. Chris Rycroft’s [winter river view](https://commons.wikimedia.org/wiki/File:Harvard_Business_School_and_the_Charles_River_after_snow_%2851306076857%29.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), shows McArthur’s broad brick chimneys and white bays beside Tata’s bands of windows. [Trevor Mccourt’s Tata detail](https://commons.wikimedia.org/wiki/File:Tata_Hall_%28HBS%29_%28260743745%29.jpg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/), shows the buff wall panels and recessed windows.
+* **Klarman Hall and Spangler Center.** The descriptions of [Klarman](https://www.hbs.edu/about/campus-and-culture/campus-built-on-philanthropy/klarman-hall) and [Spangler](https://www.hbs.edu/about/campus-and-culture/campus-built-on-philanthropy/spangler-center) identify the glass atrium, brick and stone at Klarman and red brick and limestone at Spangler. The stepped oval roof, courtyards, chimneys and rooftop wells follow the survey and aerials. Wall openings on these two buildings are illustrative.
 
 ## Checking the view
 

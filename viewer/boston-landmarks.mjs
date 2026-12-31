@@ -8,6 +8,7 @@ import { addBostonWest, westReplaced } from "./boston-west.mjs";
 import { computingCenter } from "./boston-cds.mjs";
 import { baker, stateHouse } from "./boston-classical.mjs";
 import { graphics } from "./summer-preview.mjs";
+import { campuses, campusReplaced } from "./boston-campuses.mjs";
 import { kenmore } from "./boston-kenmore.mjs";
 import { stadiumBay, stadiumField } from "./summer-river-landmarks.mjs";
 
@@ -16,6 +17,7 @@ const BLUE = 0x6f93a8, STEEL = 0xa7abac, WHITE = 0xe9e6de, LIME = 0xc7bda9;
 // A point inside each measured roof that a drawing below replaces.
 export const REPLACED = [
   ...westReplaced,
+  ...campusReplaced,
   [4100, -10450], [4150, -10440], [4180, -10440], // WHOOP's corner of Kenmore Square
   [4354, -10410], [4385, -10400], [4420, -10390], // old and new portions of 660 Beacon
   [8028, -11180], // Prudential Tower
@@ -36,6 +38,13 @@ export function kit(b) {
   const face = (p, hex) => {
     const [a, c, d] = p.map((q) => new T.Vector3(...q)), n = c.clone().sub(a).cross(d.clone().sub(a)).normalize().toArray();
     quad(p.length === 3 ? [...p, p[2]] : p, n, hex, false);
+  };
+  // A windowed wall with an explicit bay count. Ends follow the same winding as a prism.
+  const wall = ([x,y], [u,v], lo, hi, hex, style, bays, floors, glass) => {
+    const length = Math.hypot(u-x,v-y);
+    b.profile?.(style,Math.abs(Math.sin(x+y)));
+    quad([[x,lo,-y],[u,lo,-v],[u,hi,-v],[x,hi,-y]], [(v-y)/length,0,(u-x)/length],
+      hex,glass,[[0,0],[bays,0],[bays,floors],[0,floors]]);
   };
   // An upright block over any outline: [x, y, x, y ...] counterclockwise, from height a to height c.
   const prism = (ring, a, c, hex, { glass = false, windows = true, roof = 0x8d8c88, bay = 8.5, floor = 12.5, style = 0, sides } = {}) => {
@@ -83,7 +92,7 @@ export function kit(b) {
       quad([ends[0][i], ends[0][j], ends[1][j], ends[1][i]], m.toArray(), hex, false);
     }
   };
-  return { prism, rect, round, turned, face, bar };
+  return { prism, rect, round, turned, face, bar, wall };
 }
 
 // A flat sign from a canvas drawing. It keeps its own light after dark.
@@ -183,6 +192,8 @@ export function* landmarks({ walls, groundAt, detailed = graphics === "full" }) 
 
   computingCenter({ k, block, tops, detailed });
   addBostonWest({ k, block, tops, detailed });
+  yield;
+  campuses({ k, block, tops, detailed });
 
   // Back Bay's tall three. The new Hancock keeps its measured outline and only takes a clearer glass.
   {
